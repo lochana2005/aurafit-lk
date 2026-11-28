@@ -23,6 +23,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/batches": "QR Batch Authenticity Vault",
   "/admin/customers": "Customer Management",
   "/admin/messages": "Customer Support Inquiries",
+  "/admin/settings": "Store & Operations Settings",
 };
 
 export default function AdminTopbar({
