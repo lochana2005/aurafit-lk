@@ -267,8 +267,15 @@ export default function Footer() {
             ROW 3: COPYRIGHT & PAYMENT METHODS
             ========================================================================= */}
         <div className="pt-8 mt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
-          <div>
-            Copyright &copy; 2026 AuraFit.lk. All rights reserved.
+          <div className="flex flex-wrap items-center gap-3">
+            <span>Copyright &copy; 2026 AuraFit.lk. All rights reserved.</span>
+            <span className="text-zinc-700 hidden sm:inline">•</span>
+            <Link
+              href="/partner/login"
+              className="text-zinc-400 hover:text-[#E2C275] transition-colors font-semibold"
+            >
+              Coach &amp; Partner Portal
+            </Link>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap justify-center">

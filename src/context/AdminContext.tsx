@@ -123,6 +123,10 @@ export interface AdminMessage {
   message: string;
   createdAt: string;
   resolved: boolean;
+  isPartnerTicket?: boolean;
+  promoCode?: string;
+  subject?: string;
+  adminReply?: string;
 }
 
 export interface AdminCategory {
@@ -182,6 +186,16 @@ interface AdminContextType {
   toggleBatchStatus: (batchNumber: string) => void;
   messages: AdminMessage[];
   toggleMessageResolved: (id: string) => void;
+  submitPartnerTicket: (input: {
+    name: string;
+    email: string;
+    phone: string;
+    promoCode: string;
+    category: string;
+    subject: string;
+    message: string;
+  }) => AdminMessage;
+  replyToMessage: (id: string, replyText: string) => void;
   categories: AdminCategory[];
   addCategory: (
     input:
@@ -526,6 +540,23 @@ const SEED_MESSAGES: AdminMessage[] = [
     createdAt: "Yesterday, 4:15 PM",
     resolved: true,
   },
+  {
+    id: "msg_partner_1",
+    ticketId: "PRT-2026-901",
+    category: "Request Gym Posters / QR Standee",
+    name: "Coach Kasun Wijesinghe",
+    email: "kasun.coach@gmail.com",
+    phone: "+94 77 512 8840",
+    promoCode: "COACH10",
+    subject: "QR Standee & Posters for IronWorks Colombo 03",
+    message:
+      "Hi Admin team, could you send 2 AuraFit QR promo standees with my COACH10 code for our gym front desk?",
+    createdAt: "Nov 28, 2026 • 04:10 PM",
+    resolved: false,
+    isPartnerTicket: true,
+    adminReply:
+      "Dispatched 2 gold acrylic COACH10 QR standees via Colombo Flagship Rider!",
+  },
 ];
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
@@ -764,6 +795,52 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         type: "success",
         title: "Inquiry Status Updated",
         subtitle: "Support ticket queue refreshed.",
+      });
+    },
+    [showToast]
+  );
+
+  const submitPartnerTicket = useCallback(
+    (input: {
+      name: string;
+      email: string;
+      phone: string;
+      promoCode: string;
+      category: string;
+      subject: string;
+      message: string;
+    }): AdminMessage => {
+      const ticket: AdminMessage = {
+        id: `msg_prt_${Date.now()}`,
+        ticketId: `PRT-2026-${Math.floor(100 + Math.random() * 900)}`,
+        category: input.category,
+        name: input.name,
+        email: input.email,
+        phone: input.phone,
+        promoCode: input.promoCode,
+        subject: input.subject,
+        message: input.message,
+        createdAt: "Nov 29, 2026 • Just Now",
+        resolved: false,
+        isPartnerTicket: true,
+      };
+      setMessages((prev) => [ticket, ...prev]);
+      return ticket;
+    },
+    []
+  );
+
+  const replyToMessage = useCallback(
+    (id: string, replyText: string) => {
+      const clean = replyText.trim();
+      if (!clean) return;
+      setMessages((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, adminReply: clean } : m))
+      );
+      showToast({
+        type: "gold",
+        title: "Reply Sent to Partner",
+        subtitle: "Response attached to ticket thread.",
       });
     },
     [showToast]
@@ -1328,6 +1405,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         toggleBatchStatus,
         messages,
         toggleMessageResolved,
+        submitPartnerTicket,
+        replyToMessage,
         categories,
         addCategory,
         updateCategory,
