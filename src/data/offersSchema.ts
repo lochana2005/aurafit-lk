@@ -2,6 +2,79 @@ export type OfferDiscountType = "percentage" | "fixed_lkr" | "bundle";
 export type OfferTargetScope = "entire_store" | "category" | "product";
 export type OfferComputedStatus = "LIVE" | "SCHEDULED" | "EXPIRED" | "PAUSED";
 
+export interface ComboCustomItem {
+  id: string;
+  name: string;
+  costLkr: number;
+  retailValueLkr: number;
+  badgeType: "INCLUDED ITEM" | "FREE GIFT";
+}
+
+export interface ComboPack {
+  id: string;
+  name: string;
+  tagline: string;
+  artworkImage: string;
+  galleryImages?: string[];
+  productIds: string[];
+  customItems?: ComboCustomItem[];
+  freeGiftTag?: string;
+  regularPrice?: number;
+  costPriceOverride?: number;
+  bundlePrice: number;
+  showCountdown: boolean;
+  endDate?: string;
+  isActive: boolean;
+}
+
+export const SEED_COMBOS: ComboPack[] = [
+  {
+    id: "combo_lean_muscle",
+    name: "LEAN MUSCLE STACK",
+    tagline:
+      "Gold Standard 100% Isolate + Micronized Creatine Monohydrate + AuraFit Shaker Bottle.",
+    artworkImage: "/images/products/gold-standard-isolate.png",
+    productIds: ["prod_1", "prod_3"],
+    customItems: [
+      {
+        id: "citem_shaker_1",
+        name: "AuraFit Shaker Bottle 700ml",
+        costLkr: 850,
+        retailValueLkr: 2500,
+        badgeType: "FREE GIFT",
+      },
+    ],
+    freeGiftTag: "FREE SHAKER",
+    regularPrice: 46500,
+    bundlePrice: 38500,
+    showCountdown: true,
+    endDate: "2026-12-03T23:59:59",
+    isActive: true,
+  },
+  {
+    id: "combo_mass_builder",
+    name: "MASS BUILDER PRO BUNDLE",
+    tagline:
+      "High-calorie Critical Mass 6 kg paired with explosive C4 Original Pre-Workout.",
+    artworkImage: "/images/products/critical-mass.png",
+    productIds: ["prod_2", "prod_4"],
+    customItems: [
+      {
+        id: "citem_wraps_1",
+        name: "Heavy-Duty Wrist Wraps",
+        costLkr: 950,
+        retailValueLkr: 2800,
+        badgeType: "FREE GIFT",
+      },
+    ],
+    freeGiftTag: "FREE WRIST WRAPS",
+    regularPrice: 51200,
+    bundlePrice: 43500,
+    showCountdown: false,
+    isActive: true,
+  },
+];
+
 export interface TimedOffer {
   id: string;
   headline: string;
@@ -15,6 +88,7 @@ export interface TimedOffer {
   targetProductId?: string;
   targetProductName?: string;
   bannerImage: string;
+  galleryImages?: string[];
   startDate: string;
   endDate: string;
   showCountdown: boolean;

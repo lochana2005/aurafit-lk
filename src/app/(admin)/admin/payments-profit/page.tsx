@@ -11,6 +11,7 @@ import {
   CreditCard,
   Package,
   TicketPercent,
+  Calendar,
 } from "lucide-react";
 import { useAdmin, AdminOrder, AdminProduct } from "@/context/AdminContext";
 import { formatLKR } from "@/lib/pricing";
@@ -21,6 +22,29 @@ type PaymentFilter =
   | "KOKO 3X"
   | "BANK TRANSFER"
   | "COD";
+
+type DatePreset =
+  | "ALL TIME"
+  | "TODAY"
+  | "LAST 7 DAYS"
+  | "THIS MONTH"
+  | "CUSTOM RANGE";
+
+const REF_NOW_MS = Date.parse("2026-11-29T23:59:59");
+const REF_TODAY_START_MS = Date.parse("2026-11-29T00:00:00");
+const REF_7D_START_MS = REF_TODAY_START_MS - 6 * 86400 * 1000;
+const REF_MONTH_START_MS = Date.parse("2026-11-01T00:00:00");
+
+function formatOrderTimestamp(order: AdminOrder): string {
+  if (!order.timestampIso) return order.date;
+  const d = new Date(order.timestampIso);
+  if (Number.isNaN(d.getTime())) return order.date;
+  const timeStr = d.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${order.date} • ${timeStr}`;
+}
 
 interface EnrichedOrderFinancials {
   order: AdminOrder;
@@ -81,12 +105,43 @@ export default function AdminPaymentsProfitPage() {
   const { orders, products } = useAdmin();
   const [channelFilter, setChannelFilter] =
     useState<PaymentFilter>("ALL PAYMENTS");
+  const [datePreset, setDatePreset] = useState<DatePreset>("ALL TIME");
+  const [showCustomPicker, setShowCustomPicker] = useState(false);
+  const [draftFrom, setDraftFrom] = useState("2026-11-24T00:00");
+  const [draftTo, setDraftTo] = useState("2026-11-29T23:59");
+  const [appliedCustomRange, setAppliedCustomRange] = useState<{
+    fromMs: number;
+    toMs: number;
+  } | null>(null);
   const [search, setSearch] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
   const enrichedOrders = useMemo<EnrichedOrderFinancials[]>(() => {
     return orders
       .filter((o) => o.status !== "Cancelled")
+      .filter((o) => {
+        if (datePreset === "ALL TIME") return true;
+        const ts = o.timestampIso
+          ? Date.parse(o.timestampIso)
+          : Date.parse(o.date);
+        if (Number.isNaN(ts)) return true;
+
+        if (datePreset === "TODAY") {
+          return ts >= REF_TODAY_START_MS && ts <= REF_NOW_MS;
+        }
+        if (datePreset === "LAST 7 DAYS") {
+          return ts >= REF_7D_START_MS && ts <= REF_NOW_MS;
+        }
+        if (datePreset === "THIS MONTH") {
+          return ts >= REF_MONTH_START_MS && ts <= REF_NOW_MS;
+        }
+        if (datePreset === "CUSTOM RANGE" && appliedCustomRange) {
+          return (
+            ts >= appliedCustomRange.fromMs && ts <= appliedCustomRange.toMs
+          );
+        }
+        return true;
+      })
       .map((order) => {
         const channel: EnrichedOrderFinancials["channel"] =
           order.paymentChannel || order.paymentMethod;
@@ -123,7 +178,7 @@ export default function AdminPaymentsProfitPage() {
           itemBreakdowns,
         };
       });
-  }, [orders, products]);
+  }, [orders, products, datePreset, appliedCustomRange]);
 
   // Totals for Command Deck KPIs
   const totals = useMemo(() => {
@@ -254,8 +309,108 @@ export default function AdminPaymentsProfitPage() {
           </div>
         </div>
 
-        {/* Bottom Row — Payment Method Filter & Breakdown Bar */}
-        <div className="px-4 py-3 bg-[#131318] border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+        {/* Bottom Row — Date & Time Range + Payment Method Filter */}
+        <div className="px-4 py-3 bg-[#131318] border-t border-white/[0.08] space-y-2.5">
+          {/* Date & Time Range Presets */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400 mr-1">
+                <Calendar className="w-3.5 h-3.5 text-[#d4af37]" />
+                <span>Period:</span>
+              </span>
+              {(
+                [
+                  "ALL TIME",
+                  "TODAY",
+                  "LAST 7 DAYS",
+                  "THIS MONTH",
+                  "CUSTOM RANGE",
+                ] as DatePreset[]
+              ).map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setDatePreset(preset);
+                    setShowCustomPicker(preset === "CUSTOM RANGE");
+                  }}
+                  className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider cursor-pointer ${
+                    datePreset === preset
+                      ? "bg-[#d4af37] text-[#09090B]"
+                      : "bg-[#09090B] border border-white/10 text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search Order ID, Ref, Customer..."
+                className="w-full bg-[#09090B] border border-white/12 focus:border-[#d4af37] rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Custom Date & Time Picker Bar */}
+          {showCustomPicker && (
+            <div className="p-3 rounded-lg bg-[#09090B] border border-[#d4af37]/30 flex flex-wrap items-end gap-3 text-xs">
+              <div>
+                <label className="text-[10px] text-zinc-400 uppercase block mb-1">
+                  From (Date &amp; Time)
+                </label>
+                <input
+                  type="datetime-local"
+                  value={draftFrom}
+                  onChange={(e) => setDraftFrom(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#16161C] border border-white/15 text-xs font-mono text-white [color-scheme:dark]"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] text-zinc-400 uppercase block mb-1">
+                  To (Date &amp; Time)
+                </label>
+                <input
+                  type="datetime-local"
+                  value={draftTo}
+                  onChange={(e) => setDraftTo(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#16161C] border border-white/15 text-xs font-mono text-white [color-scheme:dark]"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const fromMs = Date.parse(draftFrom);
+                  const toMs = Date.parse(draftTo);
+                  if (!Number.isNaN(fromMs) && !Number.isNaN(toMs)) {
+                    setAppliedCustomRange({ fromMs, toMs });
+                    setDatePreset("CUSTOM RANGE");
+                  }
+                }}
+                className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-aurafit-gold cursor-pointer"
+              >
+                Apply
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedCustomRange(null);
+                  setDatePreset("ALL TIME");
+                  setShowCustomPicker(false);
+                }}
+                className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-aurafit-dark cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          )}
+
+          {/* Payment Channel Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -294,17 +449,6 @@ export default function AdminPaymentsProfitPage() {
                 {pill.label}
               </button>
             ))}
-          </div>
-
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Order ID, Ref, Customer..."
-              className="w-full bg-[#09090B] border border-white/12 focus:border-[#d4af37] rounded-lg pl-9 pr-3 py-1.5 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none"
-            />
           </div>
         </div>
       </div>
@@ -355,7 +499,7 @@ export default function AdminPaymentsProfitPage() {
                           {entry.order.id}
                         </div>
                         <div className="text-[11px] text-zinc-500 mt-0.5">
-                          {entry.order.date}
+                          {formatOrderTimestamp(entry.order)}
                         </div>
                       </div>
 

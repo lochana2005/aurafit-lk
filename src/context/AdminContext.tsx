@@ -17,7 +17,12 @@ import {
   evaluatePromoCode,
   resolveTierForSales,
 } from "@/data/affiliateSchema";
-import { TimedOffer, SEED_OFFERS } from "@/data/offersSchema";
+import {
+  TimedOffer,
+  ComboPack,
+  SEED_OFFERS,
+  SEED_COMBOS,
+} from "@/data/offersSchema";
 import { useToast } from "./ToastContext";
 
 export interface StockHistoryEntry {
@@ -93,6 +98,7 @@ export interface AdminOrder {
   paymentStatus?: "PAID" | "COD PENDING" | "PARTIAL/REFUNDED";
   transactionRef?: string;
   costOfGoods?: number;
+  timestampIso?: string;
 }
 
 export interface AdminBatch {
@@ -224,6 +230,12 @@ interface AdminContextType {
   saveOffer: (offer: TimedOffer, isNew: boolean) => void;
   toggleOfferStatus: (id: string) => void;
   deleteOffer: (id: string) => void;
+  combos: ComboPack[];
+  saveCombo: (combo: ComboPack, isNew: boolean) => void;
+  toggleComboStatus: (id: string) => void;
+  deleteCombo: (id: string) => void;
+  isStorefrontOffersVisible: boolean;
+  toggleStorefrontOffersVisible: () => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -334,6 +346,7 @@ const SEED_ORDERS: AdminOrder[] = [
     paymentStatus: "PAID",
     transactionRef: "KOKO-992841-LK",
     costOfGoods: 23400,
+    timestampIso: "2026-11-29T01:15:00",
   },
   {
     id: "AF-2026-7105",
@@ -368,6 +381,7 @@ const SEED_ORDERS: AdminOrder[] = [
     paymentStatus: "PAID",
     transactionRef: "PAYHERE-441029",
     costOfGoods: 13600,
+    timestampIso: "2026-11-27T16:40:00",
   },
   {
     id: "AF-2026-7055",
@@ -408,6 +422,7 @@ const SEED_ORDERS: AdminOrder[] = [
     paymentStatus: "COD PENDING",
     transactionRef: "COD-KMB-193820",
     costOfGoods: 29500,
+    timestampIso: "2026-11-27T11:20:00",
   },
   {
     id: "AF-2026-6988",
@@ -442,6 +457,7 @@ const SEED_ORDERS: AdminOrder[] = [
     paymentStatus: "PAID",
     transactionRef: "HNB-SLIPS-77412",
     costOfGoods: 17900,
+    timestampIso: "2026-11-24T19:05:00",
   },
   {
     id: "AF-2026-6910",
@@ -471,6 +487,7 @@ const SEED_ORDERS: AdminOrder[] = [
     paymentStatus: "PAID",
     transactionRef: "KOKO-884019-LK",
     costOfGoods: 28000,
+    timestampIso: "2026-11-12T14:30:00",
   },
 ];
 
@@ -527,6 +544,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     SEED_CASHBACK_PAYOUTS
   );
   const [offers, setOffers] = useState<TimedOffer[]>(SEED_OFFERS);
+  const [combos, setCombos] = useState<ComboPack[]>(SEED_COMBOS);
+  const [isStorefrontOffersVisible, setIsStorefrontOffersVisible] =
+    useState(true);
 
   const adminLogin = useCallback(
     (email: string, pin: string) => {
@@ -1230,6 +1250,63 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const saveCombo = useCallback(
+    (combo: ComboPack, isNew: boolean) => {
+      setCombos((prev) => {
+        if (isNew) return [combo, ...prev];
+        return prev.map((c) => (c.id === combo.id ? combo : c));
+      });
+      showToast({
+        type: "gold",
+        title: isNew ? "Combo Pack Created" : "Combo Pack Updated",
+        subtitle: `${combo.name} synced to Storefront.`,
+      });
+    },
+    [showToast]
+  );
+
+  const toggleComboStatus = useCallback(
+    (id: string) => {
+      setCombos((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, isActive: !c.isActive } : c))
+      );
+      showToast({
+        type: "gold",
+        title: "Combo Status Updated",
+        subtitle: "Storefront Combo Stack visibility updated.",
+      });
+    },
+    [showToast]
+  );
+
+  const deleteCombo = useCallback(
+    (id: string) => {
+      setCombos((prev) => prev.filter((c) => c.id !== id));
+      showToast({
+        type: "gold",
+        title: "Combo Pack Deleted",
+        subtitle: "Combo pack removed from catalog.",
+      });
+    },
+    [showToast]
+  );
+
+  const toggleStorefrontOffersVisible = useCallback(() => {
+    setIsStorefrontOffersVisible((prev) => {
+      const next = !prev;
+      showToast({
+        type: next ? "gold" : "cyan",
+        title: next
+          ? "Storefront Offers LIVE"
+          : "Storefront Offers HIDDEN",
+        subtitle: next
+          ? "Active Offers & Combo Packs are now visible on Homepage."
+          : "Offers & Combo Packs section hidden from Homepage.",
+      });
+      return next;
+    });
+  }, [showToast]);
+
   return (
     <AdminContext.Provider
       value={{
@@ -1274,6 +1351,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         saveOffer,
         toggleOfferStatus,
         deleteOffer,
+        combos,
+        saveCombo,
+        toggleComboStatus,
+        deleteCombo,
+        isStorefrontOffersVisible,
+        toggleStorefrontOffersVisible,
       }}
     >
       {children}
