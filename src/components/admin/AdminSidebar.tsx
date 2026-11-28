@@ -19,6 +19,9 @@ import {
   Users,
   CircleDollarSign,
   Flame,
+  Receipt,
+  BarChart3,
+  Mail,
 } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
 
@@ -34,9 +37,12 @@ const ADMIN_NAV = [
   { name: "Categories & Brands", href: "/admin/categories-brands", icon: Tags },
   { name: "Inventory & Stock", href: "/admin/inventory", icon: Boxes },
   { name: "Orders & Dispatch", href: "/admin/orders", icon: Truck },
+  { name: "Billing / POS", href: "/admin/billing", icon: Receipt },
   { name: "Payments & Profit", href: "/admin/payments-profit", icon: CircleDollarSign },
+  { name: "Reports", href: "/admin/reports", icon: BarChart3 },
   { name: "Promo & Affiliates", href: "/admin/promo-affiliates", icon: TicketPercent },
   { name: "Offers & Deals", href: "/admin/offers", icon: Flame },
+  { name: "Promotions", href: "/admin/promotions", icon: Mail },
   { name: "QR Batch Vault", href: "/admin/batches", icon: QrCode },
   { name: "Customers", href: "/admin/customers", icon: Users },
   { name: "Customer Inquiries", href: "/admin/messages", icon: MessageSquare },
