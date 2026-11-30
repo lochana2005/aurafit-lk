@@ -1,0 +1,72 @@
+# 1. Dependencies & Packages (වැඩිපුරම tokens කැපෙන folders)
+node_modules/
+vendor/
+.pnp/
+.venv/
+venv/
+__pycache__/
+
+# 2. Build & Compiled Outputs (Web, Next.js, Java, etc.)
+.next/
+out/
+dist/
+build/
+target/
+.gradle/
+.vercel/
+.netlify/
+
+# 3. Lock Files (දහස් ගණන් lines තියෙන නිසා AI එකට කියවන්න දෙන්න එපා)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+composer.lock
+bun.lockb
+
+# 4. Cache, Logs & Temporary Files
+*.log
+npm-debug.log*
+yarn-debug.log*
+.cache/
+.turbo/
+.eslintcache
+coverage/
+tmp/
+temp/
+
+# 5. Heavy Media, 3D Models & Archives
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.mp3
+*.wav
+*.zip
+*.rar
+*.7z
+*.tar.gz
+*.pdf
+*.psd
+*.glb
+*.gltf
+*.fbx
+*.obj
+
+# 6. Local Databases & Backups
+*.sqlite
+*.sqlite3
+*.db
+*backup*.sql
+*dump*.sql
+
+# 7. Environment Variables & Secrets (Security එකටත් හොඳයි)
+.env
+.env.*
+!.env.example
+
+# 8. Git, IDE & OS System Files
+.git/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
