@@ -79,18 +79,50 @@ interface LedgerRow {
   amountSigned: number;
 }
 
-const NAV_ITEMS: { id: PartnerSubTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "OVERVIEW & PROMO KIT", label: "OVERVIEW & PROMO KIT", icon: LayoutDashboard },
-  { id: "CASHBACK LEDGER", label: "CASHBACK LEDGER", icon: BookOpen },
-  { id: "REFERRAL ORDERS", label: "REFERRAL ORDERS", icon: ShoppingBag },
-  { id: "PARTNER SUPPORT", label: "PARTNER SUPPORT", icon: LifeBuoy },
-  { id: "PROFILE & SECURITY", label: "PROFILE & SECURITY", icon: ShieldCheck },
+const NAV_ITEMS: {
+  id: PartnerSubTab;
+  label: string;
+  shortLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  {
+    id: "OVERVIEW & PROMO KIT",
+    label: "OVERVIEW & PROMO KIT",
+    shortLabel: "Overview",
+    icon: LayoutDashboard,
+  },
+  {
+    id: "CASHBACK LEDGER",
+    label: "CASHBACK LEDGER",
+    shortLabel: "Ledger",
+    icon: BookOpen,
+  },
+  {
+    id: "REFERRAL ORDERS",
+    label: "REFERRAL ORDERS",
+    shortLabel: "Orders",
+    icon: ShoppingBag,
+  },
+  {
+    id: "PARTNER SUPPORT",
+    label: "PARTNER SUPPORT",
+    shortLabel: "Support",
+    icon: LifeBuoy,
+  },
+  {
+    id: "PROFILE & SECURITY",
+    label: "PROFILE & SECURITY",
+    shortLabel: "Profile",
+    icon: ShieldCheck,
+  },
 ];
 
-/** Deterministic 9x9 QR-style visual matrix for the Gym Standee modal */
+/** Deterministic 11x11 QR-style visual matrix for the Gym Standee modal */
 function PromoQrGraphic({ code }: { code: string }) {
   const cells = useMemo(() => {
-    const seed = code.split("").reduce((acc, ch) => acc + ch.charCodeAt(0) * 17, 42);
+    const seed = code
+      .split("")
+      .reduce((acc, ch) => acc + ch.charCodeAt(0) * 17, 42);
     const grid: boolean[] = [];
     for (let r = 0; r < 11; r++) {
       for (let c = 0; c < 11; c++) {
@@ -102,7 +134,7 @@ function PromoQrGraphic({ code }: { code: string }) {
         } else if (isCenter) {
           grid.push((r + c) % 2 === 0);
         } else {
-          grid.push(((seed + r * 31 + c * 13) % 5) < 3);
+          grid.push((seed + r * 31 + c * 13) % 5 < 3);
         }
       }
     }
@@ -115,7 +147,9 @@ function PromoQrGraphic({ code }: { code: string }) {
         {cells.map((filled, idx) => (
           <div
             key={idx}
-            className={`rounded-[1px] ${filled ? "bg-[#09090B]" : "bg-transparent"}`}
+            className={`rounded-[1px] ${
+              filled ? "bg-[#09090B]" : "bg-transparent"
+            }`}
           />
         ))}
       </div>
@@ -134,8 +168,12 @@ function PartnerDashboardInner() {
 
   const [profile, setProfile] = useState<PartnerProfile>(initialDataset.profile);
   const [orders] = useState<PartnerReferralOrder[]>(initialDataset.orders);
-  const [payouts, setPayouts] = useState<PartnerPayoutRecord[]>(initialDataset.payouts);
-  const [activeTab, setActiveTab] = useState<PartnerSubTab>("OVERVIEW & PROMO KIT");
+  const [payouts, setPayouts] = useState<PartnerPayoutRecord[]>(
+    initialDataset.payouts
+  );
+  const [activeTab, setActiveTab] = useState<PartnerSubTab>(
+    "OVERVIEW & PROMO KIT"
+  );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [copiedCode, setCopiedCode] = useState(false);
@@ -143,7 +181,8 @@ function PartnerDashboardInner() {
   const [showQrModal, setShowQrModal] = useState(false);
 
   // Cashback Ledger Filters
-  const [ledgerFilter, setLedgerFilter] = useState<LedgerFilter>("ALL TRANSACTIONS");
+  const [ledgerFilter, setLedgerFilter] =
+    useState<LedgerFilter>("ALL TRANSACTIONS");
   const [datePreset, setDatePreset] = useState<LedgerDatePreset>("ALL TIME");
   const [customFrom, setCustomFrom] = useState("2026-11-01");
   const [customTo, setCustomTo] = useState("2026-11-29");
@@ -159,18 +198,26 @@ function PartnerDashboardInner() {
   const [ticketSubject, setTicketSubject] = useState("");
   const [ticketMessage, setTicketMessage] = useState("");
   const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
-  const [followUpDrafts, setFollowUpDrafts] = useState<Record<string, string>>({});
-  const [localFollowUps, setLocalFollowUps] = useState<Record<string, string[]>>({});
+  const [followUpDrafts, setFollowUpDrafts] = useState<Record<string, string>>(
+    {}
+  );
+  const [localFollowUps, setLocalFollowUps] = useState<
+    Record<string, string[]>
+  >({});
 
   // Profile & Bank Form
-  const [bankName, setBankName] = useState(initialDataset.profile.bankDetails.bankName);
+  const [bankName, setBankName] = useState(
+    initialDataset.profile.bankDetails.bankName
+  );
   const [accountHolder, setAccountHolder] = useState(
     initialDataset.profile.bankDetails.accountHolder
   );
   const [accountNumber, setAccountNumber] = useState(
     initialDataset.profile.bankDetails.accountNumber
   );
-  const [branch, setBranch] = useState(initialDataset.profile.bankDetails.branch);
+  const [branch, setBranch] = useState(
+    initialDataset.profile.bankDetails.branch
+  );
   const [phone, setPhone] = useState(initialDataset.profile.phone);
   const [gymName, setGymName] = useState(initialDataset.profile.gymName);
 
@@ -180,6 +227,7 @@ function PartnerDashboardInner() {
   const [confirmPw, setConfirmPw] = useState("");
   const [showCurrentPw, setShowCurrentPw] = useState(false);
   const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
 
   const referralUrl = `https://aurafit.lk/?ref=${profile.promoCode}`;
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
@@ -477,15 +525,29 @@ function PartnerDashboardInner() {
             <span className="text-lg font-black text-white">AURAFIT</span>
             <span className="text-lg font-black text-[#d4af37] ml-0.5">.LK</span>
           </div>
-          <span className="px-2 py-0.5 rounded bg-[#d4af37]/15 border border-[#d4af37]/40 text-[9px] font-bold uppercase tracking-widest text-[#d4af37] shrink-0">
-            PARTNER VAULT
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="px-2 py-0.5 rounded bg-[#d4af37]/15 border border-[#d4af37]/40 text-[9px] font-bold uppercase tracking-widest text-[#d4af37] shrink-0">
+              PARTNER VAULT
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              className="lg:hidden p-1 rounded-lg bg-[#16161C] text-zinc-400 hover:text-white cursor-pointer"
+              aria-label="Close drawer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Compact Coach Summary Pill */}
         <div className="p-3 rounded-xl bg-[#14141A] border border-white/[0.07] space-y-1.5">
-          <div className="text-xs font-bold text-white truncate">{profile.name}</div>
-          <div className="text-[11px] text-zinc-400 truncate">{profile.gymName}</div>
+          <div className="text-xs font-bold text-white truncate">
+            {profile.name}
+          </div>
+          <div className="text-[11px] text-zinc-400 truncate">
+            {profile.gymName}
+          </div>
           <div className="flex items-center gap-1.5 pt-0.5">
             <span className="px-2 py-0.5 rounded bg-[#1C1911] border border-[#d4af37]/35 font-mono text-[10px] font-bold text-[#d4af37]">
               {formatRate(profile.activeCashbackRate)}
@@ -515,7 +577,7 @@ function PartnerDashboardInner() {
                 setActiveTab(item.id);
                 setMobileNavOpen(false);
               }}
-              className={`w-full px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                 isActive
                   ? "bg-gradient-to-r from-[#d4af37] to-[#C5A059] text-[#09090B] shadow-md shadow-[#d4af37]/15"
                   : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
@@ -549,7 +611,7 @@ function PartnerDashboardInner() {
       <div className="shrink-0 p-4 border-t border-white/[0.08] space-y-2">
         <Link
           href="/"
-          className="w-full px-3 py-2 rounded-xl bg-[#16161C] border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white hover:border-[#d4af37]/40 flex items-center justify-center gap-2 transition-colors"
+          className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#16161C] border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white hover:border-[#d4af37]/40 flex items-center justify-center gap-2 transition-colors"
         >
           <ExternalLink className="w-3.5 h-3.5 text-[#d4af37]" />
           <span>View Storefront</span>
@@ -557,7 +619,7 @@ function PartnerDashboardInner() {
         <button
           type="button"
           onClick={() => router.push("/partner/login")}
-          className="w-full px-3 py-2 rounded-xl bg-red-950/25 border border-red-500/25 text-xs font-bold uppercase tracking-wider text-red-300 hover:bg-red-950/45 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+          className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-red-950/25 border border-red-500/25 text-xs font-bold uppercase tracking-wider text-red-300 hover:bg-red-950/45 flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>SIGN OUT</span>
@@ -567,50 +629,59 @@ function PartnerDashboardInner() {
   );
 
   return (
-    <div className="h-screen flex overflow-hidden bg-[#09090b] text-white">
+    <div className="min-h-dvh pb-24 lg:pb-0 lg:h-dvh flex overflow-x-hidden lg:overflow-hidden bg-[#09090b] text-white">
       {/* Desktop Left Sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 h-full flex-col bg-[#0e0e12] border-r border-white/[0.08]">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer Sidebar */}
+      {/* Mobile & Tablet Slide-Over Drawer Sidebar */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
             onClick={() => setMobileNavOpen(false)}
             className="fixed inset-0 bg-black/80"
           />
-          <aside className="relative z-10 w-64 h-full flex flex-col bg-[#0e0e12] border-r border-white/[0.08]">
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full flex flex-col bg-[#0e0e12] border-r border-white/[0.08]">
             {sidebarContent}
           </aside>
         </div>
       )}
 
       {/* Right Main Workspace */}
-      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
-        {/* Slim Top Bar */}
-        <header className="h-14 shrink-0 px-4 sm:px-6 bg-[#09090b] border-b border-white/[0.08] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="flex-1 min-w-0 flex flex-col lg:h-full lg:overflow-hidden">
+        {/* Responsive Top Header */}
+        <header className="sticky top-0 z-30 h-14 shrink-0 px-3 sm:px-6 bg-[#09090b]/95 backdrop-blur-md border-b border-white/[0.08] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden p-1.5 rounded-lg bg-[#16161C] border border-white/10 text-zinc-300 hover:text-white cursor-pointer"
-              aria-label="Open menu"
+              className="lg:hidden p-2 rounded-lg bg-[#16161C] border border-white/10 text-zinc-300 hover:text-white cursor-pointer shrink-0"
+              aria-label="Open coach menu"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <h1 className="text-sm sm:text-base font-black uppercase tracking-wider text-white font-heading truncate">
+
+            <div className="flex lg:hidden items-baseline font-heading tracking-wider shrink-0">
+              <span className="text-base font-black text-white">AURAFIT</span>
+              <span className="text-base font-black text-[#d4af37] ml-0.5">
+                .LK
+              </span>
+            </div>
+
+            <h1 className="hidden lg:block text-base font-black uppercase tracking-wider text-white font-heading truncate">
               {activeTab}
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleCopyCode}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#16161C] border border-[#d4af37]/40 text-xs font-mono font-bold text-[#d4af37] hover:bg-[#d4af37]/10 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#16161C] border border-[#d4af37]/40 text-[11px] sm:text-xs font-mono font-bold text-[#d4af37] hover:bg-[#d4af37]/10 cursor-pointer"
             >
-              <span>CODE: {profile.promoCode}</span>
+              <span className="hidden sm:inline">CODE:</span>
+              <span>{profile.promoCode}</span>
               {copiedCode ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
               ) : (
@@ -625,10 +696,11 @@ function PartnerDashboardInner() {
                 setPayoutAmount(String(profile.pendingPayableLkr));
                 setShowPayoutModal(true);
               }}
-              className="px-3.5 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold disabled:opacity-35 cursor-pointer inline-flex items-center gap-1.5"
+              className="px-3 sm:px-3.5 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold disabled:opacity-35 cursor-pointer inline-flex items-center gap-1.5"
             >
               <Banknote className="w-3.5 h-3.5" />
-              <span>REQUEST PAYOUT</span>
+              <span className="sm:hidden">Payout</span>
+              <span className="hidden sm:inline">REQUEST PAYOUT</span>
             </button>
           </div>
         </header>
@@ -636,31 +708,31 @@ function PartnerDashboardInner() {
         {/* Scrollable Tab Content */}
         <main
           data-lenis-prevent
-          className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 scrollbar-thin"
+          className="flex-1 min-w-0 lg:min-h-0 lg:overflow-y-auto p-4 sm:p-6 scrollbar-thin"
         >
           {/* TAB 1: OVERVIEW & PROMO KIT */}
           {activeTab === "OVERVIEW & PROMO KIT" && (
-            <div className="max-w-6xl mx-auto space-y-6">
+            <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
               {/* Hero VIP Promo Code & Share Card */}
-              <section className="rounded-2xl border border-[#d4af37]/40 bg-gradient-to-r from-[#14120d] via-[#111116] to-[#0e0e12] p-6 shadow-xl">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <section className="rounded-2xl border border-[#d4af37]/40 bg-gradient-to-r from-[#14120d] via-[#111116] to-[#0e0e12] p-4 sm:p-6 shadow-xl">
+                <div className="flex flex-col lg:flex-row lg:items-center gap-5 sm:gap-6">
                   {/* Left Side — Oversized Promo Code Display */}
-                  <div className="lg:col-span-6 space-y-3">
+                  <div className="flex-1 min-w-0 space-y-3">
                     <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
                       <span>YOUR EXCLUSIVE PARTNER PROMO CODE</span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="text-3xl sm:text-4xl font-black tracking-[0.2em] text-[#d4af37] font-mono select-all">
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                      <div className="text-3xl sm:text-4xl font-black tracking-[0.18em] sm:tracking-[0.2em] text-[#d4af37] font-mono select-all break-all">
                         {profile.promoCode}
                       </div>
                       <span className="px-2.5 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/35 text-[11px] font-bold text-white">
-                        Gives your gym clients {profile.discountLabel} storewide
+                        Gives gym clients {profile.discountLabel}
                       </span>
                     </div>
 
-                    <div className="pt-1">
+                    <div>
                       <button
                         type="button"
                         onClick={handleRequestCodeChange}
@@ -673,13 +745,13 @@ function PartnerDashboardInner() {
                   </div>
 
                   {/* Right Side — Share Kit & Quick Tools */}
-                  <div className="lg:col-span-6 space-y-3 lg:border-l lg:border-white/[0.08] lg:pl-6">
+                  <div className="flex-1 min-w-0 space-y-3 lg:border-l lg:border-white/[0.08] lg:pl-6">
                     <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                       Direct Referral Link &amp; Gym Share Kit
                     </div>
 
-                    <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#09090B]/90 border border-white/10">
-                      <span className="text-xs font-mono text-zinc-200 truncate flex-1">
+                    <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#09090B]/90 border border-white/10 min-w-0">
+                      <span className="text-xs font-mono text-zinc-200 truncate flex-1 min-w-0">
                         {referralUrl.replace("https://", "")}
                       </span>
                       <button
@@ -691,11 +763,11 @@ function PartnerDashboardInner() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
                       <button
                         type="button"
                         onClick={handleCopyCode}
-                        className="px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {copiedCode ? (
                           <Check className="w-3.5 h-3.5" />
@@ -705,10 +777,20 @@ function PartnerDashboardInner() {
                         <span>COPY CODE</span>
                       </button>
 
+                      <a
+                        href={whatsappShareUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/25 inline-flex items-center justify-center gap-1.5 text-center"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>SHARE ON WHATSAPP</span>
+                      </a>
+
                       <button
                         type="button"
                         onClick={handleCopyUrl}
-                        className="px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {copiedLink ? (
                           <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -718,20 +800,10 @@ function PartnerDashboardInner() {
                         <span>COPY LINK</span>
                       </button>
 
-                      <a
-                        href={whatsappShareUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/25 inline-flex items-center justify-center gap-1.5 text-center"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>WHATSAPP</span>
-                      </a>
-
                       <button
                         type="button"
                         onClick={() => setShowQrModal(true)}
-                        className="px-3 py-2.5 rounded-xl bg-[#16161C] border border-[#d4af37]/35 text-[11px] font-bold uppercase tracking-wider text-[#d4af37] hover:bg-[#d4af37]/10 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-[#16161C] border border-[#d4af37]/35 text-[11px] font-bold uppercase tracking-wider text-[#d4af37] hover:bg-[#d4af37]/10 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <QrCode className="w-3.5 h-3.5 shrink-0" />
                         <span>GYM QR</span>
@@ -742,68 +814,66 @@ function PartnerDashboardInner() {
               </section>
 
               {/* Row 1 — Code Usage & Conversion Metrics */}
-              <section className="space-y-3">
+              <section className="space-y-2.5">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Code Usage &amp; Client Conversion Analytics
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                  <div className="p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                  <div className="min-w-0 p-3.5 sm:p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-400 truncate">
                         TOTAL CODE USES
                       </span>
-                      <Hash className="w-4 h-4 text-[#d4af37]" />
+                      <Hash className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d4af37] shrink-0" />
                     </div>
-                    <div className="text-2xl font-black font-mono text-white">
+                    <div className="text-lg sm:text-2xl font-black font-mono text-white">
                       {totalCodeUses}{" "}
-                      <span className="text-xs font-semibold text-zinc-400 font-sans">
-                        Times Used
+                      <span className="text-[11px] sm:text-xs font-semibold text-zinc-400 font-sans">
+                        Times
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                        UNIQUE GYM CLIENTS
+                  <div className="min-w-0 p-3.5 sm:p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-400 truncate">
+                        UNIQUE CLIENTS
                       </span>
-                      <Users className="w-4 h-4 text-[#38BDF8]" />
+                      <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#38BDF8] shrink-0" />
                     </div>
-                    <div className="text-2xl font-black font-mono text-white">
+                    <div className="text-lg sm:text-2xl font-black font-mono text-white">
                       {uniqueClientsCount}{" "}
-                      <span className="text-xs font-semibold text-zinc-400 font-sans">
+                      <span className="text-[11px] sm:text-xs font-semibold text-zinc-400 font-sans">
                         People
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                  <div className="min-w-0 p-3.5 sm:p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-400 truncate">
                         AVG. ORDER VALUE
                       </span>
-                      <BarChart3 className="w-4 h-4 text-emerald-400" />
+                      <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
                     </div>
-                    <div className="text-2xl font-black font-mono text-white">
+                    <div className="text-lg sm:text-2xl font-black font-mono text-white truncate">
                       {formatLKR(avgOrderValueLkr, false)}
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                        YOUR CASHBACK RATE
+                  <div className="min-w-0 p-3.5 sm:p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-400 truncate">
+                        CASHBACK RATE
                       </span>
-                      <Percent className="w-4 h-4 text-[#d4af37]" />
+                      <Percent className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d4af37] shrink-0" />
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-2xl font-black font-mono text-[#d4af37]">
-                        {profile.cashbackType === "percentage"
-                          ? `${profile.activeCashbackRate}% Commission`
-                          : formatRate(profile.activeCashbackRate)}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-lg sm:text-2xl font-black font-mono text-[#d4af37]">
+                        {formatRate(profile.activeCashbackRate)}
                       </span>
                       {profile.isLevelSystemEnabled && (
-                        <span className="px-2 py-0.5 rounded bg-[#d4af37]/15 border border-[#d4af37]/40 text-[10px] font-mono font-black text-[#d4af37]">
+                        <span className="px-1.5 py-0.5 rounded bg-[#d4af37]/15 border border-[#d4af37]/40 text-[9px] sm:text-[10px] font-mono font-black text-[#d4af37]">
                           LV {profile.currentLevel}
                         </span>
                       )}
@@ -813,20 +883,20 @@ function PartnerDashboardInner() {
               </section>
 
               {/* Row 2 — Financial Balances */}
-              <section className="space-y-3">
+              <section className="space-y-2.5">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Financial Balances &amp; Payouts
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                  <div className="p-4 rounded-xl bg-gradient-to-br from-[#1B1710] via-[#131318] to-[#0e0e12] border border-[#d4af37]/45 flex flex-col justify-between gap-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#d4af37]">
-                        PENDING PAYABLE CASHBACK
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                  <div className="min-w-0 p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-[#1B1710] via-[#131318] to-[#0e0e12] border border-[#d4af37]/45 flex flex-col justify-between gap-2">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#d4af37] truncate">
+                        PENDING PAYABLE
                       </span>
-                      <Wallet className="w-4 h-4 text-[#d4af37]" />
+                      <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d4af37] shrink-0" />
                     </div>
-                    <div className="flex items-end justify-between gap-2">
-                      <span className="text-2xl font-black font-mono text-white">
+                    <div className="flex flex-wrap items-end justify-between gap-2">
+                      <span className="text-lg sm:text-2xl font-black font-mono text-white">
                         {formatLKR(profile.pendingPayableLkr, false)}
                       </span>
                       <button
@@ -836,45 +906,45 @@ function PartnerDashboardInner() {
                           setPayoutAmount(String(profile.pendingPayableLkr));
                           setShowPayoutModal(true);
                         }}
-                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider btn-aurafit-gold disabled:opacity-35 cursor-pointer shrink-0"
+                        className="px-2 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold uppercase tracking-wider btn-aurafit-gold disabled:opacity-35 cursor-pointer shrink-0"
                       >
-                        REQUEST PAYOUT
+                        PAYOUT
                       </button>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#0e0e12] border border-emerald-500/30 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                  <div className="min-w-0 p-3.5 sm:p-4 rounded-xl bg-[#0e0e12] border border-emerald-500/30 space-y-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-300 truncate">
                         TOTAL PAID OUT
                       </span>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
                     </div>
-                    <div className="text-2xl font-black font-mono text-emerald-400">
+                    <div className="text-lg sm:text-2xl font-black font-mono text-emerald-400 truncate">
                       {formatLKR(profile.totalPaidOutLkr, false)}
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                        TOTAL LIFETIME EARNED
+                  <div className="min-w-0 p-3.5 sm:p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-400 truncate">
+                        LIFETIME EARNED
                       </span>
-                      <Banknote className="w-4 h-4 text-[#d4af37]" />
+                      <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d4af37] shrink-0" />
                     </div>
-                    <div className="text-2xl font-black font-mono text-white">
+                    <div className="text-lg sm:text-2xl font-black font-mono text-white truncate">
                       {formatLKR(totalEarnedLkr, false)}
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                        TOTAL REFERRAL SALES
+                  <div className="min-w-0 p-3.5 sm:p-4 rounded-xl bg-[#0e0e12] border border-white/[0.08] space-y-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-400 truncate">
+                        REFERRAL SALES
                       </span>
-                      <TrendingUp className="w-4 h-4 text-[#38BDF8]" />
+                      <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#38BDF8] shrink-0" />
                     </div>
-                    <div className="text-2xl font-black font-mono text-white">
+                    <div className="text-lg sm:text-2xl font-black font-mono text-white truncate">
                       {formatLKR(profile.totalReferralSalesLkr, false)}
                     </div>
                   </div>
@@ -883,10 +953,10 @@ function PartnerDashboardInner() {
 
               {/* Conditional VIP Level ("LV") Sales Milestone Tracker */}
               {profile.isLevelSystemEnabled && (
-                <section className="p-5 rounded-2xl bg-[#0e0e12] border border-[#d4af37]/30 space-y-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2">
-                      <Trophy className="w-4 h-4 text-[#d4af37]" />
+                <section className="p-4 sm:p-5 rounded-2xl bg-[#0e0e12] border border-[#d4af37]/30 space-y-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Trophy className="w-4 h-4 text-[#d4af37] shrink-0" />
                       <span className="font-bold uppercase tracking-wider text-white font-heading">
                         VIP SALES MILESTONE TRACKER
                       </span>
@@ -897,7 +967,7 @@ function PartnerDashboardInner() {
                     </div>
 
                     {nextTier && (
-                      <span className="font-mono text-xs text-zinc-300">
+                      <span className="font-mono text-[11px] sm:text-xs text-zinc-300">
                         <strong className="text-[#d4af37]">
                           {formatLKR(remainingLkr, false)}
                         </strong>{" "}
@@ -914,7 +984,7 @@ function PartnerDashboardInner() {
                         className="h-full bg-gradient-to-r from-[#d4af37] via-[#E2C275] to-[#38BDF8] rounded-full transition-all duration-500"
                       />
                     </div>
-                    <span className="font-mono text-xs font-bold text-[#d4af37] shrink-0">
+                    <span className="font-mono text-[11px] sm:text-xs font-bold text-[#d4af37] shrink-0">
                       {formatLKR(profile.totalReferralSalesLkr, false)} /{" "}
                       {nextTier ? formatLKR(nextTier.salesTargetLkr, false) : "MAX"}
                     </span>
@@ -926,7 +996,7 @@ function PartnerDashboardInner() {
                       return (
                         <div
                           key={tier.level}
-                          className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono flex items-center gap-2 ${
+                          className={`px-2.5 sm:px-3 py-1.5 rounded-lg border text-[10px] sm:text-[11px] font-mono flex items-center gap-1.5 ${
                             unlocked
                               ? "bg-[#d4af37]/15 border-[#d4af37]/45 text-[#d4af37]"
                               : "bg-[#16161C] border-white/10 text-zinc-400"
@@ -935,7 +1005,7 @@ function PartnerDashboardInner() {
                           <span className="font-black">LV {tier.level}</span>
                           <span>•</span>
                           <span>{formatRate(tier.cashbackValue)}</span>
-                          <span className="text-[10px] opacity-75">
+                          <span className="opacity-75">
                             ({formatLKR(tier.salesTargetLkr, false)}+)
                           </span>
                         </div>
@@ -947,14 +1017,14 @@ function PartnerDashboardInner() {
 
               {/* Recent Code Redemptions Preview */}
               <section className="rounded-2xl bg-[#0e0e12] border border-white/[0.08] overflow-hidden">
-                <div className="px-5 py-3.5 bg-[#131318] border-b border-white/[0.08] flex items-center justify-between">
+                <div className="px-4 sm:px-5 py-3.5 bg-[#131318] border-b border-white/[0.08] flex items-center justify-between gap-2">
                   <div className="text-xs font-bold uppercase tracking-wider text-white font-heading">
                     Recent Code Redemptions ({orders.slice(0, 5).length})
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab("REFERRAL ORDERS")}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#d4af37] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#d4af37] hover:underline cursor-pointer shrink-0"
                   >
                     <span>View All Orders</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -965,15 +1035,15 @@ function PartnerDashboardInner() {
                   {orders.slice(0, 5).map((ord) => (
                     <div
                       key={ord.orderId}
-                      className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-white/[0.02]"
+                      className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-xs hover:bg-white/[0.02]"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className="font-mono font-bold text-white">
                             {ord.orderId}
                           </span>
                           <span className="text-zinc-500">•</span>
-                          <span className="font-semibold text-zinc-200">
+                          <span className="font-semibold text-zinc-200 truncate">
                             {ord.clientName}
                           </span>
                           <span className="text-[10px] text-zinc-500">
@@ -985,8 +1055,8 @@ function PartnerDashboardInner() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-4 shrink-0">
-                        <div className="text-right">
+                      <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                        <div className="hidden sm:block text-right">
                           <div className="font-mono font-bold text-white">
                             {formatLKR(ord.orderTotalLkr, false)}
                           </div>
@@ -1020,8 +1090,8 @@ function PartnerDashboardInner() {
           {activeTab === "CASHBACK LEDGER" && (
             <div className="max-w-6xl mx-auto rounded-2xl border border-white/[0.08] bg-[#0e0e12] overflow-hidden flex flex-col">
               {/* Filter & Statement Export Bar */}
-              <div className="px-4 py-3 bg-[#131318] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
+              <div className="px-4 py-3 bg-[#131318] border-b border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-2 pb-1 md:pb-0">
                   {(
                     [
                       "ALL TRANSACTIONS",
@@ -1033,7 +1103,7 @@ function PartnerDashboardInner() {
                       key={f}
                       type="button"
                       onClick={() => setLedgerFilter(f)}
-                      className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-md text-[10px] font-bold uppercase shrink-0 cursor-pointer ${
                         ledgerFilter === f
                           ? "bg-[#d4af37] text-[#09090B]"
                           : "bg-[#16161C] border border-white/10 text-zinc-400 hover:text-white"
@@ -1048,7 +1118,7 @@ function PartnerDashboardInner() {
                     onChange={(e) =>
                       setDatePreset(e.target.value as LedgerDatePreset)
                     }
-                    className="px-2.5 py-1 rounded-md bg-[#16161C] border border-white/10 text-[10px] font-bold uppercase text-zinc-200 focus:outline-none focus:border-[#d4af37]"
+                    className="px-2.5 py-1.5 rounded-md bg-[#16161C] border border-white/10 text-[10px] font-bold uppercase text-zinc-200 focus:outline-none focus:border-[#d4af37] shrink-0"
                   >
                     <option value="ALL TIME">ALL TIME</option>
                     <option value="THIS MONTH">THIS MONTH</option>
@@ -1057,46 +1127,101 @@ function PartnerDashboardInner() {
                   </select>
 
                   {datePreset === "CUSTOM RANGE" && (
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 shrink-0">
                       <input
                         type="date"
                         value={customFrom}
                         onChange={(e) => setCustomFrom(e.target.value)}
-                        className="px-2 py-0.5 rounded bg-[#16161C] border border-white/10 text-[10px] font-mono text-white [color-scheme:dark]"
+                        className="px-2 py-1 rounded bg-[#16161C] border border-white/10 text-[10px] font-mono text-white [color-scheme:dark]"
                       />
                       <span className="text-zinc-500 text-[10px]">→</span>
                       <input
                         type="date"
                         value={customTo}
                         onChange={(e) => setCustomTo(e.target.value)}
-                        className="px-2 py-0.5 rounded bg-[#16161C] border border-white/10 text-[10px] font-mono text-white [color-scheme:dark]"
+                        className="px-2 py-1 rounded bg-[#16161C] border border-white/10 text-[10px] font-mono text-white [color-scheme:dark]"
                       />
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={handleExportStatementCsv}
-                    className="px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase btn-aurafit-dark inline-flex items-center gap-1 cursor-pointer"
+                    className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase btn-aurafit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-3 h-3 text-[#d4af37]" />
+                    <Download className="w-3.5 h-3.5 text-[#d4af37]" />
                     <span>EXPORT CSV</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase btn-aurafit-gold inline-flex items-center gap-1 cursor-pointer"
+                    className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Printer className="w-3 h-3" />
+                    <Printer className="w-3.5 h-3.5" />
                     <span>PRINT STATEMENT</span>
                   </button>
                 </div>
               </div>
 
-              {/* Passbook Table */}
-              <div className="overflow-x-auto">
+              {/* Mobile Stacked Ledger Cards (< md) */}
+              <div className="md:hidden divide-y divide-white/[0.06]">
+                {ledgerRows.map((row) => {
+                  const isCredit = row.amountSigned >= 0;
+                  return (
+                    <div key={row.id} className="p-4 space-y-2 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-mono font-bold text-white">
+                            {row.ref}
+                          </div>
+                          <div className="text-[10px] text-zinc-500">
+                            {row.date}
+                          </div>
+                        </div>
+                        <div
+                          className={`font-mono font-black text-sm shrink-0 ${
+                            isCredit ? "text-emerald-400" : "text-[#d4af37]"
+                          }`}
+                        >
+                          {isCredit ? "+" : "-"}
+                          {formatLKR(Math.abs(row.amountSigned), false)}
+                        </div>
+                      </div>
+
+                      <p className="text-zinc-300 text-[11px] leading-snug">
+                        {row.description}
+                      </p>
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
+                            row.type === "ORDER COMMISSION"
+                              ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                              : "bg-[#d4af37]/15 border-[#d4af37]/35 text-[#d4af37]"
+                          }`}
+                        >
+                          {row.type}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            row.status === "Credited" ||
+                            row.status === "Paid Out"
+                              ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                              : "bg-amber-500/15 border-amber-500/35 text-amber-300"
+                          }`}
+                        >
+                          {row.status}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Tablet & Desktop Passbook Table (md+) */}
+              <div className="hidden md:block overflow-x-auto">
                 <div id="printable-statement" className="min-w-[820px]">
                   <div className="hidden print:block pb-4 mb-4 border-b-2 border-black">
                     <h2 className="text-xl font-black">
@@ -1186,66 +1311,123 @@ function PartnerDashboardInner() {
 
           {/* TAB 3: REFERRAL ORDERS */}
           {activeTab === "REFERRAL ORDERS" && (
-            <div className="max-w-6xl mx-auto rounded-2xl border border-white/[0.08] bg-[#0e0e12] overflow-x-auto">
-              <div className="min-w-[820px]">
-                <div className="bg-[#131318] border-b border-white/[0.08] grid grid-cols-[minmax(130px,1fr)_minmax(140px,1.1fr)_minmax(220px,1.8fr)_minmax(120px,0.9fr)_minmax(115px,0.9fr)_minmax(145px,1.1fr)] items-center px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                  <div>Order ID &amp; Date</div>
-                  <div>Client Name</div>
-                  <div>Supplements Ordered</div>
-                  <div className="text-right">Order Total</div>
-                  <div>Order Status</div>
-                  <div className="text-right">Your Cashback</div>
-                </div>
-                <div className="divide-y divide-white/[0.06]">
-                  {orders.map((ord) => (
-                    <div
-                      key={ord.orderId}
-                      className="grid grid-cols-[minmax(130px,1fr)_minmax(140px,1.1fr)_minmax(220px,1.8fr)_minmax(120px,0.9fr)_minmax(115px,0.9fr)_minmax(145px,1.1fr)] items-center px-5 py-3.5 text-xs hover:bg-white/[0.02]"
-                    >
-                      <div>
+            <div className="max-w-6xl mx-auto rounded-2xl border border-white/[0.08] bg-[#0e0e12] overflow-hidden">
+              {/* Mobile Stacked Order Cards (< md) */}
+              <div className="md:hidden divide-y divide-white/[0.06]">
+                {orders.map((ord) => (
+                  <div key={ord.orderId} className="p-4 space-y-2 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
                         <div className="font-mono font-bold text-white">
                           {ord.orderId}
+                        </div>
+                        <div className="text-[11px] font-semibold text-zinc-200 mt-0.5">
+                          {ord.clientName}
                         </div>
                         <div className="text-[10px] text-zinc-500">
                           {ord.date}
                         </div>
                       </div>
-                      <div className="font-semibold text-zinc-200 truncate pr-3">
-                        {ord.clientName}
-                      </div>
-                      <div className="text-zinc-300 truncate pr-3">
-                        {ord.supplementsOrdered}
-                      </div>
-                      <div className="text-right font-mono text-white">
-                        {formatLKR(ord.orderTotalLkr, false)}
-                      </div>
-                      <div>
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            ord.orderStatus === "Delivered"
-                              ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
-                              : "bg-[#38BDF8]/15 border-[#38BDF8]/35 text-[#38BDF8]"
-                          }`}
-                        >
-                          {ord.orderStatus}
-                        </span>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-mono font-black text-[#d4af37]">
+                      <div className="text-right shrink-0">
+                        <div className="font-mono font-black text-sm text-[#d4af37]">
                           +{formatLKR(ord.cashbackLkr, false)}
                         </div>
-                        <div
-                          className={`text-[10px] ${
-                            ord.cashbackStatus === "Credited"
-                              ? "text-emerald-400"
-                              : "text-amber-300"
-                          }`}
-                        >
-                          {ord.cashbackStatus}
+                        <div className="text-[10px] font-mono text-zinc-400">
+                          Order: {formatLKR(ord.orderTotalLkr, false)}
                         </div>
                       </div>
                     </div>
-                  ))}
+
+                    <p className="text-[11px] text-zinc-300 leading-snug">
+                      {ord.supplementsOrdered}
+                    </p>
+
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          ord.orderStatus === "Delivered"
+                            ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                            : "bg-[#38BDF8]/15 border-[#38BDF8]/35 text-[#38BDF8]"
+                        }`}
+                      >
+                        {ord.orderStatus}
+                      </span>
+                      <span
+                        className={`text-[10px] font-semibold ${
+                          ord.cashbackStatus === "Credited"
+                            ? "text-emerald-400"
+                            : "text-amber-300"
+                        }`}
+                      >
+                        Cashback: {ord.cashbackStatus}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Tablet & Desktop Table (md+) */}
+              <div className="hidden md:block overflow-x-auto">
+                <div className="min-w-[820px]">
+                  <div className="bg-[#131318] border-b border-white/[0.08] grid grid-cols-[minmax(130px,1fr)_minmax(140px,1.1fr)_minmax(220px,1.8fr)_minmax(120px,0.9fr)_minmax(115px,0.9fr)_minmax(145px,1.1fr)] items-center px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                    <div>Order ID &amp; Date</div>
+                    <div>Client Name</div>
+                    <div>Supplements Ordered</div>
+                    <div className="text-right">Order Total</div>
+                    <div>Order Status</div>
+                    <div className="text-right">Your Cashback</div>
+                  </div>
+                  <div className="divide-y divide-white/[0.06]">
+                    {orders.map((ord) => (
+                      <div
+                        key={ord.orderId}
+                        className="grid grid-cols-[minmax(130px,1fr)_minmax(140px,1.1fr)_minmax(220px,1.8fr)_minmax(120px,0.9fr)_minmax(115px,0.9fr)_minmax(145px,1.1fr)] items-center px-5 py-3.5 text-xs hover:bg-white/[0.02]"
+                      >
+                        <div>
+                          <div className="font-mono font-bold text-white">
+                            {ord.orderId}
+                          </div>
+                          <div className="text-[10px] text-zinc-500">
+                            {ord.date}
+                          </div>
+                        </div>
+                        <div className="font-semibold text-zinc-200 truncate pr-3">
+                          {ord.clientName}
+                        </div>
+                        <div className="text-zinc-300 truncate pr-3">
+                          {ord.supplementsOrdered}
+                        </div>
+                        <div className="text-right font-mono text-white">
+                          {formatLKR(ord.orderTotalLkr, false)}
+                        </div>
+                        <div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                              ord.orderStatus === "Delivered"
+                                ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                                : "bg-[#38BDF8]/15 border-[#38BDF8]/35 text-[#38BDF8]"
+                            }`}
+                          >
+                            {ord.orderStatus}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-mono font-black text-[#d4af37]">
+                            +{formatLKR(ord.cashbackLkr, false)}
+                          </div>
+                          <div
+                            className={`text-[10px] ${
+                              ord.cashbackStatus === "Credited"
+                                ? "text-emerald-400"
+                                : "text-amber-300"
+                            }`}
+                          >
+                            {ord.cashbackStatus}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1257,20 +1439,20 @@ function PartnerDashboardInner() {
               {/* Left: Quick Ticket Composer */}
               <form
                 onSubmit={handleSendSupportTicket}
-                className="lg:col-span-5 p-5 rounded-2xl bg-[#0e0e12] border border-white/[0.08] space-y-4"
+                className="lg:col-span-5 p-4 sm:p-5 rounded-2xl bg-[#0e0e12] border border-white/[0.08] space-y-4 min-w-0"
               >
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#d4af37]">
                   <LifeBuoy className="w-4 h-4" />
                   <span>Contact AuraFit Admin</span>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap gap-2 pb-1 md:pb-0">
                   {SUPPORT_TOPICS.map((topic) => (
                     <button
                       key={topic}
                       type="button"
                       onClick={() => setTicketTopic(topic)}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border shrink-0 cursor-pointer ${
                         ticketTopic === topic
                           ? "bg-[#d4af37]/20 border-[#d4af37]/50 text-[#d4af37]"
                           : "bg-[#16161C] border-white/10 text-zinc-400 hover:text-white"
@@ -1291,7 +1473,7 @@ function PartnerDashboardInner() {
                     value={ticketSubject}
                     onChange={(e) => setTicketSubject(e.target.value)}
                     placeholder="e.g. Payout / QR Standee Request"
-                    className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-xs text-white focus:outline-none focus:border-[#d4af37]"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-xs text-white focus:outline-none focus:border-[#d4af37]"
                   />
                 </div>
 
@@ -1305,13 +1487,13 @@ function PartnerDashboardInner() {
                     value={ticketMessage}
                     onChange={(e) => setTicketMessage(e.target.value)}
                     placeholder="Write your message to AuraFit Admin..."
-                    className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-xs text-white focus:outline-none focus:border-[#d4af37] resize-none"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#16161C] border border-white/10 text-xs text-white focus:outline-none focus:border-[#d4af37] resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px] py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>SEND TO ADMIN</span>
@@ -1319,14 +1501,15 @@ function PartnerDashboardInner() {
               </form>
 
               {/* Right: Ticket Thread List */}
-              <div className="lg:col-span-7 space-y-3">
+              <div className="lg:col-span-7 space-y-3 min-w-0">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
                   Your Support Tickets ({partnerTickets.length})
                 </h3>
 
                 {partnerTickets.length === 0 ? (
                   <p className="text-xs text-zinc-500 p-5 rounded-2xl bg-[#0e0e12] border border-white/[0.08]">
-                    No support tickets yet. Send a message on the left to reach AuraFit Admin.
+                    No support tickets yet. Send a message on the left to reach
+                    AuraFit Admin.
                   </p>
                 ) : (
                   partnerTickets.map((tkt) => {
@@ -1352,8 +1535,8 @@ function PartnerDashboardInner() {
                           }
                           className="flex items-start justify-between gap-2 cursor-pointer"
                         >
-                          <div>
-                            <div className="flex items-center gap-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="font-mono font-bold text-[#d4af37]">
                                 {tkt.ticketId}
                               </span>
@@ -1361,12 +1544,12 @@ function PartnerDashboardInner() {
                                 {tkt.category}
                               </span>
                             </div>
-                            <p className="font-bold text-white mt-1">
+                            <p className="font-bold text-white mt-1 break-words">
                               {tkt.subject || tkt.category}
                             </p>
                           </div>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
                               statusLabel === "RESOLVED"
                                 ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
                                 : statusLabel === "REPLIED"
@@ -1378,7 +1561,7 @@ function PartnerDashboardInner() {
                           </span>
                         </div>
 
-                        <p className="text-zinc-300">{tkt.message}</p>
+                        <p className="text-zinc-300 break-words">{tkt.message}</p>
 
                         {isExpanded && (
                           <div className="space-y-2 pt-2 border-t border-white/[0.08]">
@@ -1416,12 +1599,14 @@ function PartnerDashboardInner() {
                                   }))
                                 }
                                 placeholder="Write a follow-up reply..."
-                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#16161C] border border-white/10 text-xs text-white"
+                                className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 rounded-lg bg-[#16161C] border border-white/10 text-xs text-white"
                               />
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const txt = (followUpDrafts[tkt.id] || "").trim();
+                                  const txt = (
+                                    followUpDrafts[tkt.id] || ""
+                                  ).trim();
                                   if (!txt) return;
                                   setLocalFollowUps((prev) => ({
                                     ...prev,
@@ -1432,7 +1617,7 @@ function PartnerDashboardInner() {
                                     [tkt.id]: "",
                                   }));
                                 }}
-                                className="px-3 py-1.5 rounded-lg btn-aurafit-dark text-[11px] font-bold uppercase cursor-pointer"
+                                className="px-3.5 min-h-[40px] rounded-lg btn-aurafit-dark text-[11px] font-bold uppercase cursor-pointer shrink-0"
                               >
                                 Send
                               </button>
@@ -1453,14 +1638,14 @@ function PartnerDashboardInner() {
               {/* Card 1: Coach Profile & Payout Bank Account */}
               <form
                 onSubmit={handleSaveSettings}
-                className="p-5 rounded-2xl bg-[#0e0e12] border border-white/[0.08] space-y-4"
+                className="p-4 sm:p-5 rounded-2xl bg-[#0e0e12] border border-white/[0.08] space-y-4 min-w-0"
               >
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#d4af37]">
-                  <Building2 className="w-4 h-4" />
+                  <Building2 className="w-4 h-4 shrink-0" />
                   <span>Coach Profile &amp; Payout Bank Account</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div>
                     <label className="text-[10px] text-zinc-400 uppercase block mb-1">
                       Phone / WhatsApp
@@ -1469,7 +1654,7 @@ function PartnerDashboardInner() {
                       type="text"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 font-mono text-white"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 font-mono text-white"
                     />
                   </div>
                   <div>
@@ -1480,7 +1665,7 @@ function PartnerDashboardInner() {
                       type="text"
                       value={gymName}
                       onChange={(e) => setGymName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
                     />
                   </div>
                   <div>
@@ -1491,7 +1676,7 @@ function PartnerDashboardInner() {
                       type="text"
                       value={bankName}
                       onChange={(e) => setBankName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
                     />
                   </div>
                   <div>
@@ -1502,7 +1687,7 @@ function PartnerDashboardInner() {
                       type="text"
                       value={branch}
                       onChange={(e) => setBranch(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
                     />
                   </div>
                   <div>
@@ -1513,7 +1698,7 @@ function PartnerDashboardInner() {
                       type="text"
                       value={accountHolder}
                       onChange={(e) => setAccountHolder(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
                     />
                   </div>
                   <div>
@@ -1524,52 +1709,55 @@ function PartnerDashboardInner() {
                       type="text"
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 font-mono text-white"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 font-mono text-white"
                     />
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>Save Bank &amp; Profile</span>
+                  <span>SAVE BANK &amp; PROFILE</span>
                 </button>
               </form>
 
               {/* Card 2: Change Portal Password */}
               <form
                 onSubmit={handleUpdatePassword}
-                className="p-5 rounded-2xl bg-[#0e0e12] border border-white/[0.08] space-y-4"
+                className="p-4 sm:p-5 rounded-2xl bg-[#0e0e12] border border-white/[0.08] space-y-4 min-w-0"
               >
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
-                  <Lock className="w-4 h-4" />
+                  <Lock className="w-4 h-4 shrink-0" />
                   <span>Change Portal Password</span>
                 </div>
 
-                <div className="space-y-3 text-xs">
+                <div className="space-y-3.5 text-xs">
                   <div>
                     <label className="text-[10px] text-zinc-400 uppercase block mb-1">
                       Current Password
                     </label>
-                    <div className="relative">
+                    <div className="relative w-full">
                       <input
                         type={showCurrentPw ? "text" : "password"}
                         value={currentPw}
                         onChange={(e) => setCurrentPw(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full px-3 py-2 pr-9 rounded-lg bg-[#16161C] border border-white/10 text-white"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 pr-11 rounded-lg bg-[#16161C] border border-white/10 text-white focus:outline-none focus:border-[#d4af37]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowCurrentPw((v) => !v)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+                        aria-label={
+                          showCurrentPw ? "Hide current password" : "Show current password"
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white flex items-center justify-center w-8 h-8 cursor-pointer"
                       >
                         {showCurrentPw ? (
-                          <EyeOff className="w-3.5 h-3.5" />
+                          <EyeOff className="w-4 h-4" />
                         ) : (
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4" />
                         )}
                       </button>
                     </div>
@@ -1579,23 +1767,26 @@ function PartnerDashboardInner() {
                     <label className="text-[10px] text-zinc-400 uppercase block mb-1">
                       New Password
                     </label>
-                    <div className="relative">
+                    <div className="relative w-full">
                       <input
                         type={showNewPw ? "text" : "password"}
                         value={newPw}
                         onChange={(e) => setNewPw(e.target.value)}
                         placeholder="Minimum 6 characters"
-                        className="w-full px-3 py-2 pr-9 rounded-lg bg-[#16161C] border border-white/10 text-white"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 pr-11 rounded-lg bg-[#16161C] border border-white/10 text-white focus:outline-none focus:border-[#d4af37]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowNewPw((v) => !v)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+                        aria-label={
+                          showNewPw ? "Hide new password" : "Show new password"
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white flex items-center justify-center w-8 h-8 cursor-pointer"
                       >
                         {showNewPw ? (
-                          <EyeOff className="w-3.5 h-3.5" />
+                          <EyeOff className="w-4 h-4" />
                         ) : (
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4" />
                         )}
                       </button>
                     </div>
@@ -1623,19 +1814,37 @@ function PartnerDashboardInner() {
                     <label className="text-[10px] text-zinc-400 uppercase block mb-1">
                       Confirm New Password
                     </label>
-                    <input
-                      type="password"
-                      value={confirmPw}
-                      onChange={(e) => setConfirmPw(e.target.value)}
-                      placeholder="Re-enter new password"
-                      className="w-full px-3 py-2 rounded-lg bg-[#16161C] border border-white/10 text-white"
-                    />
+                    <div className="relative w-full">
+                      <input
+                        type={showConfirmPw ? "text" : "password"}
+                        value={confirmPw}
+                        onChange={(e) => setConfirmPw(e.target.value)}
+                        placeholder="Re-enter new password"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 pr-11 rounded-lg bg-[#16161C] border border-white/10 text-white focus:outline-none focus:border-[#d4af37]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPw((v) => !v)}
+                        aria-label={
+                          showConfirmPw
+                            ? "Hide confirm password"
+                            : "Show confirm password"
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white flex items-center justify-center w-8 h-8 cursor-pointer"
+                      >
+                        {showConfirmPw ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
                 >
                   UPDATE PASSWORD
                 </button>
@@ -1645,12 +1854,38 @@ function PartnerDashboardInner() {
         </main>
       </div>
 
+      {/* Mobile & Tablet Fixed Bottom Navigation Bar */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0e0e12]/95 backdrop-blur-md border-t border-white/[0.08] grid grid-cols-5 py-2">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`relative flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold transition-colors cursor-pointer ${
+                isActive ? "text-[#d4af37]" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <div className="relative">
+                <Icon className="w-4 h-4" />
+                {item.id === "PARTNER SUPPORT" && openTicketCount > 0 && (
+                  <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[#d4af37]" />
+                )}
+              </div>
+              <span className="truncate max-w-full px-1">{item.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
+
       {/* Gym QR Standee Modal */}
       {showQrModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
           <div
             data-lenis-prevent
-            className="w-full max-w-sm bg-[#111115] border border-[#d4af37]/45 rounded-2xl p-6 space-y-5 shadow-2xl text-center"
+            className="w-[calc(100vw-2rem)] max-w-md max-h-[85dvh] overflow-y-auto bg-[#111115] border border-[#d4af37]/45 rounded-2xl p-5 sm:p-6 space-y-5 shadow-2xl text-center"
           >
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
@@ -1674,7 +1909,9 @@ function PartnerDashboardInner() {
               </div>
               <div className="text-[11px] text-zinc-300">
                 Scan to Shop Official Supplements with{" "}
-                <strong className="text-[#d4af37]">{profile.discountLabel}</strong>
+                <strong className="text-[#d4af37]">
+                  {profile.discountLabel}
+                </strong>
               </div>
               <div className="py-1">
                 <PromoQrGraphic code={profile.promoCode} />
@@ -1696,7 +1933,7 @@ function PartnerDashboardInner() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="flex-1 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print Standee</span>
@@ -1704,7 +1941,7 @@ function PartnerDashboardInner() {
               <button
                 type="button"
                 onClick={() => setShowQrModal(false)}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
               >
                 Close
               </button>
@@ -1719,7 +1956,7 @@ function PartnerDashboardInner() {
           <form
             onSubmit={handleSubmitPayoutRequest}
             data-lenis-prevent
-            className="w-full max-w-md bg-[#111115] border border-[#d4af37]/40 rounded-2xl p-6 space-y-4 shadow-2xl"
+            className="w-[calc(100vw-2rem)] max-w-md max-h-[85dvh] overflow-y-auto bg-[#111115] border border-[#d4af37]/40 rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
@@ -1737,17 +1974,18 @@ function PartnerDashboardInner() {
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#16161C] border border-white/8 text-xs space-y-1">
-              <div className="flex justify-between">
+            <div className="p-3.5 rounded-xl bg-[#16161C] border border-white/8 text-xs space-y-1.5">
+              <div className="flex justify-between gap-2">
                 <span className="text-zinc-400">Available Pending Balance:</span>
                 <span className="font-mono font-bold text-[#d4af37]">
                   {formatLKR(profile.pendingPayableLkr, false)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Destination Bank:</span>
-                <span className="text-white font-semibold">
-                  {profile.bankDetails.bankName} ({profile.bankDetails.accountNumber})
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-400 shrink-0">Destination Bank:</span>
+                <span className="text-white font-semibold text-right break-words">
+                  {profile.bankDetails.bankName} (
+                  {profile.bankDetails.accountNumber})
                 </span>
               </div>
             </div>
@@ -1763,7 +2001,7 @@ function PartnerDashboardInner() {
                 required
                 value={payoutAmount}
                 onChange={(e) => setPayoutAmount(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#16161C] border border-white/10 text-sm font-mono text-white focus:outline-none focus:border-[#d4af37]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#16161C] border border-white/10 text-sm font-mono text-white focus:outline-none focus:border-[#d4af37]"
               />
             </div>
 
@@ -1771,13 +2009,13 @@ function PartnerDashboardInner() {
               <button
                 type="button"
                 onClick={() => setShowPayoutModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-gold cursor-pointer"
+                className="min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-gold cursor-pointer"
               >
                 Submit Request
               </button>
