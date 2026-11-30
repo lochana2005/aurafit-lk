@@ -1,47 +1,87 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import ProductCard from "@/components/ProductCard";
-import { MOCK_PRODUCTS } from "@/data/mockProducts";
-import { useAdmin } from "@/context/AdminContext";
+import { MOCK_PRODUCTS, Product, ProductCategory, FitnessGoal } from "@/data/mockProducts";
 
-const BASE_FILTER_TABS: string[] = [
-  "ALL",
-  "WHEY PROTEIN",
-  "CREATINE",
-  "PRE WORKOUT",
-  "MASS GAINER",
-];
+const BASE_FILTER_TABS: string[] = ["ALL","WHEY PROTEIN","CREATINE","PRE WORKOUT","MASS GAINER"];
+
+// Map API product → storefront Product shape
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function apiToProduct(p: any): Product {
+  return {
+    id:            p.id,
+    slug:          p.slug,
+    name:          p.name,
+    brand:         p.brand?.name ?? p.brand ?? "",
+    category:      (p.category?.name ?? p.category ?? "") as ProductCategory,
+    goal:          (p.trainingGoal ?? "Muscle Gain") as FitnessGoal,
+    price:         p.cashPrice ?? p.price ?? 0,
+    originalPrice: p.originalPrice ?? undefined,
+    weight:          p.weight ?? "",
+    weightOrServings: p.weight
+      ? `${p.weight}${p.servings ? ` (${p.servings} Servings)` : ""}`
+      : "",
+    flavors:       Array.isArray(p.flavors) ? p.flavors : [],
+    inStock:       p.stock > 0,
+    verifiedBatch: true,
+    rating:        4.9,
+    reviewsCount:  18,
+    badge:         p.highlightTag ?? undefined,
+    image:         p.coverImage ?? "/images/products/gold-standard-isolate.png",
+  };
+}
 
 export default function TopPicksSection() {
-  const { categories, products, isHydrated } = useAdmin();
+  const [products,         setProducts]         = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [loaded,           setLoaded]           = useState(false);
 
-  const filterTabs = isHydrated
-    ? [
-        ...BASE_FILTER_TABS,
-        ...categories
-          .filter((c) => c.isActive)
-          .map((c) => c.name.toUpperCase())
-          .filter((name) => !BASE_FILTER_TABS.includes(name)),
-      ]
-    : BASE_FILTER_TABS;
+  // Fetch live products from MySQL API
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      try {
+        const res = await fetch("/api/products");
+        if (res.ok) {
+          const data = await res.json();
+          if (alive && Array.isArray(data) && data.length > 0) {
+            setProducts(data.map(apiToProduct));
+          } else if (alive) {
+            setProducts(MOCK_PRODUCTS);
+          }
+        } else {
+          if (alive) setProducts(MOCK_PRODUCTS);
+        }
+      } catch {
+        if (alive) setProducts(MOCK_PRODUCTS);
+      } finally {
+        if (alive) setLoaded(true);
+      }
+    }
+    load();
+    return () => { alive = false; };
+  }, []);
 
-  const activeProducts = isHydrated ? products : MOCK_PRODUCTS;
+  const activeProducts = loaded ? products : MOCK_PRODUCTS;
+
+  // Build category tabs dynamically from live data
+  const extraTabs = [...new Set(activeProducts.map((p) => p.category.toUpperCase()))].filter(
+    (name) => !BASE_FILTER_TABS.includes(name)
+  );
+  const filterTabs = [...BASE_FILTER_TABS, ...extraTabs];
 
   const filteredProducts =
     selectedCategory === "ALL"
       ? activeProducts
-      : activeProducts.filter(
-          (p) => p.category.toUpperCase() === selectedCategory.toUpperCase()
-        );
+      : activeProducts.filter((p) => p.category.toUpperCase() === selectedCategory.toUpperCase());
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 border-t border-white/[0.08]">
-      {/* Header row: Two-Tone Title on left + Interactive Category Tabs on right */}
+      {/* Header row */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -69,9 +109,7 @@ export default function TopPicksSection() {
                 type="button"
                 onClick={() => setSelectedCategory(tab)}
                 className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 select-none cursor-pointer ${
-                  isActive
-                    ? "btn-aurafit-gold"
-                    : "btn-aurafit-dark text-[#A1A1AA]"
+                  isActive ? "btn-aurafit-gold" : "btn-aurafit-dark text-[#A1A1AA]"
                 }`}
               >
                 {tab}
@@ -107,4 +145,3 @@ export default function TopPicksSection() {
     </section>
   );
 }
-
