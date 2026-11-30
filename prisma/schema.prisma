@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  tagline   String?
+  imageUrl  String?   @db.LongText
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Brand {
+  id            String    @id @default(cuid())
+  name          String    @unique
+  slug          String    @unique
+  originCountry String    @default("USA")
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  products      Product[]
+}
+
+model Product {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  name          String
+  sku           String       @unique
+  barcode       String?      @unique
+  categoryId    String
+  brandId       String
+  trainingGoal  String       @default("Muscle Gain")
+  weight        String
+  servings      Int          @default(30)
+  flavors       Json
+  costPrice     Int          @default(0)
+  cashPrice     Int
+  originalPrice Int?
+  stock         Int          @default(0)
+  lowStockLimit Int          @default(5)
+  highlightTag  String?
+  coverImage    String       @db.LongText
+  galleryImages Json?
+  description   String?      @db.Text
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  category   Category    @relation(fields: [categoryId], references: [id])
+  brand      Brand       @relation(fields: [brandId], references: [id])
+  stockLogs  StockLog[]
+  batchCodes BatchCode[]
+  orderItems OrderItem[]
+  posItems   PosSaleItem[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([isActive])
+}
+
+model StockLog {
+  id        String   @id @default(cuid())
+  productId String
+  change    Int
+  reason    String
+  refId     String?
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model BatchCode {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  productId   String
+  expiryDate  String?
+  origin      String    @default("USA Direct Import")
+  status      String    @default("VERIFIED")
+  verifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model Partner {
+  id                   String           @id @default(cuid())
+  name                 String
+  gymName              String
+  email                String           @unique
+  phone                String
+  isLevelSystemEnabled Boolean          @default(false)
+  currentLevel         Int              @default(1)
+  totalSalesLkr        Int              @default(0)
+  pendingPayableLkr    Int              @default(0)
+  totalPaidOutLkr      Int              @default(0)
+  bankName             String?
+  accountHolder        String?
+  accountNumber        String?
+  branch               String?
+  isActive             Boolean          @default(true)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  promoCodes PromoCode[]
+  payouts    CashbackPayout[]
+}
+
+model PromoCode {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  partnerId     String
+  discountType  String   @default("percentage")
+  discountValue Int      @default(10)
+  cashbackType  String   @default("percentage")
+  cashbackValue Int      @default(5)
+  usageCount    Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  partner Partner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  orders  Order[]
+
+  @@index([partnerId])
+}
+
+model CashbackPayout {
+  id         String   @id @default(cuid())
+  payoutRef  String   @unique
+  partnerId  String
+  amountLkr  Int
+  bankRef    String?
+  status     String   @default("PENDING APPROVAL")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  partner Partner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  address       String
+  city          String
+  paymentMethod String
+  subtotalLkr   Int
+  discountLkr   Int         @default(0)
+  deliveryLkr   Int         @default(0)
+  totalLkr      Int
+  promoCodeId   String?
+  status        String      @default("PENDING")
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  promoCode PromoCode?  @relation(fields: [promoCodeId], references: [id])
+  items     OrderItem[]
+
+  @@index([promoCodeId])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  flavor    String?
+  quantity  Int
+  unitPrice Int
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model PosSale {
+  id            String        @id @default(cuid())
+  receiptNumber String        @unique
+  customerName  String?
+  customerPhone String?
+  source        String        @default("Walk-In Store")
+  paymentMethod String        @default("Cash")
+  subtotalLkr   Int
+  discountLkr   Int           @default(0)
+  totalLkr      Int
+  createdAt     DateTime      @default(now())
+
+  items PosSaleItem[]
+}
+
+model PosSaleItem {
+  id        String  @id @default(cuid())
+  posSaleId String
+  productId String
+  flavor    String?
+  quantity  Int
+  unitPrice Int
+
+  posSale PosSale @relation(fields: [posSaleId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([posSaleId])
+  @@index([productId])
+}
