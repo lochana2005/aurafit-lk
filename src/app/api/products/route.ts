@@ -1,49 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  getGeneralStatusByCode,
+  parseJsonValue,
+  resolveProductStockStatusId,
+} from "@/lib/statusHelpers";
 
-// ── Helpers ────────────────────────────────────────────────────────────────
 function toSlug(str: string) {
   return str.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-// ── GET /api/products ──────────────────────────────────────────────────────
-// Supports: ?category=Whey+Protein  ?brand=Dymatize  ?goal=Muscle+Gain
-//           ?q=gold  ?includeInactive=true
+// GET /api/products
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const category       = searchParams.get("category");
-    const brand          = searchParams.get("brand");
-    const goal           = searchParams.get("goal");
-    const q              = searchParams.get("q");
+    const category = searchParams.get("category");
+    const brand = searchParams.get("brand");
+    const goal = searchParams.get("goal");
+    const q = searchParams.get("q");
+    const statusCode = searchParams.get("status");
     const includeInactive = searchParams.get("includeInactive") === "true";
 
     const where: Record<string, unknown> = {};
-    if (!includeInactive) where.isActive = true;
+    if (statusCode) {
+      where.status = { code: statusCode };
+    } else if (!includeInactive) {
+      where.status = {
+        code: { in: ["ACTIVE", "LOW_STOCK", "OUT_OF_STOCK"] },
+      };
+    } else {
+      where.status = { code: { not: "ARCHIVED" } };
+    }
 
     if (category) where.category = { name: category };
-    if (brand)    where.brand    = { name: brand };
-    if (goal)     where.trainingGoal = goal;
+    if (brand) where.brand = { name: brand };
+    if (goal) where.trainingGoal = goal;
 
     if (q) {
       where.OR = [
-        { name:  { contains: q } },
-        { sku:   { contains: q } },
+        { name: { contains: q } },
+        { sku: { contains: q } },
+        { barcode: { contains: q } },
         { brand: { name: { contains: q } } },
       ];
     }
 
     const products = await prisma.product.findMany({
       where,
-      include: { category: true, brand: true },
+      include: {
+        category: true,
+        brand: true,
+        status: true,
+        stockLogs: { orderBy: { createdAt: "desc" }, take: 10 },
+      },
       orderBy: { createdAt: "desc" },
     });
 
-    // Normalize flavors / galleryImages from JSON strings → arrays
     const normalized = products.map((p) => ({
       ...p,
-      flavors:      parseJson(p.flavors, []),
-      galleryImages:parseJson(p.galleryImages, []),
+      flavors: parseJsonValue<string[]>(p.flavors, []),
+      keyHighlights: parseJsonValue<string[]>(p.keyHighlights, []),
+      galleryImages: parseJsonValue<string[]>(p.galleryImages, []),
+      isActive: ["ACTIVE", "LOW_STOCK"].includes(p.status.code),
     }));
 
     return NextResponse.json(normalized);
@@ -53,77 +71,119 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// ── POST /api/products ─────────────────────────────────────────────────────
+// POST /api/products
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const {
-      name, categoryId, brandId, trainingGoal, weight, servings,
-      flavors, costPrice, cashPrice, originalPrice, stock,
-      lowStockLimit, highlightTag, coverImage, galleryImages,
-      description, sku: inputSku, barcode,
+      name,
+      categoryId,
+      brandId,
+      customBrandName,
+      trainingGoal,
+      weight,
+      servings,
+      flavors,
+      costPrice,
+      cashPrice,
+      originalPrice,
+      discountType,
+      discountValue,
+      stock,
+      lowStockLimit,
+      statusCode,
+      highlightTag,
+      keyHighlights,
+      coverImage,
+      galleryImages,
+      description,
+      sku: inputSku,
+      barcode,
     } = body;
 
-    if (!name?.trim())    return NextResponse.json({ error: "name is required" },       { status: 400 });
-    if (!categoryId)      return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
-    if (!brandId)         return NextResponse.json({ error: "brandId is required" },    { status: 400 });
+    if (!name?.trim()) return NextResponse.json({ error: "name is required" }, { status: 400 });
+    if (!categoryId) return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
     if (cashPrice == null) return NextResponse.json({ error: "cashPrice is required" }, { status: 400 });
 
-    const slug = toSlug(name.trim());
-    const sku  = (inputSku?.trim()) || `AF-${Date.now()}`;
+    let resolvedBrandId = brandId;
+    if (!resolvedBrandId && customBrandName?.trim()) {
+      const activeSt = await getGeneralStatusByCode("ACTIVE");
+      const slug = toSlug(customBrandName.trim());
+      const br = await prisma.brand.upsert({
+        where: { slug },
+        update: {},
+        create: {
+          name: customBrandName.trim(),
+          slug,
+          originCountry: "Global Import",
+          statusId: activeSt.id,
+        },
+      });
+      resolvedBrandId = br.id;
+    }
+    if (!resolvedBrandId) return NextResponse.json({ error: "brandId is required" }, { status: 400 });
+
+    const baseSlug = toSlug(name.trim());
+    const existingSlug = await prisma.product.findUnique({ where: { slug: baseSlug } });
+    const slug = existingSlug ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
+    const sku = inputSku?.trim() || `AF-${Date.now()}`;
+
+    const stockQty = Math.max(0, Number(stock) || 0);
+    const lowLimit = Math.max(1, Number(lowStockLimit) || 5);
+    const statusId = await resolveProductStockStatusId(stockQty, lowLimit, statusCode || null);
 
     const product = await prisma.product.create({
       data: {
         slug,
-        name:         name.trim(),
+        name: name.trim(),
         sku,
-        barcode:      barcode ?? null,
+        barcode: barcode?.trim() || null,
         categoryId,
-        brandId,
-        trainingGoal: trainingGoal ?? "Muscle Gain",
-        weight:       weight ?? "1kg",
-        servings:     servings ?? 30,
-        flavors:      JSON.stringify(Array.isArray(flavors) ? flavors : ["Unflavored"]),
-        costPrice:    Number(costPrice) || 0,
-        cashPrice:    Number(cashPrice),
-        originalPrice:originalPrice ? Number(originalPrice) : null,
-        stock:        Number(stock) || 0,
-        lowStockLimit:Number(lowStockLimit) || 5,
-        highlightTag: highlightTag ?? null,
-        coverImage:   coverImage ?? "",
-        galleryImages:JSON.stringify(Array.isArray(galleryImages) ? galleryImages : []),
-        description:  description ?? null,
-        isActive:     true,
+        brandId: resolvedBrandId,
+        trainingGoal: trainingGoal || "Muscle Gain",
+        weight: weight || "1kg",
+        servings: Number(servings) || 30,
+        flavors: Array.isArray(flavors) ? flavors : ["Unflavored"],
+        costPrice: Number(costPrice) || 0,
+        cashPrice: Number(cashPrice),
+        originalPrice: originalPrice ? Number(originalPrice) : null,
+        discountType: discountType || "none",
+        discountValue: Number(discountValue) || 0,
+        stock: stockQty,
+        lowStockLimit: lowLimit,
+        statusId,
+        highlightTag: highlightTag || null,
+        keyHighlights: Array.isArray(keyHighlights) ? keyHighlights : [],
+        coverImage: coverImage || "",
+        galleryImages: Array.isArray(galleryImages) ? galleryImages : [],
+        description: description || null,
       },
-      include: { category: true, brand: true },
+      include: { category: true, brand: true, status: true },
     });
 
-    // Initial stock log
-    if (Number(stock) > 0) {
-      await prisma.stockLog.create({
-        data: {
-          productId: product.id,
-          change:    Number(stock),
-          reason:    "INITIAL_STOCK",
-        },
-      });
-    }
+    await prisma.stockLog.create({
+      data: {
+        productId: product.id,
+        previousStock: 0,
+        change: stockQty,
+        newStock: stockQty,
+        reason: "INITIAL_STOCK",
+        note: "Initial supplement vault publication",
+      },
+    });
 
-    return NextResponse.json({
-      ...product,
-      flavors:      parseJson(product.flavors, []),
-      galleryImages:parseJson(product.galleryImages, []),
-    }, { status: 201 });
+    return NextResponse.json(
+      {
+        ...product,
+        flavors: parseJsonValue<string[]>(product.flavors, []),
+        keyHighlights: parseJsonValue<string[]>(product.keyHighlights, []),
+        galleryImages: parseJsonValue<string[]>(product.galleryImages, []),
+        isActive: ["ACTIVE", "LOW_STOCK"].includes(product.status.code),
+      },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("[POST /api/products]", err);
     return NextResponse.json({ error: "Failed to create product" }, { status: 500 });
   }
-}
-
-// ── Utility ────────────────────────────────────────────────────────────────
-function parseJson(val: unknown, fallback: unknown) {
-  if (typeof val === "string") {
-    try { return JSON.parse(val); } catch { return fallback; }
-  }
-  return val ?? fallback;
 }

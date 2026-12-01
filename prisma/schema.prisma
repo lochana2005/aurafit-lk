@@ -7,74 +7,254 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================================================
+// 1. LOOKUP TABLES (Roles & Statuses via Foreign Keys)
+// ============================================================================
+
+model Role {
+  id         String @id @default(cuid())
+  code       String @unique
+  label      String
+  badgeColor String
+  sortOrder  Int    @default(0)
+
+  users User[]
+}
+
+model GeneralStatus {
+  id         String @id @default(cuid())
+  code       String @unique
+  label      String
+  badgeColor String
+  sortOrder  Int    @default(0)
+
+  users         User[]
+  savedAiStacks SavedAiStack[]
+  watchlist     WatchlistItem[]
+  categories    Category[]
+  brands        Brand[]
+  products      Product[]
+  batchCodes    BatchCode[]
+  partners      Partner[]
+  promoCodes    PromoCode[]
+  posSales      PosSale[]
+}
+
+model OrderStatus {
+  id         String @id @default(cuid())
+  code       String @unique
+  label      String
+  badgeColor String
+  sortOrder  Int    @default(0)
+
+  orders      Order[]
+  fromHistory OrderStatusHistory[] @relation("OrderHistoryFromStatus")
+  toHistory   OrderStatusHistory[] @relation("OrderHistoryToStatus")
+}
+
+model PaymentStatus {
+  id         String @id @default(cuid())
+  code       String @unique
+  label      String
+  badgeColor String
+  sortOrder  Int    @default(0)
+
+  orders   Order[]
+  posSales PosSale[]
+}
+
+model PayoutStatus {
+  id         String @id @default(cuid())
+  code       String @unique
+  label      String
+  badgeColor String
+  sortOrder  Int    @default(0)
+
+  payouts CashbackPayout[]
+}
+
+model TicketStatus {
+  id         String @id @default(cuid())
+  code       String @unique
+  label      String
+  badgeColor String
+  sortOrder  Int    @default(0)
+
+  contactMessages ContactMessage[]
+}
+
+// ============================================================================
+// 2. USERS, ADDRESSES, WATCHLIST & SAVED AI STACKS
+// ============================================================================
+
+model User {
+  id          String    @id @default(cuid())
+  name        String
+  email       String    @unique
+  phone       String
+  password    String
+  fitnessGoal String?   @default("Muscle Gain")
+  roleId      String
+  statusId    String
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  role          Role            @relation(fields: [roleId], references: [id])
+  status        GeneralStatus   @relation(fields: [statusId], references: [id])
+  addresses     Address[]
+  watchlist     WatchlistItem[]
+  savedAiStacks SavedAiStack[]
+  orders        Order[]
+  posSales      PosSale[]
+
+  @@index([roleId])
+  @@index([statusId])
+}
+
+model Address {
+  id            String   @id @default(cuid())
+  userId        String
+  label         String
+  recipientName String?
+  street        String
+  city          String
+  district      String
+  postalCode    String   @default("")
+  phone         String
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model WatchlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  statusId  String
+  createdAt DateTime @default(now())
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  status  GeneralStatus @relation(fields: [statusId], references: [id])
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+  @@index([statusId])
+}
+
+model SavedAiStack {
+  id             String   @id @default(cuid())
+  userId         String
+  stackName      String
+  goal           String
+  timingSchedule Json
+  items          Json
+  totalLkr       Int
+  statusId       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status GeneralStatus @relation(fields: [statusId], references: [id])
+
+  @@index([userId])
+  @@index([statusId])
+}
+
+// ============================================================================
+// 3. CATALOG, INVENTORY & AUTHENTICITY BATCHES
+// ============================================================================
+
 model Category {
-  id        String    @id @default(cuid())
-  name      String    @unique
-  slug      String    @unique
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
   tagline   String?
-  imageUrl  String?   @db.LongText
-  sortOrder Int       @default(0)
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  products  Product[]
+  imageUrl  String?  @db.LongText
+  sortOrder Int      @default(0)
+  statusId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  status   GeneralStatus @relation(fields: [statusId], references: [id])
+  products Product[]
+
+  @@index([statusId])
 }
 
 model Brand {
-  id            String    @id @default(cuid())
-  name          String    @unique
-  slug          String    @unique
-  originCountry String    @default("USA")
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  products      Product[]
+  id            String   @id @default(cuid())
+  name          String   @unique
+  slug          String   @unique
+  originCountry String   @default("USA Direct")
+  statusId      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  status   GeneralStatus @relation(fields: [statusId], references: [id])
+  products Product[]
+
+  @@index([statusId])
 }
 
 model Product {
-  id            String       @id @default(cuid())
-  slug          String       @unique
+  id            String   @id @default(cuid())
+  slug          String   @unique
   name          String
-  sku           String       @unique
-  barcode       String?      @unique
+  sku           String   @unique
+  barcode       String?  @unique
   categoryId    String
   brandId       String
-  trainingGoal  String       @default("Muscle Gain")
+  trainingGoal  String   @default("Muscle Gain")
   weight        String
-  servings      Int          @default(30)
+  servings      Int      @default(30)
   flavors       Json
-  costPrice     Int          @default(0)
+  costPrice     Int      @default(0)
   cashPrice     Int
   originalPrice Int?
-  stock         Int          @default(0)
-  lowStockLimit Int          @default(5)
+  discountType  String?  @default("none")
+  discountValue Int?     @default(0)
+  stock         Int      @default(0)
+  lowStockLimit Int      @default(5)
+  statusId      String
   highlightTag  String?
-  coverImage    String       @db.LongText
+  keyHighlights Json?
+  coverImage    String   @db.LongText
   galleryImages Json?
-  description   String?      @db.Text
-  isActive      Boolean      @default(true)
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  description   String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  category   Category    @relation(fields: [categoryId], references: [id])
-  brand      Brand       @relation(fields: [brandId], references: [id])
+  category   Category        @relation(fields: [categoryId], references: [id])
+  brand      Brand           @relation(fields: [brandId], references: [id])
+  status     GeneralStatus   @relation(fields: [statusId], references: [id])
   stockLogs  StockLog[]
   batchCodes BatchCode[]
   orderItems OrderItem[]
   posItems   PosSaleItem[]
+  watchlist  WatchlistItem[]
 
   @@index([categoryId])
   @@index([brandId])
-  @@index([isActive])
+  @@index([statusId])
 }
 
 model StockLog {
-  id        String   @id @default(cuid())
-  productId String
-  change    Int
-  reason    String
-  refId     String?
-  createdAt DateTime @default(now())
+  id            String   @id @default(cuid())
+  productId     String
+  previousStock Int      @default(0)
+  change        Int
+  newStock      Int      @default(0)
+  reason        String
+  note          String?
+  refId         String?
+  createdAt     DateTime @default(now())
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -82,107 +262,110 @@ model StockLog {
 }
 
 model BatchCode {
-  id          String    @id @default(cuid())
-  code        String    @unique
-  productId   String
-  expiryDate  String?
-  origin      String    @default("USA Direct Import")
-  status      String    @default("VERIFIED")
-  verifiedAt  DateTime?
-  createdAt   DateTime  @default(now())
+  id                String    @id @default(cuid())
+  code              String    @unique
+  productId         String
+  lotNumber         String?
+  manufacturer      String?
+  countryOfOrigin   String?   @default("United States of America")
+  clearanceDetails  String?
+  mfgDate           String?
+  expiryDate        String?
+  labCoaUrl         String?
+  certificateRef    String?
+  proteinAssay      String?
+  heavyMetalsStatus String    @default("PASS")
+  microbialStatus   String    @default("PASS")
+  labName           String?
+  analystSignature  String?
+  testDate          String?
+  scanCount         Int       @default(0)
+  lastScannedAt     DateTime?
+  statusId          String
+  createdAt         DateTime  @default(now())
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  status  GeneralStatus @relation(fields: [statusId], references: [id])
 
   @@index([productId])
+  @@index([statusId])
 }
 
-model Partner {
-  id                   String           @id @default(cuid())
-  name                 String
-  gymName              String
-  email                String           @unique
-  phone                String
-  isLevelSystemEnabled Boolean          @default(false)
-  currentLevel         Int              @default(1)
-  totalSalesLkr        Int              @default(0)
-  pendingPayableLkr    Int              @default(0)
-  totalPaidOutLkr      Int              @default(0)
-  bankName             String?
-  accountHolder        String?
-  accountNumber        String?
-  branch               String?
-  isActive             Boolean          @default(true)
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
-
-  promoCodes PromoCode[]
-  payouts    CashbackPayout[]
-}
-
-model PromoCode {
-  id            String   @id @default(cuid())
-  code          String   @unique
-  partnerId     String
-  discountType  String   @default("percentage")
-  discountValue Int      @default(10)
-  cashbackType  String   @default("percentage")
-  cashbackValue Int      @default(5)
-  usageCount    Int      @default(0)
-  isActive      Boolean  @default(true)
-  createdAt     DateTime @default(now())
-
-  partner Partner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
-  orders  Order[]
-
-  @@index([partnerId])
-}
-
-model CashbackPayout {
-  id         String   @id @default(cuid())
-  payoutRef  String   @unique
-  partnerId  String
-  amountLkr  Int
-  bankRef    String?
-  status     String   @default("PENDING APPROVAL")
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  partner Partner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
-
-  @@index([partnerId])
-}
+// ============================================================================
+// 4. ORDERS, STATUS HISTORY & ITEMS
+// ============================================================================
 
 model Order {
-  id            String      @id @default(cuid())
-  orderNumber   String      @unique
-  customerName  String
-  customerPhone String
-  customerEmail String?
-  address       String
-  city          String
-  paymentMethod String
-  subtotalLkr   Int
-  discountLkr   Int         @default(0)
-  deliveryLkr   Int         @default(0)
-  totalLkr      Int
-  promoCodeId   String?
-  status        String      @default("PENDING")
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id               String   @id @default(cuid())
+  orderNumber      String   @unique
+  userId           String?
+  customerName     String
+  customerPhone    String
+  customerEmail    String?
+  deliveryAddress  String   @db.Text
+  city             String
+  district         String
+  postalCode       String?
+  deliveryNote     String?  @db.Text
+  paymentMethod    String   @default("CARD")
+  paymentStatusId  String
+  orderStatusId    String
+  courierName      String?  @default("PromptX Courier")
+  waybillNumber    String?
+  courierNotes     String?  @db.Text
+  estimatedArrival String?  @default("Within 24–48 Hours")
+  promoCodeId      String?
+  subtotal         Int
+  deliveryFee      Int      @default(0)
+  discountAmount   Int      @default(0)
+  cashbackEarned   Int      @default(0)
+  totalAmount      Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  promoCode PromoCode?  @relation(fields: [promoCodeId], references: [id])
-  items     OrderItem[]
+  user          User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  paymentStatus PaymentStatus        @relation(fields: [paymentStatusId], references: [id])
+  orderStatus   OrderStatus          @relation(fields: [orderStatusId], references: [id])
+  promoCode     PromoCode?           @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  statusHistory OrderStatusHistory[]
+  items         OrderItem[]
 
+  @@index([userId])
+  @@index([paymentStatusId])
+  @@index([orderStatusId])
   @@index([promoCodeId])
 }
 
+model OrderStatusHistory {
+  id           String   @id @default(cuid())
+  orderId      String
+  fromStatusId String?
+  toStatusId   String
+  note         String?
+  location     String?
+  updatedBy    String?
+  createdAt    DateTime @default(now())
+
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus? @relation("OrderHistoryFromStatus", fields: [fromStatusId], references: [id])
+  toStatus   OrderStatus  @relation("OrderHistoryToStatus", fields: [toStatusId], references: [id])
+
+  @@index([orderId])
+  @@index([fromStatusId])
+  @@index([toStatusId])
+}
+
 model OrderItem {
-  id        String  @id @default(cuid())
-  orderId   String
-  productId String
-  flavor    String?
-  quantity  Int
-  unitPrice Int
+  id          String  @id @default(cuid())
+  orderId     String
+  productId   String
+  productName String
+  flavor      String?
+  weight      String?
+  quantity    Int
+  unitPrice   Int
+  batchCode   String?
+  isPacked    Boolean @default(false)
 
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
@@ -191,28 +374,142 @@ model OrderItem {
   @@index([productId])
 }
 
-model PosSale {
-  id            String        @id @default(cuid())
-  receiptNumber String        @unique
-  customerName  String?
-  customerPhone String?
-  source        String        @default("Walk-In Store")
-  paymentMethod String        @default("Cash")
-  subtotalLkr   Int
-  discountLkr   Int           @default(0)
-  totalLkr      Int
-  createdAt     DateTime      @default(now())
+// ============================================================================
+// 5. COACH / AFFILIATE PARTNERS, PROMO CODES & PAYOUTS
+// ============================================================================
 
-  items PosSaleItem[]
+model Partner {
+  id                   String   @id @default(cuid())
+  name                 String
+  gymOrBusiness        String
+  email                String   @unique
+  phone                String
+  password             String
+  isLevelSystemEnabled Boolean  @default(false)
+  currentLevel         Int      @default(1)
+  commissionTiers      Json?
+  bankName             String?
+  accountName          String?
+  accountNumber        String?
+  branch               String?
+  statusId             String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  status     GeneralStatus    @relation(fields: [statusId], references: [id])
+  promoCodes PromoCode[]
+  payouts    CashbackPayout[]
+
+  @@index([statusId])
+}
+
+model PromoCode {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  partnerId     String?
+  discountType  String    @default("PERCENTAGE")
+  discountValue Int       @default(10)
+  cashbackType  String    @default("PERCENTAGE")
+  cashbackValue Int       @default(5)
+  usageCount    Int       @default(0)
+  expiresAt     DateTime?
+  statusId      String
+  createdAt     DateTime  @default(now())
+
+  partner  Partner?      @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  status   GeneralStatus @relation(fields: [statusId], references: [id])
+  orders   Order[]
+  posSales PosSale[]
+
+  @@index([partnerId])
+  @@index([statusId])
+}
+
+model CashbackPayout {
+  id          String    @id @default(cuid())
+  payoutRef   String?   @unique
+  partnerId   String
+  amount      Int
+  referenceNo String?
+  statusId    String
+  note        String?
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  partner Partner      @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  status  PayoutStatus @relation(fields: [statusId], references: [id])
+
+  @@index([partnerId])
+  @@index([statusId])
+}
+
+// ============================================================================
+// 6. CUSTOMER & PARTNER SUPPORT TICKETS
+// ============================================================================
+
+model ContactMessage {
+  id              String    @id @default(cuid())
+  ticketId        String?   @unique
+  category        String?
+  name            String
+  email           String
+  phone           String
+  orderId         String?
+  isPartnerTicket Boolean   @default(false)
+  promoCode       String?
+  subject         String
+  message         String    @db.Text
+  statusId        String
+  adminReply      String?   @db.Text
+  resolvedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  status TicketStatus @relation(fields: [statusId], references: [id])
+
+  @@index([statusId])
+}
+
+// ============================================================================
+// 7. CLOUD POS BILLING & WALK-IN SALES
+// ============================================================================
+
+model PosSale {
+  id              String   @id @default(cuid())
+  receiptNumber   String   @unique
+  cashierId       String?
+  customerName    String?
+  customerPhone   String?
+  city            String?
+  orderSource     String   @default("Walk-In Store")
+  paymentMethod   String   @default("Cash")
+  paymentStatusId String
+  statusId        String
+  promoCodeId     String?
+  subtotal        Int
+  discountAmount  Int      @default(0)
+  totalAmount     Int
+  createdAt       DateTime @default(now())
+
+  cashier       User?         @relation(fields: [cashierId], references: [id], onDelete: SetNull)
+  paymentStatus PaymentStatus @relation(fields: [paymentStatusId], references: [id])
+  status        GeneralStatus @relation(fields: [statusId], references: [id])
+  promoCode     PromoCode?    @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items         PosSaleItem[]
+
+  @@index([cashierId])
+  @@index([paymentStatusId])
+  @@index([statusId])
+  @@index([promoCodeId])
 }
 
 model PosSaleItem {
-  id        String  @id @default(cuid())
-  posSaleId String
-  productId String
-  flavor    String?
-  quantity  Int
-  unitPrice Int
+  id          String  @id @default(cuid())
+  posSaleId   String
+  productId   String
+  productName String
+  flavor      String?
+  quantity    Int
+  unitPrice   Int
 
   posSale PosSale @relation(fields: [posSaleId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
