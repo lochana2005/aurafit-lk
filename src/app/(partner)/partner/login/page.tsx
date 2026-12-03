@@ -9,15 +9,41 @@ export default function PartnerLoginPage() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = identifier.trim().toLowerCase();
-    if (cleaned.includes("rohan")) {
-      router.push("/partner/dashboard?demo=rohan");
-    } else {
-      router.push("/partner/dashboard?demo=kasun");
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/partner/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "Invalid credentials. Try coach@aurafit.lk / Coach@2026");
+        setSubmitting(false);
+        return;
+      }
+      const cleaned = identifier.trim().toLowerCase();
+      router.push(cleaned.includes("rohan") ? "/partner/dashboard?demo=rohan" : "/partner/dashboard");
+    } catch {
+      setError("Network error during partner login.");
+      setSubmitting(false);
     }
+  };
+
+  const handleDemoSwitch = async (demo: "kasun" | "rohan") => {
+    setSubmitting(true);
+    await fetch("/api/partner/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ demo }),
+    }).catch(() => {});
+    router.push(`/partner/dashboard?demo=${demo}`);
   };
 
   return (
@@ -51,6 +77,12 @@ export default function PartnerLoginPage() {
               Track your promo referrals, VIP level milestones, and cashback payouts.
             </p>
           </div>
+
+          {error && (
+            <div className="p-3 rounded-xl bg-red-950/40 border border-red-500/30 text-xs text-red-300">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
@@ -102,7 +134,8 @@ export default function PartnerLoginPage() {
 
             <button
               type="button"
-              onClick={() => router.push("/partner/dashboard?demo=kasun")}
+              disabled={submitting}
+              onClick={() => handleDemoSwitch("kasun")}
               className="w-full min-h-[44px] p-3 rounded-xl bg-[#16161C] border border-[#d4af37]/30 hover:border-[#d4af37]/70 text-left flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -121,7 +154,8 @@ export default function PartnerLoginPage() {
 
             <button
               type="button"
-              onClick={() => router.push("/partner/dashboard?demo=rohan")}
+              disabled={submitting}
+              onClick={() => handleDemoSwitch("rohan")}
               className="w-full min-h-[44px] p-3 rounded-xl bg-[#16161C] border border-white/10 hover:border-[#38BDF8]/50 text-left flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">

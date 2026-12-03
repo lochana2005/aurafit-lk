@@ -155,11 +155,9 @@ export default function AdminNewProductPage() {
     const matchedCategory = dbCategories.find((c) => c.name === category);
     const matchedBrand    = dbBrands.find((b) => b.name === resolvedBrand);
 
-    if (!matchedCategory || !matchedBrand) {
-      // Fallback: save to AdminContext only if DB IDs not available
-      setToast("⚠️ Category/brand not found in DB — saved locally only");
+    if (!matchedCategory || (!matchedBrand && brandSelect !== "Custom Brand")) {
+      setToast("⚠️ Category/brand not found in DB");
       setTimeout(() => setToast(null), 3000);
-      router.push("/admin/products");
       return;
     }
 
@@ -171,7 +169,8 @@ export default function AdminNewProductPage() {
         sku,
         barcode:      batchCode.trim().toUpperCase() || null,
         categoryId:   matchedCategory.id,
-        brandId:      matchedBrand.id,
+        brandId:      matchedBrand?.id,
+        customBrandName: !matchedBrand ? resolvedBrand : undefined,
         trainingGoal: goal,
         weight:       weight.trim() || "5.0 lbs",
         servings:     parseInt(servingsCount) || 30,
@@ -179,9 +178,12 @@ export default function AdminNewProductPage() {
         costPrice:    pricing.costPrice,
         cashPrice:    price,
         originalPrice:validOrig ?? null,
+        discountType,
+        discountValue,
         stock:        Number(stockCount),
         lowStockLimit:Number(lowStockThreshold),
         highlightTag: badge || null,
+        keyHighlights:highlightsText.split("\n").map((l) => l.trim()).filter(Boolean),
         coverImage:   images[0] || "/images/products/gold-standard-isolate.png",
         galleryImages:images.slice(0, 4),
         description:  description.trim() || null,
@@ -210,7 +212,7 @@ export default function AdminNewProductPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [name, category, resolvedBrand, goal, weight, servingsCount, flavors, pricing, price, validOrig, stockCount, lowStockThreshold, batchCode, badge, images, description, dbCategories, dbBrands, router]);
+  }, [name, category, brandSelect, resolvedBrand, goal, weight, servingsCount, flavors, pricing, price, validOrig, discountType, discountValue, highlightsText, stockCount, lowStockThreshold, batchCode, badge, images, description, dbCategories, dbBrands, router]);
 
   return (
     <div className="space-y-6">

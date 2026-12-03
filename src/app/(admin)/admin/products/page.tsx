@@ -23,6 +23,7 @@ interface ApiProduct {
   highlightTag: string | null;
   trainingGoal: string;
   isActive:     boolean;
+  status?:      { id: string; code: string; label: string; badgeColor: string };
   category:     { id: string; name: string };
   brand:        { id: string; name: string };
 }
@@ -240,9 +241,18 @@ function AdminProductsContent() {
                         type="button"
                         data-no-glint
                         onClick={() => toggleActive(p)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer border ${p.isActive ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30" : "bg-zinc-800 text-zinc-400 border-white/10"}`}
+                        style={
+                          p.status?.badgeColor
+                            ? {
+                                borderColor: `${p.status.badgeColor}55`,
+                                color: p.status.badgeColor,
+                                backgroundColor: `${p.status.badgeColor}18`,
+                              }
+                            : undefined
+                        }
+                        className="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer border"
                       >
-                        {p.isActive ? "Active" : "Inactive"}
+                        {p.status?.label || (p.isActive ? "Active" : "Inactive")}
                       </button>
                     </td>
                     <td className="py-3.5 text-right whitespace-nowrap">

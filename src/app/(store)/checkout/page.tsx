@@ -157,17 +157,67 @@ export default function CheckoutPage() {
 
     setIsSubmitting(true);
 
-    // Simulate luxury order creation & secure gateway communication
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
     const baseTotal = Math.max(0, subtotal - discountAmount + shippingFee);
     const isKoko = paymentMethod === "koko";
     const finalTotal = isKoko ? getKokoTotal(baseTotal) : baseTotal;
     const kokoInstallment = isKoko ? getKokoInstallment(baseTotal) : undefined;
 
-    const orderRef = `AF-${new Date().getFullYear()}-${Math.floor(
-      1000 + Math.random() * 9000
+    let orderRef = `ORD-${new Date().getFullYear()}-${Math.floor(
+      100 + Math.random() * 899
     )}`;
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: formData.fullName,
+          customerPhone: formData.phone,
+          customerEmail: formData.email,
+          deliveryAddress: formData.apartment
+            ? `${formData.address}, ${formData.apartment}`
+            : formData.address,
+          city: formData.city,
+          district: formData.district,
+          postalCode: formData.postalCode,
+          deliveryNote: formData.notes,
+          paymentMethod:
+            paymentMethod === "koko"
+              ? "KOKO_3X"
+              : paymentMethod === "cod"
+              ? "COD"
+              : "CARD",
+          promoCode:
+            activePromoResult && activePromoResult.valid
+              ? activePromoResult.promo?.code
+              : undefined,
+          subtotal,
+          deliveryFee: shippingFee,
+          discountAmount,
+          cashbackEarned:
+            activePromoResult &&
+            activePromoResult.valid &&
+            activePromoResult.cashbackAmount > 0
+              ? activePromoResult.cashbackAmount
+              : 0,
+          totalAmount: finalTotal,
+          items: items.map((i) => ({
+            productId: i.product.id,
+            productName: i.product.name,
+            flavor: i.selectedFlavor,
+            weight: i.product.weight,
+            quantity: i.quantity,
+            unitPrice: i.product.price,
+          })),
+        }),
+      });
+      if (res.ok) {
+        const createdOrder = await res.json();
+        if (createdOrder.orderNumber) orderRef = createdOrder.orderNumber;
+      }
+    } catch {
+      // ignore network error; local state still records
+    }
 
     const orderData: OrderConfirmationData = {
       orderId: orderRef,

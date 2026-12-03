@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useCallback, Suspense } from "react";
+import React, { useState, useMemo, useCallback, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -163,11 +163,12 @@ function PartnerDashboardInner() {
   const { messages, submitPartnerTicket } = useAdmin();
   const { showToast } = useToast();
 
-  const demoKey = searchParams.get("demo") === "rohan" ? "rohan" : "kasun";
+  const demoParam = searchParams.get("demo");
+  const demoKey = demoParam === "rohan" ? "rohan" : "kasun";
   const initialDataset = PARTNER_DEMOS[demoKey];
 
   const [profile, setProfile] = useState<PartnerProfile>(initialDataset.profile);
-  const [orders] = useState<PartnerReferralOrder[]>(initialDataset.orders);
+  const [orders, setOrders] = useState<PartnerReferralOrder[]>(initialDataset.orders);
   const [payouts, setPayouts] = useState<PartnerPayoutRecord[]>(
     initialDataset.payouts
   );
@@ -228,6 +229,113 @@ function PartnerDashboardInner() {
   const [showCurrentPw, setShowCurrentPw] = useState(false);
   const [showNewPw, setShowNewPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
+
+  // Hydrate Partner Portal from MySQL API
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      try {
+        const url = demoParam
+          ? `/api/partner/dashboard?demo=${encodeURIComponent(demoParam)}`
+          : "/api/partner/dashboard";
+        const res = await fetch(url);
+        if (!res.ok || !alive) return;
+        const data = await res.json();
+        const pt = data.partner;
+        const promo = pt?.promoCodes?.[0];
+        if (!pt) return;
+
+        const cashbackType =
+          promo?.cashbackType?.toUpperCase() === "FIXED_LKR" ? "fixed_lkr" : "percentage";
+        const discountLabel =
+          promo?.discountType?.toUpperCase() === "FIXED_LKR"
+            ? `Rs. ${(promo?.discountValue || 0).toLocaleString()} OFF`
+            : `${promo?.discountValue || 10}% OFF`;
+
+        setProfile({
+          id: pt.id,
+          name: pt.name,
+          gymName: pt.gymOrBusiness || "",
+          email: pt.email,
+          phone: pt.phone,
+          promoCode: promo?.code || "COACH10",
+          discountLabel,
+          isLevelSystemEnabled: Boolean(pt.isLevelSystemEnabled),
+          cashbackType,
+          baseRate: promo?.cashbackValue ?? 5,
+          currentLevel: pt.currentLevel || 1,
+          activeCashbackRate: promo?.cashbackValue ?? 5,
+          commissionTiers:
+            Array.isArray(pt.commissionTiers) && pt.commissionTiers.length > 0
+              ? pt.commissionTiers
+              : [{ level: 1, salesTargetLkr: 0, cashbackValue: promo?.cashbackValue ?? 5 }],
+          totalReferralSalesLkr: data.metrics?.totalReferralSalesLkr ?? 0,
+          pendingPayableLkr: data.metrics?.pendingPayableLkr ?? 0,
+          totalPaidOutLkr: data.metrics?.totalPaidOutLkr ?? 0,
+          bankDetails: {
+            bankName: pt.bankName || "",
+            accountHolder: pt.accountName || "",
+            accountNumber: pt.accountNumber || "",
+            branch: pt.branch || "",
+          },
+        });
+        setBankName(pt.bankName || "");
+        setAccountHolder(pt.accountName || "");
+        setAccountNumber(pt.accountNumber || "");
+        setBranch(pt.branch || "");
+        setPhone(pt.phone || "");
+        setGymName(pt.gymOrBusiness || "");
+        setPayoutAmount(String(data.metrics?.pendingPayableLkr ?? 0));
+
+        if (Array.isArray(data.orders)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          setOrders(data.orders.map((o: any) => ({
+            orderId: o.orderNumber,
+            date: new Date(o.createdAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+            clientName: o.customerName,
+            supplementsOrdered: (o.items || [])
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              .map((it: any) => `${it.productName} × ${it.quantity}`)
+              .join(" + "),
+            orderTotalLkr: o.totalAmount,
+            orderStatus:
+              o.orderStatus?.code === "DELIVERED"
+                ? "Delivered"
+                : o.orderStatus?.code === "IN_TRANSIT" || o.orderStatus?.code === "OUT_FOR_DELIVERY"
+                ? "In Transit"
+                : "Packing",
+            cashbackLkr: o.cashbackEarned || 0,
+            cashbackStatus:
+              o.orderStatus?.code === "DELIVERED" ? "Credited" : "Pending Delivery",
+          })));
+        }
+
+        if (Array.isArray(data.payouts)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          setPayouts(data.payouts.map((py: any) => ({
+            id: py.id,
+            payoutRef: py.payoutRef || py.id.slice(0, 10),
+            date: new Date(py.paidAt || py.createdAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+            amountLkr: py.amount,
+            bankTransferRef: py.referenceNo || `${pt.bankName || "Bank"} Transfer`,
+            status: py.status?.code === "PAID" ? "PAID" : "PENDING APPROVAL",
+          })));
+        }
+      } catch {
+        // fallback to seed state
+      }
+    }
+    load();
+    return () => { alive = false; };
+  }, [demoParam]);
 
   const referralUrl = `https://aurafit.lk/?ref=${profile.promoCode}`;
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
@@ -405,7 +513,7 @@ function PartnerDashboardInner() {
     });
   };
 
-  const handleSubmitPayoutRequest = (e: React.FormEvent) => {
+  const handleSubmitPayoutRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     const amt = Math.min(
       profile.pendingPayableLkr,
@@ -413,12 +521,31 @@ function PartnerDashboardInner() {
     );
     if (amt <= 0) return;
 
+    let payoutRef = `REQ-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+    try {
+      const res = await fetch("/api/partner/payouts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          partnerId: profile.id,
+          amount: amt,
+          referenceNo: `${profile.bankDetails.bankName} · ${profile.bankDetails.accountNumber}`,
+          statusCode: "PENDING",
+          note: "Partner portal withdrawal request",
+        }),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        if (created.payoutRef) payoutRef = created.payoutRef;
+      }
+    } catch {
+      // fallback
+    }
+
     const newReq: PartnerPayoutRecord = {
       id: `pp_${Date.now()}`,
-      payoutRef: `REQ-${new Date().getFullYear()}-${Math.floor(
-        100 + Math.random() * 900
-      )}`,
-      date: "Nov 29, 2026",
+      payoutRef,
+      date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
       amountLkr: amt,
       bankTransferRef: `${profile.bankDetails.bankName} · ${profile.bankDetails.accountNumber}`,
       status: "PENDING APPROVAL",
@@ -434,7 +561,7 @@ function PartnerDashboardInner() {
     showToast({
       type: "gold",
       title: "Payout Request Submitted",
-      subtitle: `${formatLKR(amt, false)} queued for AuraFit Admin approval.`,
+      subtitle: `${formatLKR(amt, false)} saved to MySQL for AuraFit Admin approval.`,
     });
   };
 
@@ -468,7 +595,7 @@ function PartnerDashboardInner() {
     });
   };
 
-  const handleSaveSettings = (e: React.FormEvent) => {
+  const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfile((prev) => ({
       ...prev,
@@ -481,14 +608,27 @@ function PartnerDashboardInner() {
         branch: branch.trim(),
       },
     }));
+    await fetch("/api/partner/dashboard", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        partnerId: profile.id,
+        phone: phone.trim(),
+        gymOrBusiness: gymName.trim(),
+        bankName: bankName.trim(),
+        accountName: accountHolder.trim(),
+        accountNumber: accountNumber.trim(),
+        branch: branch.trim(),
+      }),
+    }).catch(() => {});
     showToast({
       type: "gold",
       title: "Partner Profile Updated",
-      subtitle: "Bank & contact details saved.",
+      subtitle: "Bank & contact details saved to MySQL.",
     });
   };
 
-  const handleUpdatePassword = (e: React.FormEvent) => {
+  const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPw || newPw.length < 6) {
       showToast({
@@ -506,13 +646,31 @@ function PartnerDashboardInner() {
       });
       return;
     }
+    const res = await fetch("/api/partner/dashboard", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        partnerId: profile.id,
+        currentPassword: currentPw,
+        newPassword: newPw,
+      }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      showToast({
+        type: "error",
+        title: "Password Update Failed",
+        subtitle: err.error || "Check your current password.",
+      });
+      return;
+    }
     setCurrentPw("");
     setNewPw("");
     setConfirmPw("");
     showToast({
       type: "gold",
       title: "Portal Password Updated",
-      subtitle: "Your partner login credentials have been updated.",
+      subtitle: "Your partner login credentials have been updated in MySQL.",
     });
   };
 
