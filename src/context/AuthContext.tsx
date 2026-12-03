@@ -10,6 +10,7 @@ export interface UserProfile {
   fitnessGoal: string;
   memberSince: string;
   avatarInitials: string;
+  roleCode?: string;
 }
 
 interface RegisterData {
@@ -28,7 +29,7 @@ interface AuthContextType {
   loginWithGoogle: () => Promise<boolean>;
   register: (data: RegisterData) => Promise<boolean>;
   logout: () => void;
-  updateProfile: (data: Partial<UserProfile>) => void;
+  updateProfile: (data: Partial<UserProfile>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -43,128 +44,167 @@ function calculateInitials(name: string): string {
   return (name.slice(0, 2) || "AF").toUpperCase();
 }
 
-// Default seeded mock user
-const DEFAULT_MOCK_USER: UserProfile = {
-  id: "usr_aurafit_01",
-  name: "Kasun Perera",
-  email: "kasun.perera@aurafit.lk",
-  phone: "77 123 4567",
-  fitnessGoal: "Muscle Gain",
-  memberSince: "November 2026",
-  avatarInitials: "KP",
-};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapApiUser(u: any): UserProfile {
+  const createdDate = u.createdAt ? new Date(u.createdAt) : new Date();
+  const memberSince = createdDate.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    phone: u.phone || "77 123 4567",
+    fitnessGoal: u.fitnessGoal || "Muscle Gain",
+    memberSince,
+    avatarInitials: calculateInitials(u.name || "AF"),
+    roleCode: u.role?.code || "CUSTOMER",
+  };
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored);
-      }
-      return DEFAULT_MOCK_USER; // Default seeded active session for immediate luxury experience
-    } catch {
-      return DEFAULT_MOCK_USER;
-    }
-  });
-
-  const [isLoading, setIsLoading] = useState(false);
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      if (user) {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(user));
-      } else {
-        localStorage.removeItem(LOCAL_STORAGE_KEY);
+    let alive = true;
+    async function hydrate() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const data = await res.json();
+          if (alive && data.user) {
+            const mapped = mapApiUser(data.user);
+            setUser(mapped);
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mapped));
+            setIsLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // ignore network error
       }
-    } catch (e) {
-      console.error("Failed to sync auth state with localStorage", e);
+      if (alive) {
+        try {
+          const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (stored) {
+            setUser(JSON.parse(stored));
+          }
+        } catch {
+          // ignore
+        }
+        setIsLoading(false);
+      }
     }
-  }, [user]);
-
-  const login = async (email: string, _password?: string): Promise<boolean> => {
-    void _password;
-    setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 800)); // Smooth simulated auth delay
-
-    // If logging in with the default email or any valid email
-    const cleanName = email.split("@")[0].replace(/[._-]/g, " ");
-    const formattedName = cleanName
-      ? cleanName
-          .split(" ")
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(" ")
-      : "AuraFit Athlete";
-
-    const loggedInUser: UserProfile = {
-      id: `usr_${Date.now()}`,
-      name: email.toLowerCase().includes("kasun") ? "Kasun Perera" : formattedName,
-      email: email.trim().toLowerCase(),
-      phone: "77 123 4567",
-      fitnessGoal: "Muscle Gain",
-      memberSince: "November 2026",
-      avatarInitials: calculateInitials(
-        email.toLowerCase().includes("kasun") ? "Kasun Perera" : formattedName
-      ),
+    hydrate();
+    return () => {
+      alive = false;
     };
+  }, []);
 
-    setUser(loggedInUser);
-    setIsLoading(false);
-    return true;
+  const login = async (email: string, password = ""): Promise<boolean> => {
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, mode: "customer" }),
+      });
+      if (!res.ok) {
+        setIsLoading(false);
+        return false;
+      }
+      const data = await res.json();
+      const mapped = mapApiUser(data.user);
+      setUser(mapped);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mapped));
+      } catch {
+        // ignore
+      }
+      setIsLoading(false);
+      return true;
+    } catch {
+      setIsLoading(false);
+      return false;
+    }
   };
 
   const loginWithGoogle = async (): Promise<boolean> => {
-    setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    const googleUser: UserProfile = {
-      id: "usr_google_kasun",
-      name: "Kasun Perera",
-      email: "kasun.perera@gmail.com",
-      phone: "77 987 6543",
-      fitnessGoal: "Strength & Power",
-      memberSince: "November 2026",
-      avatarInitials: "KP",
-    };
-
-    setUser(googleUser);
-    setIsLoading(false);
-    return true;
+    return login("athlete@aurafit.lk", "Athlete@2026");
   };
 
   const register = async (data: RegisterData): Promise<boolean> => {
     setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    const newUser: UserProfile = {
-      id: `usr_${Date.now()}`,
-      name: data.name.trim(),
-      email: data.email.trim().toLowerCase(),
-      phone: data.phone.trim(),
-      fitnessGoal: data.fitnessGoal || "Muscle Gain",
-      memberSince: "November 2026",
-      avatarInitials: calculateInitials(data.name),
-    };
-
-    setUser(newUser);
-    setIsLoading(false);
-    return true;
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        setIsLoading(false);
+        return false;
+      }
+      const json = await res.json();
+      const mapped = mapApiUser(json.user);
+      setUser(mapped);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mapped));
+      } catch {
+        // ignore
+      }
+      setIsLoading(false);
+      return true;
+    } catch {
+      setIsLoading(false);
+      return false;
+    }
   };
 
   const logout = () => {
     setUser(null);
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   };
 
-  const updateProfile = (data: Partial<UserProfile>) => {
+  const updateProfile = async (data: Partial<UserProfile>) => {
     setUser((prev) => {
       if (!prev) return null;
       const nextName = data.name !== undefined ? data.name : prev.name;
-      return {
+      const next = {
         ...prev,
         ...data,
         avatarInitials: calculateInitials(nextName),
       };
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
     });
+
+    try {
+      await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user?.id,
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          fitnessGoal: data.fitnessGoal,
+        }),
+      });
+    } catch {
+      // ignore
+    }
   };
 
   return (
