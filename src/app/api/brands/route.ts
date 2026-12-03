@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getGeneralStatusByCode } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 function toSlug(str: string) {
   return str.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -37,8 +38,10 @@ export async function POST(req: NextRequest) {
     }
     const status = await getGeneralStatusByCode(statusCode || "ACTIVE");
     const slug = toSlug(name.trim());
+    const id = await generateNextId(prisma, ID_PREFIXES.BRAND);
     const brand = await prisma.brand.create({
       data: {
+        id,
         name: name.trim(),
         slug,
         originCountry: originCountry || "USA Direct",

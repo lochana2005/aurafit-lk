@@ -23,8 +23,14 @@ export default function TrackingSearchBox({
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return parsed.slice(0, 2).map((o: any) => ({ id: o.orderId, name: o.customerName }));
+          return parsed
+            .slice(0, 2)
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .map((o: any, idx: number) => ({
+              id: String(o.orderId || o.orderNumber || o.id || `recent-${idx}`),
+              name: String(o.customerName || "Customer"),
+            }))
+            .filter((item) => Boolean(item.id));
         }
       }
     } catch {
@@ -148,9 +154,9 @@ export default function TrackingSearchBox({
           </button>
 
           {/* Dynamic Recent Orders from Checkout */}
-          {recentOrders.map((rec) => (
+          {recentOrders.map((rec, idx) => (
             <button
-              key={rec.id}
+              key={rec.id || `recent-${idx}`}
               type="button"
               onClick={() => handleSelectSample(rec.id)}
               className="px-3 py-1.5 rounded-lg bg-[#1A1810] hover:bg-[#222014] border border-[#E2C275]/40 text-[#E2C275] hover:text-white transition-all cursor-pointer font-mono font-medium flex items-center gap-1.5 text-[11px]"

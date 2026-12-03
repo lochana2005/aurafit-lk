@@ -135,12 +135,32 @@ export default function SupportTicketForm() {
 
     setIsSubmitting(true);
 
-    // Simulate realistic asynchronous ticket vault registration delay
-    await new Promise((resolve) => setTimeout(resolve, 850));
+    let newTicketId = `TKT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category,
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          orderId: orderId.trim() || undefined,
+          subject: category,
+          message: message.trim(),
+          isPartnerTicket: false,
+        }),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        if (created.ticketId) newTicketId = created.ticketId;
+      }
+    } catch {
+      // fallback below
+    }
 
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
     const newTicket: TicketSummary = {
-      ticketId: `TKT-2026-${randomNum}`,
+      ticketId: newTicketId,
       category,
       name: name.trim(),
       email: email.trim(),
@@ -169,7 +189,7 @@ export default function SupportTicketForm() {
     showToast({
       type: "success",
       title: "Concierge Request Sent",
-      subtitle: "Our Colombo 03 specialist team will reply shortly.",
+      subtitle: "Our Colombo 03 specialist team received your ticket in MySQL.",
     });
   };
 

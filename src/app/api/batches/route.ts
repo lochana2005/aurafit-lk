@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getGeneralStatusByCode } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 // GET /api/batches
 export async function GET() {
@@ -40,9 +41,11 @@ export async function POST(req: NextRequest) {
     if (!productId) return NextResponse.json({ error: "No product found to link batch" }, { status: 400 });
 
     const activeStatus = await getGeneralStatusByCode("ACTIVE");
+    const id = await generateNextId(prisma, ID_PREFIXES.BATCH);
 
     const created = await prisma.batchCode.create({
       data: {
+        id,
         code,
         productId,
         lotNumber: body.lotNumber || `LOT# ${Math.floor(100000 + Math.random() * 899999)}-EXP28`,

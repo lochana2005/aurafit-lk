@@ -202,6 +202,29 @@ export default function AdminBillingPosPage() {
       grandTotal,
     };
     setRecentBills((prev) => [saved, ...prev]);
+
+    fetch("/api/pos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customerName: customerName.trim() || "Walk-In Customer",
+        customerPhone: phone.trim() || "N/A",
+        city,
+        orderSource,
+        paymentMethod,
+        promoCode: appliedPromoCode,
+        subtotal,
+        discountAmount: totalDiscount,
+        totalAmount: grandTotal,
+        items: billItems.map((i) => ({
+          productId: i.isCombo ? undefined : i.id,
+          name: i.name,
+          quantity: i.quantity,
+          unitPrice: i.unitPrice,
+        })),
+      }),
+    }).catch(() => {});
+
     setInvoiceCounter((c) => c + 1);
     setBillItems([]);
     setCustomerName("");

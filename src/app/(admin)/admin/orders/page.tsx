@@ -639,6 +639,36 @@ function AdminOrdersCockpitContent() {
                     Total: {formatLKR(activeOrder.total, false)}
                   </div>
                 </div>
+
+                {/* Order Status History Audit Timeline (MySQL) */}
+                {activeOrder.statusHistory && activeOrder.statusHistory.length > 0 && (
+                  <div className="pt-3 border-t border-white/[0.06] space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#E2C275]">
+                      STATUS TIMELINE HISTORY
+                    </div>
+                    <div className="space-y-1.5">
+                      {activeOrder.statusHistory.map((h) => (
+                        <div
+                          key={h.id}
+                          className="p-2.5 rounded-lg bg-[#0B0B0F] border border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              style={{ color: h.toColor || "#38BDF8" }}
+                              className="font-bold uppercase tracking-wider text-[11px]"
+                            >
+                              {h.toLabel}
+                            </span>
+                            {h.note && <span className="text-zinc-400 truncate">· {h.note}</span>}
+                          </div>
+                          <span className="text-[10px] font-mono text-zinc-500 shrink-0">
+                            {h.createdAt}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               </div>
 

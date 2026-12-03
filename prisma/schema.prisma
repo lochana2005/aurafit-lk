@@ -8,11 +8,20 @@ datasource db {
 }
 
 // ============================================================================
+// 0. ATOMIC SEQUENTIAL ID COUNTER
+// ============================================================================
+
+model IdCounter {
+  prefix    String @id @db.VarChar(20)
+  lastValue Int    @default(0)
+}
+
+// ============================================================================
 // 1. LOOKUP TABLES (Roles & Statuses via Foreign Keys)
 // ============================================================================
 
 model Role {
-  id         String @id @default(cuid())
+  id         String @id @db.VarChar(32)
   code       String @unique
   label      String
   badgeColor String
@@ -22,7 +31,7 @@ model Role {
 }
 
 model GeneralStatus {
-  id         String @id @default(cuid())
+  id         String @id @db.VarChar(32)
   code       String @unique
   label      String
   badgeColor String
@@ -41,7 +50,7 @@ model GeneralStatus {
 }
 
 model OrderStatus {
-  id         String @id @default(cuid())
+  id         String @id @db.VarChar(32)
   code       String @unique
   label      String
   badgeColor String
@@ -53,7 +62,7 @@ model OrderStatus {
 }
 
 model PaymentStatus {
-  id         String @id @default(cuid())
+  id         String @id @db.VarChar(32)
   code       String @unique
   label      String
   badgeColor String
@@ -64,7 +73,7 @@ model PaymentStatus {
 }
 
 model PayoutStatus {
-  id         String @id @default(cuid())
+  id         String @id @db.VarChar(32)
   code       String @unique
   label      String
   badgeColor String
@@ -74,7 +83,7 @@ model PayoutStatus {
 }
 
 model TicketStatus {
-  id         String @id @default(cuid())
+  id         String @id @db.VarChar(32)
   code       String @unique
   label      String
   badgeColor String
@@ -88,14 +97,14 @@ model TicketStatus {
 // ============================================================================
 
 model User {
-  id          String    @id @default(cuid())
+  id          String    @id @db.VarChar(32)
   name        String
   email       String    @unique
   phone       String
   password    String
   fitnessGoal String?   @default("Muscle Gain")
-  roleId      String
-  statusId    String
+  roleId      String    @db.VarChar(32)
+  statusId    String    @db.VarChar(32)
   lastLoginAt DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -113,8 +122,8 @@ model User {
 }
 
 model Address {
-  id            String   @id @default(cuid())
-  userId        String
+  id            String   @id @db.VarChar(32)
+  userId        String   @db.VarChar(32)
   label         String
   recipientName String?
   street        String
@@ -132,10 +141,10 @@ model Address {
 }
 
 model WatchlistItem {
-  id        String   @id @default(cuid())
-  userId    String
-  productId String
-  statusId  String
+  id        String   @id @db.VarChar(32)
+  userId    String   @db.VarChar(32)
+  productId String   @db.VarChar(32)
+  statusId  String   @db.VarChar(32)
   createdAt DateTime @default(now())
 
   user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -149,14 +158,14 @@ model WatchlistItem {
 }
 
 model SavedAiStack {
-  id             String   @id @default(cuid())
-  userId         String
+  id             String   @id @db.VarChar(32)
+  userId         String   @db.VarChar(32)
   stackName      String
   goal           String
   timingSchedule Json
   items          Json
   totalLkr       Int
-  statusId       String
+  statusId       String   @db.VarChar(32)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -172,13 +181,13 @@ model SavedAiStack {
 // ============================================================================
 
 model Category {
-  id        String   @id @default(cuid())
+  id        String   @id @db.VarChar(32)
   name      String   @unique
   slug      String   @unique
   tagline   String?
   imageUrl  String?  @db.LongText
   sortOrder Int      @default(0)
-  statusId  String
+  statusId  String   @db.VarChar(32)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -189,11 +198,11 @@ model Category {
 }
 
 model Brand {
-  id            String   @id @default(cuid())
+  id            String   @id @db.VarChar(32)
   name          String   @unique
   slug          String   @unique
   originCountry String   @default("USA Direct")
-  statusId      String
+  statusId      String   @db.VarChar(32)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -204,13 +213,13 @@ model Brand {
 }
 
 model Product {
-  id            String   @id @default(cuid())
+  id            String   @id @db.VarChar(32)
   slug          String   @unique
   name          String
   sku           String   @unique
   barcode       String?  @unique
-  categoryId    String
-  brandId       String
+  categoryId    String   @db.VarChar(32)
+  brandId       String   @db.VarChar(32)
   trainingGoal  String   @default("Muscle Gain")
   weight        String
   servings      Int      @default(30)
@@ -222,7 +231,7 @@ model Product {
   discountValue Int?     @default(0)
   stock         Int      @default(0)
   lowStockLimit Int      @default(5)
-  statusId      String
+  statusId      String   @db.VarChar(32)
   highlightTag  String?
   keyHighlights Json?
   coverImage    String   @db.LongText
@@ -246,14 +255,14 @@ model Product {
 }
 
 model StockLog {
-  id            String   @id @default(cuid())
-  productId     String
+  id            String   @id @db.VarChar(32)
+  productId     String   @db.VarChar(32)
   previousStock Int      @default(0)
   change        Int
   newStock      Int      @default(0)
   reason        String
   note          String?
-  refId         String?
+  refId         String?  @db.VarChar(32)
   createdAt     DateTime @default(now())
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -262,9 +271,9 @@ model StockLog {
 }
 
 model BatchCode {
-  id                String    @id @default(cuid())
+  id                String    @id @db.VarChar(32)
   code              String    @unique
-  productId         String
+  productId         String    @db.VarChar(32)
   lotNumber         String?
   manufacturer      String?
   countryOfOrigin   String?   @default("United States of America")
@@ -281,7 +290,7 @@ model BatchCode {
   testDate          String?
   scanCount         Int       @default(0)
   lastScannedAt     DateTime?
-  statusId          String
+  statusId          String    @db.VarChar(32)
   createdAt         DateTime  @default(now())
 
   product Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -296,9 +305,9 @@ model BatchCode {
 // ============================================================================
 
 model Order {
-  id               String   @id @default(cuid())
-  orderNumber      String   @unique
-  userId           String?
+  id               String   @id @db.VarChar(32)
+  orderNumber      String   @unique @db.VarChar(32)
+  userId           String?  @db.VarChar(32)
   customerName     String
   customerPhone    String
   customerEmail    String?
@@ -308,13 +317,13 @@ model Order {
   postalCode       String?
   deliveryNote     String?  @db.Text
   paymentMethod    String   @default("CARD")
-  paymentStatusId  String
-  orderStatusId    String
+  paymentStatusId  String   @db.VarChar(32)
+  orderStatusId    String   @db.VarChar(32)
   courierName      String?  @default("PromptX Courier")
   waybillNumber    String?
   courierNotes     String?  @db.Text
   estimatedArrival String?  @default("Within 24–48 Hours")
-  promoCodeId      String?
+  promoCodeId      String?  @db.VarChar(32)
   subtotal         Int
   deliveryFee      Int      @default(0)
   discountAmount   Int      @default(0)
@@ -337,10 +346,10 @@ model Order {
 }
 
 model OrderStatusHistory {
-  id           String   @id @default(cuid())
-  orderId      String
-  fromStatusId String?
-  toStatusId   String
+  id           String   @id @db.VarChar(32)
+  orderId      String   @db.VarChar(32)
+  fromStatusId String?  @db.VarChar(32)
+  toStatusId   String   @db.VarChar(32)
   note         String?
   location     String?
   updatedBy    String?
@@ -356,9 +365,9 @@ model OrderStatusHistory {
 }
 
 model OrderItem {
-  id          String  @id @default(cuid())
-  orderId     String
-  productId   String
+  id          String  @id @db.VarChar(32)
+  orderId     String  @db.VarChar(32)
+  productId   String  @db.VarChar(32)
   productName String
   flavor      String?
   weight      String?
@@ -379,7 +388,7 @@ model OrderItem {
 // ============================================================================
 
 model Partner {
-  id                   String   @id @default(cuid())
+  id                   String   @id @db.VarChar(32)
   name                 String
   gymOrBusiness        String
   email                String   @unique
@@ -392,7 +401,7 @@ model Partner {
   accountName          String?
   accountNumber        String?
   branch               String?
-  statusId             String
+  statusId             String   @db.VarChar(32)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
@@ -404,16 +413,16 @@ model Partner {
 }
 
 model PromoCode {
-  id            String    @id @default(cuid())
+  id            String    @id @db.VarChar(32)
   code          String    @unique
-  partnerId     String?
+  partnerId     String?   @db.VarChar(32)
   discountType  String    @default("PERCENTAGE")
   discountValue Int       @default(10)
   cashbackType  String    @default("PERCENTAGE")
   cashbackValue Int       @default(5)
   usageCount    Int       @default(0)
   expiresAt     DateTime?
-  statusId      String
+  statusId      String    @db.VarChar(32)
   createdAt     DateTime  @default(now())
 
   partner  Partner?      @relation(fields: [partnerId], references: [id], onDelete: SetNull)
@@ -426,12 +435,12 @@ model PromoCode {
 }
 
 model CashbackPayout {
-  id          String    @id @default(cuid())
-  payoutRef   String?   @unique
-  partnerId   String
+  id          String    @id @db.VarChar(32)
+  payoutRef   String?   @unique @db.VarChar(32)
+  partnerId   String    @db.VarChar(32)
   amount      Int
   referenceNo String?
-  statusId    String
+  statusId    String    @db.VarChar(32)
   note        String?
   paidAt      DateTime?
   createdAt   DateTime  @default(now())
@@ -448,18 +457,18 @@ model CashbackPayout {
 // ============================================================================
 
 model ContactMessage {
-  id              String    @id @default(cuid())
-  ticketId        String?   @unique
+  id              String    @id @db.VarChar(32)
+  ticketId        String?   @unique @db.VarChar(32)
   category        String?
   name            String
   email           String
   phone           String
-  orderId         String?
+  orderId         String?   @db.VarChar(32)
   isPartnerTicket Boolean   @default(false)
   promoCode       String?
   subject         String
   message         String    @db.Text
-  statusId        String
+  statusId        String    @db.VarChar(32)
   adminReply      String?   @db.Text
   resolvedAt      DateTime?
   createdAt       DateTime  @default(now())
@@ -474,17 +483,17 @@ model ContactMessage {
 // ============================================================================
 
 model PosSale {
-  id              String   @id @default(cuid())
-  receiptNumber   String   @unique
-  cashierId       String?
+  id              String   @id @db.VarChar(32)
+  invoiceNumber   String   @unique @db.VarChar(32)
+  cashierId       String?  @db.VarChar(32)
   customerName    String?
   customerPhone   String?
   city            String?
   orderSource     String   @default("Walk-In Store")
   paymentMethod   String   @default("Cash")
-  paymentStatusId String
-  statusId        String
-  promoCodeId     String?
+  paymentStatusId String   @db.VarChar(32)
+  statusId        String   @db.VarChar(32)
+  promoCodeId     String?  @db.VarChar(32)
   subtotal        Int
   discountAmount  Int      @default(0)
   totalAmount     Int
@@ -503,9 +512,9 @@ model PosSale {
 }
 
 model PosSaleItem {
-  id          String  @id @default(cuid())
-  posSaleId   String
-  productId   String
+  id          String  @id @db.VarChar(32)
+  posSaleId   String  @db.VarChar(32)
+  productId   String  @db.VarChar(32)
   productName String
   flavor      String?
   quantity    Int

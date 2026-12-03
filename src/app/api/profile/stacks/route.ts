@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "@/lib/auth";
 import { getGeneralStatusByCode, parseJsonValue } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 export async function GET() {
   try {
@@ -31,9 +32,11 @@ export async function POST(req: NextRequest) {
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const body = await req.json();
     const activeStatus = await getGeneralStatusByCode("ACTIVE");
+    const id = await generateNextId(prisma, ID_PREFIXES.SAVED_STACK);
 
     const created = await prisma.savedAiStack.create({
       data: {
+        id,
         userId: session.id,
         stackName: String(body.stackName || body.name || "Custom AI Stack"),
         goal: String(body.goal || "Muscle Gain"),

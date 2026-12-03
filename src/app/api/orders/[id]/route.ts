@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getOrderStatusByCode, getPaymentStatusByCode } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -83,6 +84,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     if (nextOrderStatusId && nextOrderStatusId !== current.orderStatusId) {
       await prisma.orderStatusHistory.create({
         data: {
+          id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
           orderId: current.id,
           fromStatusId: current.orderStatusId,
           toStatusId: nextOrderStatusId,

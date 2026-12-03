@@ -6,6 +6,7 @@ import {
   getPaymentStatusByCode,
   resolveProductStockStatusId,
 } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 export async function GET() {
   try {
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const session = await getServerSession();
     const {
+      invoiceNumber: rawInvoice,
       receiptNumber,
       customerName,
       customerPhone,
@@ -59,6 +61,9 @@ export async function POST(req: NextRequest) {
       getPaymentStatusByCode(payCode),
     ]);
 
+    const posId = await generateNextId(prisma, ID_PREFIXES.POS_SALE);
+    const invoiceNumber = rawInvoice || receiptNumber || posId;
+
     let promoId: string | null = null;
     if (promoCode) {
       const p = await prisma.promoCode.findUnique({ where: { code: String(promoCode).toUpperCase() } });
@@ -69,6 +74,7 @@ export async function POST(req: NextRequest) {
     }
 
     const resolvedItems: Array<{
+      id: string;
       productId: string;
       productName: string;
       flavor: string | null;
@@ -83,6 +89,7 @@ export async function POST(req: NextRequest) {
         : null;
       if (prod) {
         resolvedItems.push({
+          id: await generateNextId(prisma, ID_PREFIXES.POS_ITEM),
           productId: prod.id,
           productName: item.name || prod.name,
           flavor: item.flavor || null,
@@ -96,13 +103,14 @@ export async function POST(req: NextRequest) {
         await prisma.product.update({ where: { id: prod.id }, data: { stock: nextStock, statusId: nextStatusId } });
         await prisma.stockLog.create({
           data: {
+            id: await generateNextId(prisma, ID_PREFIXES.STOCK_LOG),
             productId: prod.id,
             previousStock: prevStock,
             change: -qty,
             newStock: nextStock,
             reason: "POS_SALE",
-            note: `POS Invoice ${receiptNumber}`,
-            refId: receiptNumber,
+            note: `POS Invoice ${invoiceNumber}`,
+            refId: invoiceNumber,
           },
         });
       }
@@ -110,7 +118,8 @@ export async function POST(req: NextRequest) {
 
     const sale = await prisma.posSale.create({
       data: {
-        receiptNumber: receiptNumber || `INV-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`,
+        id: posId,
+        invoiceNumber,
         cashierId: session && session.role !== "PARTNER" ? session.id : null,
         customerName: customerName || null,
         customerPhone: customerPhone || null,

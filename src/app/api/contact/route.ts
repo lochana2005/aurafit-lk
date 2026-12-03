@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getTicketStatusByCode } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 // GET /api/contact?promoCode=...&isPartnerTicket=...
 export async function GET(req: NextRequest) {
@@ -40,10 +41,12 @@ export async function POST(req: NextRequest) {
     }
 
     const newStatus = await getTicketStatusByCode("NEW");
-    const ticketId = `TKT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const msgId = await generateNextId(prisma, ID_PREFIXES.CONTACT_MSG);
+    const ticketId = `TKT-2026-${msgId.replace("MSG-", "")}`;
 
     const created = await prisma.contactMessage.create({
       data: {
+        id: msgId,
         ticketId,
         category: category || "General Inquiry",
         name: name.trim(),

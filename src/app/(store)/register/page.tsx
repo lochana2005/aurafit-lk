@@ -97,14 +97,19 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
     try {
-      await register({
+      const ok = await register({
         name: formData.fullName,
         email: formData.email,
         phone: formData.phone,
         fitnessGoal: formData.fitnessGoal,
         password: formData.password,
       });
-      router.push("/profile");
+      if (ok) {
+        router.push("/profile");
+      } else {
+        setErrors({ form: "An account with this email may already exist or inputs are invalid." });
+        setIsSubmitting(false);
+      }
     } catch {
       setErrors({ form: "Registration failed. Please try again." });
       setIsSubmitting(false);

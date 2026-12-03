@@ -39,8 +39,13 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      await login(email, password);
-      router.push("/profile");
+      const ok = await login(email, password);
+      if (ok) {
+        router.push("/profile");
+      } else {
+        setError("Invalid email or password. Try athlete@aurafit.lk / Athlete@2026.");
+        setIsSubmitting(false);
+      }
     } catch {
       setError("Failed to sign in. Please check your credentials.");
       setIsSubmitting(false);
@@ -51,8 +56,13 @@ export default function LoginPage() {
     setError(null);
     setIsSubmitting(true);
     try {
-      await loginWithGoogle();
-      router.push("/profile");
+      const ok = await loginWithGoogle();
+      if (ok) {
+        router.push("/profile");
+      } else {
+        setError("Google sign in failed. Please try again.");
+        setIsSubmitting(false);
+      }
     } catch {
       setError("Google sign in failed. Please try again.");
       setIsSubmitting(false);
@@ -60,8 +70,8 @@ export default function LoginPage() {
   };
 
   const autofillDemo = () => {
-    setEmail("kasun.perera@aurafit.lk");
-    setPassword("AuraFit2026!");
+    setEmail("athlete@aurafit.lk");
+    setPassword("Athlete@2026");
     setError(null);
   };
 

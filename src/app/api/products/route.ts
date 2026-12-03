@@ -5,6 +5,7 @@ import {
   parseJsonValue,
   resolveProductStockStatusId,
 } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 function toSlug(str: string) {
   return str.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -109,16 +110,18 @@ export async function POST(req: NextRequest) {
     if (!resolvedBrandId && customBrandName?.trim()) {
       const activeSt = await getGeneralStatusByCode("ACTIVE");
       const slug = toSlug(customBrandName.trim());
-      const br = await prisma.brand.upsert({
-        where: { slug },
-        update: {},
-        create: {
-          name: customBrandName.trim(),
-          slug,
-          originCountry: "Global Import",
-          statusId: activeSt.id,
-        },
-      });
+      let br = await prisma.brand.findUnique({ where: { slug } });
+      if (!br) {
+        br = await prisma.brand.create({
+          data: {
+            id: await generateNextId(prisma, ID_PREFIXES.BRAND),
+            name: customBrandName.trim(),
+            slug,
+            originCountry: "Global Import",
+            statusId: activeSt.id,
+          },
+        });
+      }
       resolvedBrandId = br.id;
     }
     if (!resolvedBrandId) return NextResponse.json({ error: "brandId is required" }, { status: 400 });
@@ -126,7 +129,8 @@ export async function POST(req: NextRequest) {
     const baseSlug = toSlug(name.trim());
     const existingSlug = await prisma.product.findUnique({ where: { slug: baseSlug } });
     const slug = existingSlug ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
-    const sku = inputSku?.trim() || `AF-${Date.now()}`;
+    const productId = await generateNextId(prisma, ID_PREFIXES.PRODUCT);
+    const sku = inputSku?.trim() || productId;
 
     const stockQty = Math.max(0, Number(stock) || 0);
     const lowLimit = Math.max(1, Number(lowStockLimit) || 5);
@@ -134,6 +138,7 @@ export async function POST(req: NextRequest) {
 
     const product = await prisma.product.create({
       data: {
+        id: productId,
         slug,
         name: name.trim(),
         sku,
@@ -163,6 +168,7 @@ export async function POST(req: NextRequest) {
 
     await prisma.stockLog.create({
       data: {
+        id: await generateNextId(prisma, ID_PREFIXES.STOCK_LOG),
         productId: product.id,
         previousStock: 0,
         change: stockQty,

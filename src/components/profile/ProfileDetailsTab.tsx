@@ -45,15 +45,13 @@ export default function ProfileDetailsTab({
     setIsSaving(true);
     setSuccessMessage(false);
 
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    updateProfile(formData);
+    await updateProfile(formData);
     setIsSaving(false);
     setSuccessMessage(true);
     showToast({
       type: "gold",
       title: "Athlete Profile Updated",
-      subtitle: "Your personal details and training goal have been saved.",
+      subtitle: "Your personal details and training goal have been saved to MySQL.",
     });
 
     setTimeout(() => {

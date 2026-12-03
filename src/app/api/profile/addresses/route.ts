@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "@/lib/auth";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 export async function GET() {
   try {
@@ -25,8 +26,10 @@ export async function POST(req: NextRequest) {
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const count = await prisma.address.count({ where: { userId } });
+    const id = await generateNextId(prisma, ID_PREFIXES.ADDRESS);
     const created = await prisma.address.create({
       data: {
+        id,
         userId,
         label: String(body.label || "Home"),
         recipientName: body.recipientName || body.name || null,

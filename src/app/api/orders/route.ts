@@ -6,6 +6,7 @@ import {
   getPaymentStatusByCode,
   resolveProductStockStatusId,
 } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 // GET /api/orders?orderNumber=...&email=...&status=...
 export async function GET(req: NextRequest) {
@@ -99,12 +100,12 @@ export async function POST(req: NextRequest) {
       if (foundPromo) matchedPromoId = foundPromo.id;
     }
 
-    const orderNumber =
-      body.orderNumber ||
-      `AF-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderId = await generateNextId(prisma, ID_PREFIXES.ORDER);
+    const orderNumber = body.orderNumber || orderId;
 
     // Resolve products in DB so foreign keys are valid
     const resolvedItems: Array<{
+      id: string;
       productId: string;
       productName: string;
       flavor: string | null;
@@ -134,6 +135,7 @@ export async function POST(req: NextRequest) {
       if (!prod) continue;
 
       resolvedItems.push({
+        id: await generateNextId(prisma, ID_PREFIXES.ORDER_ITEM),
         productId: prod.id,
         productName: item.productName || prod.name,
         flavor: item.flavor || null,
@@ -157,6 +159,7 @@ export async function POST(req: NextRequest) {
       });
       await prisma.stockLog.create({
         data: {
+          id: await generateNextId(prisma, ID_PREFIXES.STOCK_LOG),
           productId: prod.id,
           previousStock: prevStock,
           change: -qty,
@@ -175,8 +178,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const historyId = await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY);
     const order = await prisma.order.create({
       data: {
+        id: orderId,
         orderNumber,
         userId: session && session.role !== "PARTNER" ? session.id : null,
         customerName: customerName.trim(),
@@ -202,6 +207,7 @@ export async function POST(req: NextRequest) {
         statusHistory: {
           create: [
             {
+              id: historyId,
               toStatusId: orderPlacedStatus.id,
               note: `Order placed via ${normalizedMethod}.`,
               location: "Colombo 03 Flagship Vault",

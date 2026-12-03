@@ -6,6 +6,7 @@ import {
   SESSION_COOKIE_NAME,
 } from "@/lib/auth";
 import { getGeneralStatusByCode, getRoleByCode } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,8 +37,10 @@ export async function POST(req: NextRequest) {
       getGeneralStatusByCode("ACTIVE"),
     ]);
 
+    const userId = await generateNextId(prisma, ID_PREFIXES.USER);
     const user = await prisma.user.create({
       data: {
+        id: userId,
         name,
         email,
         phone,

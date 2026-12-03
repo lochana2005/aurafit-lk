@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth";
 import { getGeneralStatusByCode, parseJsonValue } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 // GET /api/promos
 export async function GET() {
@@ -111,8 +112,10 @@ export async function POST(req: NextRequest) {
       if (existingPartner) {
         partnerId = existingPartner.id;
       } else {
+        const ptrId = await generateNextId(prisma, ID_PREFIXES.PARTNER);
         const createdPartner = await prisma.partner.create({
           data: {
+            id: ptrId,
             name: String(body.coachName).trim(),
             gymOrBusiness: String(body.gymOrNotes || "Partner Gym"),
             email,
@@ -128,27 +131,33 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const promo = await prisma.promoCode.upsert({
-      where: { code: cleanCode },
-      update: {
-        discountType: String(body.discountType || "PERCENTAGE").toUpperCase(),
-        discountValue: Number(body.discountValue) || 0,
-        cashbackType: String(body.cashbackType || "PERCENTAGE").toUpperCase(),
-        cashbackValue: Number(body.cashbackValue) || 0,
-        statusId: activeStatus.id,
-        ...(partnerId ? { partnerId } : {}),
-      },
-      create: {
-        code: cleanCode,
-        partnerId,
-        discountType: String(body.discountType || "PERCENTAGE").toUpperCase(),
-        discountValue: Number(body.discountValue) || 0,
-        cashbackType: String(body.cashbackType || "PERCENTAGE").toUpperCase(),
-        cashbackValue: Number(body.cashbackValue) || 0,
-        statusId: activeStatus.id,
-      },
-      include: { status: true, partner: { include: { status: true } } },
-    });
+    const existingPromo = await prisma.promoCode.findUnique({ where: { code: cleanCode } });
+    const promo = existingPromo
+      ? await prisma.promoCode.update({
+          where: { id: existingPromo.id },
+          data: {
+            discountType: String(body.discountType || "PERCENTAGE").toUpperCase(),
+            discountValue: Number(body.discountValue) || 0,
+            cashbackType: String(body.cashbackType || "PERCENTAGE").toUpperCase(),
+            cashbackValue: Number(body.cashbackValue) || 0,
+            statusId: activeStatus.id,
+            ...(partnerId ? { partnerId } : {}),
+          },
+          include: { status: true, partner: { include: { status: true } } },
+        })
+      : await prisma.promoCode.create({
+          data: {
+            id: await generateNextId(prisma, ID_PREFIXES.PROMO),
+            code: cleanCode,
+            partnerId,
+            discountType: String(body.discountType || "PERCENTAGE").toUpperCase(),
+            discountValue: Number(body.discountValue) || 0,
+            cashbackType: String(body.cashbackType || "PERCENTAGE").toUpperCase(),
+            cashbackValue: Number(body.cashbackValue) || 0,
+            statusId: activeStatus.id,
+          },
+          include: { status: true, partner: { include: { status: true } } },
+        });
 
     return NextResponse.json(promo, { status: 201 });
   } catch (err) {

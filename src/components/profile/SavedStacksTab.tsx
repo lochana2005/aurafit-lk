@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Sparkles, ShoppingCart, Trash2, Clock, ArrowRight } from "lucide-react";
 import { MOCK_PRODUCTS, Product } from "@/data/mockProducts";
@@ -29,19 +29,8 @@ export const SEEDED_SAVED_STACKS: SavedAiStack[] = [
     createdAt: "Saved Nov 2026",
     items: [
       { timing: "Post-Workout", product: MOCK_PRODUCTS[1] },
-      { timing: "Daily 5g", product: MOCK_PRODUCTS[4] },
-      { timing: "Intra-Workout", product: MOCK_PRODUCTS[8] },
-    ],
-  },
-  {
-    id: "stack_mass_bulk",
-    name: "Sri Lankan Mass Bulk Stack",
-    goal: "Muscle Gain",
-    createdAt: "Saved Nov 2026",
-    items: [
-      { timing: "Post-Workout", product: MOCK_PRODUCTS[2] },
-      { timing: "Daily 5g", product: MOCK_PRODUCTS[4] },
-      { timing: "Morning", product: MOCK_PRODUCTS[10] },
+      { timing: "Daily 5g", product: MOCK_PRODUCTS[5] },
+      { timing: "Intra-Workout", product: MOCK_PRODUCTS[9] },
     ],
   },
 ];
@@ -54,30 +43,59 @@ export default function SavedStacksTab({
   const { addToCart, openCart } = useCart();
   const { showToast } = useToast();
 
-  const [stacks, setStacks] = useState<SavedAiStack[]>(() => {
-    if (typeof window === "undefined") return SEEDED_SAVED_STACKS;
-    try {
-      const saved = window.localStorage.getItem(SAVED_STACKS_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-      window.localStorage.setItem(SAVED_STACKS_KEY, JSON.stringify(SEEDED_SAVED_STACKS));
-    } catch {
-      // fallback
-    }
-    return SEEDED_SAVED_STACKS;
-  });
+  const [stacks, setStacks] = useState<SavedAiStack[]>(SEEDED_SAVED_STACKS);
 
-  const persistStacks = (next: SavedAiStack[]) => {
-    setStacks(next);
-    onCountChange?.(next.length);
-    try {
-      localStorage.setItem(SAVED_STACKS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      try {
+        const res = await fetch("/api/profile/stacks");
+        if (res.ok && alive) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const mapped: SavedAiStack[] = rows.map((s: any) => ({
+              id: s.id,
+              name: s.stackName,
+              goal: s.goal,
+              createdAt: new Date(s.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }),
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              items: (Array.isArray(s.items) ? s.items : []).map((it: any) => {
+                const matchedProd =
+                  MOCK_PRODUCTS.find((mp) => mp.name.toLowerCase().includes(String(it.name || "").split(" (")[0].toLowerCase())) ||
+                  MOCK_PRODUCTS[0];
+                return {
+                  timing: it.timing || "Daily",
+                  product: it.product || { ...matchedProd, id: it.productId || matchedProd.id, name: it.name || matchedProd.name, price: it.price || matchedProd.price },
+                };
+              }),
+            }));
+            setStacks(mapped);
+            onCountChange?.(mapped.length);
+            return;
+          }
+        }
+      } catch {
+        // fallback to localStorage
+      }
+      if (alive) {
+        try {
+          const saved = window.localStorage.getItem(SAVED_STACKS_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              setStacks(parsed);
+              onCountChange?.(parsed.length);
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
     }
-  };
+    load();
+    return () => { alive = false; };
+  }, [onCountChange]);
 
   const handleAddStackToCart = (stack: SavedAiStack) => {
     stack.items.forEach((entry) => {
@@ -94,7 +112,14 @@ export default function SavedStacksTab({
 
   const handleDeleteStack = (id: string, name: string) => {
     const next = stacks.filter((s) => s.id !== id);
-    persistStacks(next);
+    setStacks(next);
+    onCountChange?.(next.length);
+    try {
+      localStorage.setItem(SAVED_STACKS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    fetch(`/api/profile/stacks?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
     showToast({
       type: "gold",
       title: "Stack Removed",
@@ -146,10 +171,7 @@ export default function SavedStacksTab({
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           {stacks.map((stack) => {
-            const totalCash = stack.items.reduce(
-              (sum, entry) => sum + entry.product.price,
-              0
-            );
+            const totalCash = stack.items.reduce((sum, entry) => sum + entry.product.price, 0);
             const kokoTotal = getKokoTotal(totalCash);
             const kokoInstallment = getKokoInstallment(totalCash);
 
@@ -174,11 +196,10 @@ export default function SavedStacksTab({
                     </span>
                   </div>
 
-                  {/* Supplements & Daily Timing Breakdown */}
                   <div className="space-y-2">
-                    {stack.items.map((entry) => (
+                    {stack.items.map((entry, idx) => (
                       <div
-                        key={`${stack.id}-${entry.product.id}`}
+                        key={`${stack.id}-${entry.product.id}-${idx}`}
                         className="p-2.5 rounded-xl bg-[#0E0E12] border border-white/6 flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
@@ -198,16 +219,11 @@ export default function SavedStacksTab({
                   </div>
                 </div>
 
-                {/* Bundle Total & Actions */}
                 <div className="pt-4 border-t border-white/[0.08] space-y-4">
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
-                      <span className="text-[11px] text-zinc-400 block">
-                        Bundle Cash Total
-                      </span>
-                      <span className="text-lg font-extrabold text-white">
-                        {formatLKR(totalCash, false)}
-                      </span>
+                      <span className="text-[11px] text-zinc-400 block">Bundle Cash Total</span>
+                      <span className="text-lg font-extrabold text-white">{formatLKR(totalCash, false)}</span>
                     </div>
                     <div className="text-right">
                       <span className="text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded">

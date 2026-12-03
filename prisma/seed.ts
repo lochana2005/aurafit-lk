@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import crypto from "crypto";
+import { generateNextId, ID_PREFIXES } from "../src/lib/idGenerator";
 
 const prisma = new PrismaClient();
 
@@ -10,13 +11,13 @@ function hashPassword(password: string): string {
 }
 
 async function main() {
-  console.log("🌱 Seeding AuraFit.lk relational MySQL vault...");
+  console.log("🌱 Seeding AuraFit.lk relational MySQL vault with short sequential IDs...");
 
-  // ── 1. LOOKUP TABLES ──────────────────────────────────────────────────────
+  // ── 1. LOOKUP TABLES (Short Readable IDs) ─────────────────────────────────
   const rolesData = [
-    { code: "CUSTOMER", label: "Customer", badgeColor: "#38BDF8", sortOrder: 1 },
-    { code: "ADMIN", label: "Administrator", badgeColor: "#E2C275", sortOrder: 2 },
-    { code: "CASHIER", label: "POS Cashier", badgeColor: "#A78BFA", sortOrder: 3 },
+    { id: "ROL-CUST", code: "CUSTOMER", label: "Customer", badgeColor: "#38BDF8", sortOrder: 1 },
+    { id: "ROL-ADMIN", code: "ADMIN", label: "Administrator", badgeColor: "#E2C275", sortOrder: 2 },
+    { id: "ROL-CASH", code: "CASHIER", label: "POS Cashier", badgeColor: "#A78BFA", sortOrder: 3 },
   ];
   const roleMap: Record<string, string> = {};
   for (const r of rolesData) {
@@ -29,18 +30,18 @@ async function main() {
   }
 
   const generalStatusesData = [
-    { code: "ACTIVE", label: "Active", badgeColor: "#10B981", sortOrder: 1 },
-    { code: "INACTIVE", label: "Inactive", badgeColor: "#71717A", sortOrder: 2 },
-    { code: "HIDDEN", label: "Hidden", badgeColor: "#52525B", sortOrder: 3 },
-    { code: "LOW_STOCK", label: "Low Stock", badgeColor: "#F59E0B", sortOrder: 4 },
-    { code: "OUT_OF_STOCK", label: "Out of Stock", badgeColor: "#EF4444", sortOrder: 5 },
-    { code: "DRAFT", label: "Draft", badgeColor: "#38BDF8", sortOrder: 6 },
-    { code: "PENDING_APPROVAL", label: "Pending Approval", badgeColor: "#EAB308", sortOrder: 7 },
-    { code: "SUSPENDED", label: "Suspended", badgeColor: "#F97316", sortOrder: 8 },
-    { code: "PAUSED", label: "Paused", badgeColor: "#A855F7", sortOrder: 9 },
-    { code: "EXPIRED", label: "Expired", badgeColor: "#9CA3AF", sortOrder: 10 },
-    { code: "REVOKED", label: "Revoked", badgeColor: "#DC2626", sortOrder: 11 },
-    { code: "ARCHIVED", label: "Archived", badgeColor: "#3F3F46", sortOrder: 12 },
+    { id: "GS-ACTIVE", code: "ACTIVE", label: "Active", badgeColor: "#10B981", sortOrder: 1 },
+    { id: "GS-INACT", code: "INACTIVE", label: "Inactive", badgeColor: "#71717A", sortOrder: 2 },
+    { id: "GS-HIDDEN", code: "HIDDEN", label: "Hidden", badgeColor: "#52525B", sortOrder: 3 },
+    { id: "GS-LOW", code: "LOW_STOCK", label: "Low Stock", badgeColor: "#F59E0B", sortOrder: 4 },
+    { id: "GS-OUT", code: "OUT_OF_STOCK", label: "Out of Stock", badgeColor: "#EF4444", sortOrder: 5 },
+    { id: "GS-DRAFT", code: "DRAFT", label: "Draft", badgeColor: "#38BDF8", sortOrder: 6 },
+    { id: "GS-PEND", code: "PENDING_APPROVAL", label: "Pending Approval", badgeColor: "#EAB308", sortOrder: 7 },
+    { id: "GS-SUSP", code: "SUSPENDED", label: "Suspended", badgeColor: "#F97316", sortOrder: 8 },
+    { id: "GS-PAUSED", code: "PAUSED", label: "Paused", badgeColor: "#A855F7", sortOrder: 9 },
+    { id: "GS-EXP", code: "EXPIRED", label: "Expired", badgeColor: "#9CA3AF", sortOrder: 10 },
+    { id: "GS-REV", code: "REVOKED", label: "Revoked", badgeColor: "#DC2626", sortOrder: 11 },
+    { id: "GS-ARCH", code: "ARCHIVED", label: "Archived", badgeColor: "#3F3F46", sortOrder: 12 },
   ];
   const gsMap: Record<string, string> = {};
   for (const s of generalStatusesData) {
@@ -53,14 +54,14 @@ async function main() {
   }
 
   const orderStatusesData = [
-    { code: "ORDER_PLACED", label: "Order Placed", badgeColor: "#38BDF8", sortOrder: 1 },
-    { code: "PACKED_QR_SEALED", label: "Packed & QR Sealed", badgeColor: "#E2C275", sortOrder: 2 },
-    { code: "HANDED_TO_COURIER", label: "Handed to Courier", badgeColor: "#A78BFA", sortOrder: 3 },
-    { code: "IN_TRANSIT", label: "In Transit", badgeColor: "#F59E0B", sortOrder: 4 },
-    { code: "OUT_FOR_DELIVERY", label: "Out for Delivery", badgeColor: "#06B6D4", sortOrder: 5 },
-    { code: "DELIVERED", label: "Delivered", badgeColor: "#10B981", sortOrder: 6 },
-    { code: "CANCELLED", label: "Cancelled", badgeColor: "#EF4444", sortOrder: 7 },
-    { code: "RETURNED", label: "Returned", badgeColor: "#F97316", sortOrder: 8 },
+    { id: "OS-PLACED", code: "ORDER_PLACED", label: "Order Placed", badgeColor: "#38BDF8", sortOrder: 1 },
+    { id: "OS-PACKED", code: "PACKED_QR_SEALED", label: "Packed & QR Sealed", badgeColor: "#E2C275", sortOrder: 2 },
+    { id: "OS-COURIER", code: "HANDED_TO_COURIER", label: "Handed to Courier", badgeColor: "#A78BFA", sortOrder: 3 },
+    { id: "OS-TRANSIT", code: "IN_TRANSIT", label: "In Transit", badgeColor: "#F59E0B", sortOrder: 4 },
+    { id: "OS-OUTDEL", code: "OUT_FOR_DELIVERY", label: "Out for Delivery", badgeColor: "#06B6D4", sortOrder: 5 },
+    { id: "OS-DELIV", code: "DELIVERED", label: "Delivered", badgeColor: "#10B981", sortOrder: 6 },
+    { id: "OS-CANCEL", code: "CANCELLED", label: "Cancelled", badgeColor: "#EF4444", sortOrder: 7 },
+    { id: "OS-RETURN", code: "RETURNED", label: "Returned", badgeColor: "#F97316", sortOrder: 8 },
   ];
   const osMap: Record<string, string> = {};
   for (const s of orderStatusesData) {
@@ -73,12 +74,12 @@ async function main() {
   }
 
   const paymentStatusesData = [
-    { code: "PENDING", label: "Pending", badgeColor: "#F59E0B", sortOrder: 1 },
-    { code: "PAID", label: "Paid", badgeColor: "#10B981", sortOrder: 2 },
-    { code: "KOKO_INSTALLMENT_ACTIVE", label: "KOKO 3x Active", badgeColor: "#A78BFA", sortOrder: 3 },
-    { code: "FAILED", label: "Failed", badgeColor: "#EF4444", sortOrder: 4 },
-    { code: "REFUNDED", label: "Refunded", badgeColor: "#38BDF8", sortOrder: 5 },
-    { code: "VOIDED", label: "Voided", badgeColor: "#71717A", sortOrder: 6 },
+    { id: "PS-PEND", code: "PENDING", label: "Pending", badgeColor: "#F59E0B", sortOrder: 1 },
+    { id: "PS-PAID", code: "PAID", label: "Paid", badgeColor: "#10B981", sortOrder: 2 },
+    { id: "PS-KOKO", code: "KOKO_INSTALLMENT_ACTIVE", label: "KOKO 3x Active", badgeColor: "#A78BFA", sortOrder: 3 },
+    { id: "PS-FAIL", code: "FAILED", label: "Failed", badgeColor: "#EF4444", sortOrder: 4 },
+    { id: "PS-REFUND", code: "REFUNDED", label: "Refunded", badgeColor: "#38BDF8", sortOrder: 5 },
+    { id: "PS-VOID", code: "VOIDED", label: "Voided", badgeColor: "#71717A", sortOrder: 6 },
   ];
   const payMap: Record<string, string> = {};
   for (const s of paymentStatusesData) {
@@ -91,10 +92,10 @@ async function main() {
   }
 
   const payoutStatusesData = [
-    { code: "PENDING", label: "Pending Approval", badgeColor: "#F59E0B", sortOrder: 1 },
-    { code: "APPROVED", label: "Approved", badgeColor: "#38BDF8", sortOrder: 2 },
-    { code: "PAID", label: "Paid", badgeColor: "#10B981", sortOrder: 3 },
-    { code: "REJECTED", label: "Rejected", badgeColor: "#EF4444", sortOrder: 4 },
+    { id: "PO-PEND", code: "PENDING", label: "Pending Approval", badgeColor: "#F59E0B", sortOrder: 1 },
+    { id: "PO-APPR", code: "APPROVED", label: "Approved", badgeColor: "#38BDF8", sortOrder: 2 },
+    { id: "PO-PAID", code: "PAID", label: "Paid", badgeColor: "#10B981", sortOrder: 3 },
+    { id: "PO-REJ", code: "REJECTED", label: "Rejected", badgeColor: "#EF4444", sortOrder: 4 },
   ];
   const payoutMap: Record<string, string> = {};
   for (const s of payoutStatusesData) {
@@ -107,10 +108,10 @@ async function main() {
   }
 
   const ticketStatusesData = [
-    { code: "NEW", label: "New", badgeColor: "#38BDF8", sortOrder: 1 },
-    { code: "IN_PROGRESS", label: "In Progress", badgeColor: "#F59E0B", sortOrder: 2 },
-    { code: "RESOLVED", label: "Resolved", badgeColor: "#10B981", sortOrder: 3 },
-    { code: "CLOSED", label: "Closed", badgeColor: "#71717A", sortOrder: 4 },
+    { id: "TS-NEW", code: "NEW", label: "New", badgeColor: "#38BDF8", sortOrder: 1 },
+    { id: "TS-PROG", code: "IN_PROGRESS", label: "In Progress", badgeColor: "#F59E0B", sortOrder: 2 },
+    { id: "TS-RES", code: "RESOLVED", label: "Resolved", badgeColor: "#10B981", sortOrder: 3 },
+    { id: "TS-CLOSED", code: "CLOSED", label: "Closed", badgeColor: "#71717A", sortOrder: 4 },
   ];
   const ticketMap: Record<string, string> = {};
   for (const s of ticketStatusesData) {
@@ -121,81 +122,93 @@ async function main() {
     });
     ticketMap[s.code] = rec.id;
   }
-  console.log("  ✓ Seeded 6 Lookup Tables");
+  console.log("  ✓ Seeded 6 Lookup Tables with short readable IDs");
 
-  // ── 2. USERS ──────────────────────────────────────────────────────────────
-  const adminUser = await prisma.user.upsert({
-    where: { email: "admin@aurafit.lk" },
-    update: { name: "AuraFit Vault Admin", roleId: roleMap["ADMIN"], statusId: gsMap["ACTIVE"] },
-    create: {
-      name: "AuraFit Vault Admin",
-      email: "admin@aurafit.lk",
-      phone: "+94 11 234 5678",
-      password: hashPassword("Admin@2026"),
-      fitnessGoal: "Strength & Power",
-      roleId: roleMap["ADMIN"],
-      statusId: gsMap["ACTIVE"],
-    },
+  // ── 2. USERS & ADDRESSES ──────────────────────────────────────────────────
+  const ensureUser = async (data: {
+    name: string;
+    email: string;
+    phone: string;
+    passwordPlain: string;
+    fitnessGoal: string;
+    roleId: string;
+  }) => {
+    const existing = await prisma.user.findUnique({ where: { email: data.email } });
+    if (existing) return existing;
+    const id = await generateNextId(prisma, ID_PREFIXES.USER);
+    return prisma.user.create({
+      data: {
+        id,
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        password: hashPassword(data.passwordPlain),
+        fitnessGoal: data.fitnessGoal,
+        roleId: data.roleId,
+        statusId: gsMap["ACTIVE"],
+      },
+    });
+  };
+
+  const adminUser = await ensureUser({
+    name: "AuraFit Vault Admin",
+    email: "admin@aurafit.lk",
+    phone: "+94 11 234 5678",
+    passwordPlain: "Admin@2026",
+    fitnessGoal: "Strength & Power",
+    roleId: roleMap["ADMIN"],
   });
 
-  const customerUser = await prisma.user.upsert({
-    where: { email: "athlete@aurafit.lk" },
-    update: { name: "Kasun Perera", roleId: roleMap["CUSTOMER"], statusId: gsMap["ACTIVE"] },
-    create: {
-      name: "Kasun Perera",
-      email: "athlete@aurafit.lk",
-      phone: "77 123 4567",
-      password: hashPassword("Athlete@2026"),
-      fitnessGoal: "Muscle Gain",
-      roleId: roleMap["CUSTOMER"],
-      statusId: gsMap["ACTIVE"],
-    },
+  const customerUser = await ensureUser({
+    name: "Kasun Perera",
+    email: "athlete@aurafit.lk",
+    phone: "77 123 4567",
+    passwordPlain: "Athlete@2026",
+    fitnessGoal: "Muscle Gain",
+    roleId: roleMap["CUSTOMER"],
   });
 
-  const cashierUser = await prisma.user.upsert({
-    where: { email: "cashier@aurafit.lk" },
-    update: { name: "Colombo 03 POS Cashier", roleId: roleMap["CASHIER"], statusId: gsMap["ACTIVE"] },
-    create: {
-      name: "Colombo 03 POS Cashier",
-      email: "cashier@aurafit.lk",
-      phone: "+94 11 234 5679",
-      password: hashPassword("Cashier@2026"),
-      fitnessGoal: "General Wellness",
-      roleId: roleMap["CASHIER"],
-      statusId: gsMap["ACTIVE"],
-    },
+  const cashierUser = await ensureUser({
+    name: "Colombo 03 POS Cashier",
+    email: "cashier@aurafit.lk",
+    phone: "+94 11 234 5679",
+    passwordPlain: "Cashier@2026",
+    fitnessGoal: "General Wellness",
+    roleId: roleMap["CASHIER"],
   });
 
   const existingAddresses = await prisma.address.count({ where: { userId: customerUser.id } });
   if (existingAddresses === 0) {
-    await prisma.address.createMany({
-      data: [
-        {
-          userId: customerUser.id,
-          label: "Home / Primary Residence",
-          recipientName: "Kasun Perera",
-          street: "No. 45/2, Galle Road, Apartment 4B",
-          city: "Kollupitiya",
-          district: "Colombo",
-          postalCode: "00300",
-          phone: "77 123 4567",
-          isDefault: true,
-        },
-        {
-          userId: customerUser.id,
-          label: "Fitness Center Locker",
-          recipientName: "Kasun Perera",
-          street: "Level 2, Colombo City Centre",
-          city: "Colombo 02",
-          district: "Colombo",
-          postalCode: "00200",
-          phone: "77 123 4567",
-          isDefault: false,
-        },
-      ],
+    await prisma.address.create({
+      data: {
+        id: await generateNextId(prisma, ID_PREFIXES.ADDRESS),
+        userId: customerUser.id,
+        label: "Home / Primary Residence",
+        recipientName: "Kasun Perera",
+        street: "No. 45/2, Galle Road, Apartment 4B",
+        city: "Kollupitiya",
+        district: "Colombo",
+        postalCode: "00300",
+        phone: "77 123 4567",
+        isDefault: true,
+      },
+    });
+    await prisma.address.create({
+      data: {
+        id: await generateNextId(prisma, ID_PREFIXES.ADDRESS),
+        userId: customerUser.id,
+        label: "Fitness Center Locker",
+        recipientName: "Kasun Perera",
+        street: "Level 2, Colombo City Centre",
+        city: "Colombo 02",
+        district: "Colombo",
+        postalCode: "00200",
+        phone: "77 123 4567",
+        isDefault: false,
+      },
     });
   }
-  console.log(`  ✓ Users & Addresses seeded (${adminUser.email}, ${customerUser.email}, ${cashierUser.email})`);
+  console.log(`  ✓ Users seeded: ${adminUser.id}, ${customerUser.id}, ${cashierUser.id}`);
 
   // ── 3. CATEGORIES & BRANDS ────────────────────────────────────────────────
   const categoryData = [
@@ -210,12 +223,19 @@ async function main() {
   ];
   const catMap: Record<string, string> = {};
   for (const cat of categoryData) {
-    const rec = await prisma.category.upsert({
-      where: { slug: cat.slug },
-      update: { name: cat.name, tagline: cat.tagline, imageUrl: cat.imageUrl, sortOrder: cat.sortOrder, statusId: gsMap["ACTIVE"] },
-      create: { ...cat, statusId: gsMap["ACTIVE"] },
-    });
-    catMap[cat.slug] = rec.id;
+    const existing = await prisma.category.findUnique({ where: { slug: cat.slug } });
+    if (existing) {
+      catMap[cat.slug] = existing.id;
+    } else {
+      const rec = await prisma.category.create({
+        data: {
+          id: await generateNextId(prisma, ID_PREFIXES.CATEGORY),
+          ...cat,
+          statusId: gsMap["ACTIVE"],
+        },
+      });
+      catMap[cat.slug] = rec.id;
+    }
   }
 
   const brandData = [
@@ -228,16 +248,23 @@ async function main() {
   ];
   const brandMap: Record<string, string> = {};
   for (const br of brandData) {
-    const rec = await prisma.brand.upsert({
-      where: { slug: br.slug },
-      update: { name: br.name, originCountry: br.originCountry, statusId: gsMap["ACTIVE"] },
-      create: { ...br, statusId: gsMap["ACTIVE"] },
-    });
-    brandMap[br.slug] = rec.id;
+    const existing = await prisma.brand.findUnique({ where: { slug: br.slug } });
+    if (existing) {
+      brandMap[br.slug] = existing.id;
+    } else {
+      const rec = await prisma.brand.create({
+        data: {
+          id: await generateNextId(prisma, ID_PREFIXES.BRAND),
+          ...br,
+          statusId: gsMap["ACTIVE"],
+        },
+      });
+      brandMap[br.slug] = rec.id;
+    }
   }
-  console.log("  ✓ 8 Categories & 6 Brands seeded");
+  console.log("  ✓ 8 Categories (CAT-001..008) & 6 Brands (BRD-001..006) seeded");
 
-  // ── 4. PRODUCTS + STOCK LOGS ──────────────────────────────────────────────
+  // ── 4. PRODUCTS + STOCK LOGS (LI-AF-001...) ───────────────────────────────
   const productsSeed = [
     {
       slug: "optimum-nutrition-gold-standard-isolate",
@@ -498,54 +525,46 @@ async function main() {
   for (const p of productsSeed) {
     const statusCode =
       p.stock <= 0 ? "OUT_OF_STOCK" : p.stock <= p.lowStockLimit ? "LOW_STOCK" : "ACTIVE";
-    const created = await prisma.product.upsert({
-      where: { slug: p.slug },
-      update: {
-        name: p.name,
-        cashPrice: p.cashPrice,
-        originalPrice: p.originalPrice,
-        costPrice: p.costPrice,
-        stock: p.stock,
-        lowStockLimit: p.lowStockLimit,
-        statusId: gsMap[statusCode],
-        coverImage: p.coverImage,
-        keyHighlights: p.keyHighlights,
-      },
-      create: {
-        slug: p.slug,
-        name: p.name,
-        sku: p.sku,
-        barcode: p.barcode,
-        categoryId: p.categoryId,
-        brandId: p.brandId,
-        trainingGoal: p.trainingGoal,
-        weight: p.weight,
-        servings: p.servings,
-        flavors: p.flavors,
-        costPrice: p.costPrice,
-        cashPrice: p.cashPrice,
-        originalPrice: p.originalPrice,
-        discountType: p.discountType,
-        discountValue: p.discountValue,
-        stock: p.stock,
-        lowStockLimit: p.lowStockLimit,
-        statusId: gsMap[statusCode],
-        highlightTag: p.highlightTag,
-        keyHighlights: p.keyHighlights,
-        coverImage: p.coverImage,
-        galleryImages: [p.coverImage],
-        description: p.description,
-      },
-    });
-    prodMap[p.slug] = created.id;
+    const existing = await prisma.product.findUnique({ where: { slug: p.slug } });
+    let createdId: string;
+    if (existing) {
+      createdId = existing.id;
+    } else {
+      const id = await generateNextId(prisma, ID_PREFIXES.PRODUCT);
+      const created = await prisma.product.create({
+        data: {
+          id,
+          slug: p.slug,
+          name: p.name,
+          sku: p.sku,
+          barcode: p.barcode,
+          categoryId: p.categoryId,
+          brandId: p.brandId,
+          trainingGoal: p.trainingGoal,
+          weight: p.weight,
+          servings: p.servings,
+          flavors: p.flavors,
+          costPrice: p.costPrice,
+          cashPrice: p.cashPrice,
+          originalPrice: p.originalPrice,
+          discountType: p.discountType,
+          discountValue: p.discountValue,
+          stock: p.stock,
+          lowStockLimit: p.lowStockLimit,
+          statusId: gsMap[statusCode],
+          highlightTag: p.highlightTag,
+          keyHighlights: p.keyHighlights,
+          coverImage: p.coverImage,
+          galleryImages: [p.coverImage],
+          description: p.description,
+        },
+      });
+      createdId = created.id;
 
-    const existingLog = await prisma.stockLog.findFirst({
-      where: { productId: created.id, reason: "INITIAL_STOCK" },
-    });
-    if (!existingLog) {
       await prisma.stockLog.create({
         data: {
-          productId: created.id,
+          id: await generateNextId(prisma, ID_PREFIXES.STOCK_LOG),
+          productId: createdId,
           previousStock: 0,
           change: p.stock,
           newStock: p.stock,
@@ -555,23 +574,34 @@ async function main() {
         },
       });
     }
+    prodMap[p.slug] = createdId;
   }
-  console.log(`  ✓ ${productsSeed.length} Products & StockLogs seeded`);
+  console.log(`  ✓ ${productsSeed.length} Products (LI-AF-001..011) & StockLogs seeded`);
 
   // ── 5. WATCHLIST & SAVED AI STACKS ────────────────────────────────────────
   const firstProdId = prodMap["optimum-nutrition-gold-standard-isolate"];
   const secondProdId = prodMap["dymatize-iso100-hydrolyzed-whey"];
   if (firstProdId) {
-    await prisma.watchlistItem.upsert({
+    const existingWl = await prisma.watchlistItem.findUnique({
       where: { userId_productId: { userId: customerUser.id, productId: firstProdId } },
-      update: {},
-      create: { userId: customerUser.id, productId: firstProdId, statusId: gsMap["ACTIVE"] },
     });
+    if (!existingWl) {
+      await prisma.watchlistItem.create({
+        data: {
+          id: await generateNextId(prisma, ID_PREFIXES.WATCHLIST),
+          userId: customerUser.id,
+          productId: firstProdId,
+          statusId: gsMap["ACTIVE"],
+        },
+      });
+    }
   }
+
   const existingStacks = await prisma.savedAiStack.count({ where: { userId: customerUser.id } });
   if (existingStacks === 0 && firstProdId && secondProdId) {
     await prisma.savedAiStack.create({
       data: {
+        id: await generateNextId(prisma, ID_PREFIXES.SAVED_STACK),
         userId: customerUser.id,
         stackName: "Lean Muscle & Recovery Stack",
         goal: "Lean Cutting",
@@ -653,127 +683,155 @@ async function main() {
     },
   ];
   for (const b of batchSeeds) {
-    await prisma.batchCode.upsert({
-      where: { code: b.code },
-      update: { statusId: b.statusId, expiryDate: b.expiryDate },
-      create: b,
-    });
+    const existing = await prisma.batchCode.findUnique({ where: { code: b.code } });
+    if (!existing) {
+      await prisma.batchCode.create({
+        data: {
+          id: await generateNextId(prisma, ID_PREFIXES.BATCH),
+          ...b,
+        },
+      });
+    }
   }
-  console.log(`  ✓ ${batchSeeds.length} QR BatchCodes seeded`);
+  console.log("  ✓ 3 QR BatchCodes (BCH-001..003) seeded");
 
   // ── 7. PARTNERS & PROMO CODES ─────────────────────────────────────────────
-  const vipPartner = await prisma.partner.upsert({
-    where: { email: "vip@aurafit.lk" },
-    update: { statusId: gsMap["ACTIVE"] },
-    create: {
-      name: "AuraFit VIP Club",
-      gymOrBusiness: "Official AuraFit Flagship Member Code",
-      email: "vip@aurafit.lk",
-      phone: "+94 11 234 5678",
-      password: hashPassword("Coach@2026"),
-      isLevelSystemEnabled: false,
-      currentLevel: 1,
-      commissionTiers: [{ level: 1, salesTargetLkr: 0, cashbackValue: 0 }],
-      statusId: gsMap["ACTIVE"],
-    },
+  const ensurePartner = async (data: {
+    name: string;
+    gymOrBusiness: string;
+    email: string;
+    phone: string;
+    isLevelSystemEnabled: boolean;
+    currentLevel: number;
+    commissionTiers: object[];
+    bankName?: string;
+    accountName?: string;
+    accountNumber?: string;
+    branch?: string;
+  }) => {
+    const existing = await prisma.partner.findUnique({ where: { email: data.email } });
+    if (existing) return existing;
+    return prisma.partner.create({
+      data: {
+        id: await generateNextId(prisma, ID_PREFIXES.PARTNER),
+        name: data.name,
+        gymOrBusiness: data.gymOrBusiness,
+        email: data.email,
+        phone: data.phone,
+        password: hashPassword("Coach@2026"),
+        isLevelSystemEnabled: data.isLevelSystemEnabled,
+        currentLevel: data.currentLevel,
+        commissionTiers: data.commissionTiers,
+        bankName: data.bankName ?? null,
+        accountName: data.accountName ?? null,
+        accountNumber: data.accountNumber ?? null,
+        branch: data.branch ?? null,
+        statusId: gsMap["ACTIVE"],
+      },
+    });
+  };
+
+  const vipPartner = await ensurePartner({
+    name: "AuraFit VIP Club",
+    gymOrBusiness: "Official AuraFit Flagship Member Code",
+    email: "vip@aurafit.lk",
+    phone: "+94 11 234 5678",
+    isLevelSystemEnabled: false,
+    currentLevel: 1,
+    commissionTiers: [{ level: 1, salesTargetLkr: 0, cashbackValue: 0 }],
   });
 
-  const kasunPartner = await prisma.partner.upsert({
-    where: { email: "coach@aurafit.lk" },
-    update: { statusId: gsMap["ACTIVE"] },
-    create: {
-      name: "Coach Kasun Wijesinghe",
-      gymOrBusiness: "IronWorks Colombo 03",
-      email: "coach@aurafit.lk",
-      phone: "+94 77 512 8840",
-      password: hashPassword("Coach@2026"),
-      isLevelSystemEnabled: true,
-      currentLevel: 1,
-      commissionTiers: [
-        { level: 1, salesTargetLkr: 0, cashbackValue: 5 },
-        { level: 2, salesTargetLkr: 100000, cashbackValue: 8 },
-        { level: 3, salesTargetLkr: 250000, cashbackValue: 10 },
-      ],
-      bankName: "Sampath Bank",
-      accountName: "K. M. Kasun Wijesinghe",
-      accountNumber: "100452889102",
-      branch: "Colombo 03 — Kollupitiya",
-      statusId: gsMap["ACTIVE"],
-    },
+  const kasunPartner = await ensurePartner({
+    name: "Coach Kasun Wijesinghe",
+    gymOrBusiness: "IronWorks Colombo 03",
+    email: "coach@aurafit.lk",
+    phone: "+94 77 512 8840",
+    isLevelSystemEnabled: true,
+    currentLevel: 1,
+    commissionTiers: [
+      { level: 1, salesTargetLkr: 0, cashbackValue: 5 },
+      { level: 2, salesTargetLkr: 100000, cashbackValue: 8 },
+      { level: 3, salesTargetLkr: 250000, cashbackValue: 10 },
+    ],
+    bankName: "Sampath Bank",
+    accountName: "K. M. Kasun Wijesinghe",
+    accountNumber: "100452889102",
+    branch: "Colombo 03 — Kollupitiya",
   });
 
-  const rohanPartner = await prisma.partner.upsert({
-    where: { email: "rohan@fitstudio.lk" },
-    update: { statusId: gsMap["ACTIVE"] },
-    create: {
-      name: "Rohan Fitness Studio",
-      gymOrBusiness: "Negombo Performance Hub",
-      email: "rohan@fitstudio.lk",
-      phone: "+94 71 904 3311",
-      password: hashPassword("Coach@2026"),
-      isLevelSystemEnabled: false,
-      currentLevel: 1,
-      commissionTiers: [{ level: 1, salesTargetLkr: 0, cashbackValue: 1000 }],
-      bankName: "Commercial Bank",
-      accountName: "Rohan Fitness Studio (Pvt) Ltd",
-      accountNumber: "8002914402",
-      branch: "Negombo Main",
-      statusId: gsMap["ACTIVE"],
-    },
+  const rohanPartner = await ensurePartner({
+    name: "Rohan Fitness Studio",
+    gymOrBusiness: "Negombo Performance Hub",
+    email: "rohan@fitstudio.lk",
+    phone: "+94 71 904 3311",
+    isLevelSystemEnabled: false,
+    currentLevel: 1,
+    commissionTiers: [{ level: 1, salesTargetLkr: 0, cashbackValue: 1000 }],
+    bankName: "Commercial Bank",
+    accountName: "Rohan Fitness Studio (Pvt) Ltd",
+    accountNumber: "8002914402",
+    branch: "Negombo Main",
   });
 
-  const promoAura = await prisma.promoCode.upsert({
-    where: { code: "AURA10" },
-    update: { statusId: gsMap["ACTIVE"] },
-    create: {
-      code: "AURA10",
-      partnerId: vipPartner.id,
-      discountType: "PERCENTAGE",
-      discountValue: 10,
-      cashbackType: "PERCENTAGE",
-      cashbackValue: 0,
-      usageCount: 3,
-      statusId: gsMap["ACTIVE"],
-    },
+  const ensurePromo = async (data: {
+    code: string;
+    partnerId: string;
+    discountType: string;
+    discountValue: number;
+    cashbackType: string;
+    cashbackValue: number;
+    usageCount: number;
+  }) => {
+    const existing = await prisma.promoCode.findUnique({ where: { code: data.code } });
+    if (existing) return existing;
+    return prisma.promoCode.create({
+      data: {
+        id: await generateNextId(prisma, ID_PREFIXES.PROMO),
+        ...data,
+        statusId: gsMap["ACTIVE"],
+      },
+    });
+  };
+
+  const promoAura = await ensurePromo({
+    code: "AURA10",
+    partnerId: vipPartner.id,
+    discountType: "PERCENTAGE",
+    discountValue: 10,
+    cashbackType: "PERCENTAGE",
+    cashbackValue: 0,
+    usageCount: 3,
   });
 
-  const promoCoach10 = await prisma.promoCode.upsert({
-    where: { code: "COACH10" },
-    update: { statusId: gsMap["ACTIVE"], partnerId: kasunPartner.id },
-    create: {
-      code: "COACH10",
-      partnerId: kasunPartner.id,
-      discountType: "PERCENTAGE",
-      discountValue: 10,
-      cashbackType: "PERCENTAGE",
-      cashbackValue: 5,
-      usageCount: 3,
-      statusId: gsMap["ACTIVE"],
-    },
+  const promoCoach10 = await ensurePromo({
+    code: "COACH10",
+    partnerId: kasunPartner.id,
+    discountType: "PERCENTAGE",
+    discountValue: 10,
+    cashbackType: "PERCENTAGE",
+    cashbackValue: 5,
+    usageCount: 3,
   });
 
-  const promoRohan = await prisma.promoCode.upsert({
-    where: { code: "ROHAN1500" },
-    update: { statusId: gsMap["ACTIVE"], partnerId: rohanPartner.id },
-    create: {
-      code: "ROHAN1500",
-      partnerId: rohanPartner.id,
-      discountType: "FIXED_LKR",
-      discountValue: 1500,
-      cashbackType: "FIXED_LKR",
-      cashbackValue: 1000,
-      usageCount: 2,
-      statusId: gsMap["ACTIVE"],
-    },
+  const promoRohan = await ensurePromo({
+    code: "ROHAN1500",
+    partnerId: rohanPartner.id,
+    discountType: "FIXED_LKR",
+    discountValue: 1500,
+    cashbackType: "FIXED_LKR",
+    cashbackValue: 1000,
+    usageCount: 2,
   });
-  console.log(`  ✓ 3 Partners & 3 PromoCodes seeded (${promoAura.code}, ${promoCoach10.code}, ${promoRohan.code})`);
+  console.log(`  ✓ 3 Partners (PTR-001..003) & 3 PromoCodes (${promoAura.code}, ${promoCoach10.code}, ${promoRohan.code}) seeded`);
 
   // ── 8. ORDERS + ORDER ITEMS + ORDER STATUS HISTORY ────────────────────────
-  const order1Existing = await prisma.order.findUnique({ where: { orderNumber: "AF-2026-8492" } });
-  if (!order1Existing) {
+  const orderCount = await prisma.order.count();
+  if (orderCount === 0) {
+    const ord1Id = await generateNextId(prisma, ID_PREFIXES.ORDER);
     await prisma.order.create({
       data: {
-        orderNumber: "AF-2026-8492",
+        id: ord1Id,
+        orderNumber: ord1Id,
         userId: customerUser.id,
         customerName: "Kasun Perera",
         customerPhone: "+94 77 123 4567",
@@ -798,6 +856,7 @@ async function main() {
         items: {
           create: [
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_ITEM),
               productId: prodMap["optimum-nutrition-gold-standard-isolate"],
               productName: "Gold Standard 100% Isolate (5 lbs)",
               flavor: "Double Rich Chocolate",
@@ -812,12 +871,14 @@ async function main() {
         statusHistory: {
           create: [
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               toStatusId: osMap["ORDER_PLACED"],
               note: "Order received via KOKO 3x checkout.",
               location: "Colombo 03 Flagship Vault",
               updatedBy: "System",
             },
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               fromStatusId: osMap["ORDER_PLACED"],
               toStatusId: osMap["PACKED_QR_SEALED"],
               note: "Tamper-evident QR hologram AF-ON-8842 sealed.",
@@ -825,6 +886,7 @@ async function main() {
               updatedBy: "admin@aurafit.lk",
             },
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               fromStatusId: osMap["PACKED_QR_SEALED"],
               toStatusId: osMap["IN_TRANSIT"],
               note: "Handed over to PromptX Express Rider (PX-902841-LK).",
@@ -832,6 +894,7 @@ async function main() {
               updatedBy: "admin@aurafit.lk",
             },
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               fromStatusId: osMap["IN_TRANSIT"],
               toStatusId: osMap["DELIVERED"],
               note: "Signed & received by Kasun Perera.",
@@ -842,13 +905,12 @@ async function main() {
         },
       },
     });
-  }
 
-  const order2Existing = await prisma.order.findUnique({ where: { orderNumber: "AF-2026-7105" } });
-  if (!order2Existing) {
+    const ord2Id = await generateNextId(prisma, ID_PREFIXES.ORDER);
     await prisma.order.create({
       data: {
-        orderNumber: "AF-2026-7105",
+        id: ord2Id,
+        orderNumber: ord2Id,
         userId: customerUser.id,
         customerName: "Dilshan Jayawardena",
         customerPhone: "+94 71 884 2210",
@@ -872,6 +934,7 @@ async function main() {
         items: {
           create: [
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_ITEM),
               productId: prodMap["cellucor-c4-ultimate-preworkout"],
               productName: "C4 Ultimate Extreme Pre-Workout (380g)",
               flavor: "Icy Blue Razz",
@@ -886,12 +949,14 @@ async function main() {
         statusHistory: {
           create: [
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               toStatusId: osMap["ORDER_PLACED"],
               note: "Visa card authorized.",
               location: "Colombo 03 Flagship Vault",
               updatedBy: "System",
             },
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               fromStatusId: osMap["ORDER_PLACED"],
               toStatusId: osMap["PACKED_QR_SEALED"],
               note: "Sealed & insulated for upcountry transit.",
@@ -899,6 +964,7 @@ async function main() {
               updatedBy: "admin@aurafit.lk",
             },
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               fromStatusId: osMap["PACKED_QR_SEALED"],
               toStatusId: osMap["IN_TRANSIT"],
               note: "Dispatched to Kandy via Domex (DMX-441820-LK).",
@@ -909,13 +975,12 @@ async function main() {
         },
       },
     });
-  }
 
-  const order3Existing = await prisma.order.findUnique({ where: { orderNumber: "AF-2026-7055" } });
-  if (!order3Existing) {
+    const ord3Id = await generateNextId(prisma, ID_PREFIXES.ORDER);
     await prisma.order.create({
       data: {
-        orderNumber: "AF-2026-7055",
+        id: ord3Id,
+        orderNumber: ord3Id,
         customerName: "Nadeesha Fernando",
         customerPhone: "+94 76 309 1124",
         customerEmail: "nadeesha.f@gmail.com",
@@ -938,6 +1003,7 @@ async function main() {
         items: {
           create: [
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_ITEM),
               productId: prodMap["applied-nutrition-critical-mass"],
               productName: "Critical Mass Professional Weight Gainer (13.2 lbs)",
               flavor: "White Chocolate",
@@ -952,12 +1018,14 @@ async function main() {
         statusHistory: {
           create: [
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               toStatusId: osMap["ORDER_PLACED"],
               note: "COD order placed with promo ROHAN1500.",
               location: "Colombo 03 Flagship Vault",
               updatedBy: "System",
             },
             {
+              id: await generateNextId(prisma, ID_PREFIXES.ORDER_HISTORY),
               fromStatusId: osMap["ORDER_PLACED"],
               toStatusId: osMap["PACKED_QR_SEALED"],
               note: "Batch AF-MT-5190 packed & QR sealed.",
@@ -969,78 +1037,86 @@ async function main() {
       },
     });
   }
-  console.log("  ✓ Sample Orders & OrderStatusHistory seeded");
+  console.log("  ✓ Sample Orders (ORD-2026-001..003) & OrderStatusHistory seeded");
 
   // ── 9. PAYOUTS & CONTACT MESSAGES ─────────────────────────────────────────
-  await prisma.cashbackPayout.upsert({
-    where: { payoutRef: "PAY-2026-441" },
-    update: {},
-    create: {
-      payoutRef: "PAY-2026-441",
-      partnerId: kasunPartner.id,
-      amount: 1500,
-      referenceNo: "Sampath Bank Transfer #SB-90214",
-      statusId: payoutMap["PAID"],
-      note: "Monthly affiliate settlement",
-      paidAt: new Date("2026-11-26T10:30:00Z"),
-    },
-  });
+  const payoutCount = await prisma.cashbackPayout.count();
+  if (payoutCount === 0) {
+    const p1Id = await generateNextId(prisma, ID_PREFIXES.PAYOUT);
+    await prisma.cashbackPayout.create({
+      data: {
+        id: p1Id,
+        payoutRef: p1Id,
+        partnerId: kasunPartner.id,
+        amount: 1500,
+        referenceNo: "Sampath Bank Transfer #SB-90214",
+        statusId: payoutMap["PAID"],
+        note: "Monthly affiliate settlement",
+        paidAt: new Date("2026-11-26T10:30:00Z"),
+      },
+    });
 
-  await prisma.cashbackPayout.upsert({
-    where: { payoutRef: "PAY-2026-390" },
-    update: {},
-    create: {
-      payoutRef: "PAY-2026-390",
-      partnerId: rohanPartner.id,
-      amount: 2000,
-      referenceNo: "Commercial Bank SLIPS #CB-7712",
-      statusId: payoutMap["PAID"],
-      note: "Negombo Hub affiliate settlement",
-      paidAt: new Date("2026-11-20T14:15:00Z"),
-    },
-  });
+    const p2Id = await generateNextId(prisma, ID_PREFIXES.PAYOUT);
+    await prisma.cashbackPayout.create({
+      data: {
+        id: p2Id,
+        payoutRef: p2Id,
+        partnerId: rohanPartner.id,
+        amount: 2000,
+        referenceNo: "Commercial Bank SLIPS #CB-7712",
+        statusId: payoutMap["PAID"],
+        note: "Negombo Hub affiliate settlement",
+        paidAt: new Date("2026-11-20T14:15:00Z"),
+      },
+    });
+  }
 
-  await prisma.contactMessage.upsert({
-    where: { ticketId: "TKT-2026-8812" },
-    update: {},
-    create: {
-      ticketId: "TKT-2026-8812",
-      category: "QR Batch Verification",
-      name: "Sahan Jayawardena",
-      email: "sahan.j@gmail.com",
-      phone: "+94 77 889 1029",
-      orderId: "AF-2026-8492",
-      isPartnerTicket: false,
-      subject: "Gold Standard Isolate Batch Assay Query",
-      message: "Hi team, I scanned AF-ON-8842 and received the COA. Can I also download a stamped copy for my coach?",
-      statusId: ticketMap["NEW"],
-    },
-  });
+  const msgCount = await prisma.contactMessage.count();
+  if (msgCount === 0) {
+    const m1Id = await generateNextId(prisma, ID_PREFIXES.CONTACT_MSG);
+    await prisma.contactMessage.create({
+      data: {
+        id: m1Id,
+        ticketId: "TKT-2026-001",
+        category: "QR Batch Verification",
+        name: "Sahan Jayawardena",
+        email: "sahan.j@gmail.com",
+        phone: "+94 77 889 1029",
+        orderId: "ORD-2026-001",
+        isPartnerTicket: false,
+        subject: "Gold Standard Isolate Batch Assay Query",
+        message: "Hi team, I scanned AF-ON-8842 and received the COA. Can I also download a stamped copy for my coach?",
+        statusId: ticketMap["NEW"],
+      },
+    });
 
-  await prisma.contactMessage.upsert({
-    where: { ticketId: "TKT-2026-9041" },
-    update: {},
-    create: {
-      ticketId: "TKT-2026-9041",
-      category: "Partner / Coach Inquiry",
-      name: "Coach Kasun Wijesinghe",
-      email: "coach@aurafit.lk",
-      phone: "+94 77 512 8840",
-      isPartnerTicket: true,
-      promoCode: "COACH10",
-      subject: "Request Gym Posters / QR Standee",
-      message: "Need 2x A3 acrylic QR standees with my COACH10 code for IronWorks Colombo 03 reception desk.",
-      statusId: ticketMap["IN_PROGRESS"],
-      adminReply: "Printing approved! Our Colombo 03 rider will drop off the standees tomorrow morning.",
-    },
-  });
+    const m2Id = await generateNextId(prisma, ID_PREFIXES.CONTACT_MSG);
+    await prisma.contactMessage.create({
+      data: {
+        id: m2Id,
+        ticketId: "TKT-2026-002",
+        category: "Partner / Coach Inquiry",
+        name: "Coach Kasun Wijesinghe",
+        email: "coach@aurafit.lk",
+        phone: "+94 77 512 8840",
+        isPartnerTicket: true,
+        promoCode: "COACH10",
+        subject: "Request Gym Posters / QR Standee",
+        message: "Need 2x A3 acrylic QR standees with my COACH10 code for IronWorks Colombo 03 reception desk.",
+        statusId: ticketMap["IN_PROGRESS"],
+        adminReply: "Printing approved! Our Colombo 03 rider will drop off the standees tomorrow morning.",
+      },
+    });
+  }
 
   // ── 10. INITIAL POS SALE ──────────────────────────────────────────────────
-  const existingPos = await prisma.posSale.findUnique({ where: { receiptNumber: "INV-2026-1041" } });
-  if (!existingPos) {
+  const posCount = await prisma.posSale.count();
+  if (posCount === 0) {
+    const posId = await generateNextId(prisma, ID_PREFIXES.POS_SALE);
     await prisma.posSale.create({
       data: {
-        receiptNumber: "INV-2026-1041",
+        id: posId,
+        invoiceNumber: posId,
         cashierId: cashierUser.id,
         customerName: "Kasun Perera",
         customerPhone: "+94 77 123 4567",
@@ -1055,6 +1131,7 @@ async function main() {
         items: {
           create: [
             {
+              id: await generateNextId(prisma, ID_PREFIXES.POS_ITEM),
               productId: prodMap["optimum-nutrition-gold-standard-isolate"],
               productName: "Gold Standard 100% Isolate (5 lbs)",
               flavor: "Double Rich Chocolate",
@@ -1062,6 +1139,7 @@ async function main() {
               unitPrice: 32500,
             },
             {
+              id: await generateNextId(prisma, ID_PREFIXES.POS_ITEM),
               productId: prodMap["muscletech-platinum-micronized-creatine"],
               productName: "Platinum 100% Micronized Creatine (400g)",
               flavor: "Unflavored",
@@ -1074,7 +1152,7 @@ async function main() {
     });
   }
 
-  console.log("✅ Complete relational seed finished!");
+  console.log("✅ Complete relational seed with short sequential IDs finished!");
 }
 
 main()

@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sparkles, ShoppingBag, Clock, Check, ArrowRight, Truck } from "lucide-react";
+import { Sparkles, ShoppingBag, Clock, Check, ArrowRight, Truck, Bookmark } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
+import { SAVED_STACKS_KEY } from "@/components/profile/SavedStacksTab";
 import StudioImage from "@/components/StudioImage";
 import { formatLKR, getKokoTotal, getKokoInstallment } from "@/lib/pricing";
 import { StackItem } from "./types";
@@ -27,8 +28,66 @@ export default function RecommendedStackCard({
   const { addToCart, openCart } = useCart();
   const { showToast } = useToast();
   const [isAdded, setIsAdded] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
 
   if (!stackItems || stackItems.length === 0) return null;
+
+  const handleSaveStack = async () => {
+    const stackPayload = {
+      stackName: `${goalTitle} Master Stack`,
+      goal: goalTitle,
+      timingSchedule: stackItems.map((it) => ({
+        window: it.timingBadge,
+        note: it.dosageNote,
+      })),
+      items: stackItems.map((it) => ({
+        timing: it.timingBadge,
+        productId: it.product.id,
+        name: it.product.name,
+        price: it.product.price,
+        product: it.product,
+      })),
+      totalLkr: totalCash,
+    };
+
+    let savedId = "";
+    try {
+      const res = await fetch("/api/profile/stacks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(stackPayload),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        if (created?.id) savedId = created.id;
+      }
+    } catch {
+      // fallback
+    }
+
+    try {
+      const existing = localStorage.getItem(SAVED_STACKS_KEY);
+      const parsed = existing ? JSON.parse(existing) : [];
+      const newLocal = {
+        id: savedId || `stack_${goalTitle.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_${parsed.length + 1}`,
+        name: stackPayload.stackName,
+        goal: goalTitle,
+        createdAt: "Just now",
+        items: stackItems.map((it) => ({ timing: it.timingBadge, product: it.product })),
+      };
+      localStorage.setItem(SAVED_STACKS_KEY, JSON.stringify([newLocal, ...parsed]));
+    } catch {
+      // ignore
+    }
+
+    setIsSaved(true);
+    showToast({
+      type: "gold",
+      title: "AI Stack Saved to Profile",
+      subtitle: `${goalTitle} Master Stack stored in your Vault.`,
+    });
+    setTimeout(() => setIsSaved(false), 2500);
+  };
 
   // Pricing calculations
   const totalCash = stackItems.reduce((acc, item) => acc + item.product.price, 0);
@@ -167,25 +226,36 @@ export default function RecommendedStackCard({
           </div>
         </div>
 
-        {/* Action Button */}
-        <button
-          type="button"
-          onClick={handleAddAllToCart}
-          className="px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-[#09090B] bg-gradient-to-r from-[#E5C76B] via-[#C9A227] to-[#B08922] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer font-heading shrink-0"
-        >
-          {isAdded ? (
-            <>
-              <Check className="w-3.5 h-3.5 stroke-[3]" />
-              <span>Full Stack Added!</span>
-            </>
-          ) : (
-            <>
-              <ShoppingBag className="w-3.5 h-3.5 stroke-[2.3]" />
-              <span>Add Full Stack to Cart</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-            </>
-          )}
-        </button>
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleSaveStack}
+            className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer font-heading"
+          >
+            {isSaved ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Bookmark className="w-3.5 h-3.5 text-[#E2C275]" />}
+            <span>{isSaved ? "Saved!" : "Save Stack"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleAddAllToCart}
+            className="px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-[#09090B] bg-gradient-to-r from-[#E5C76B] via-[#C9A227] to-[#B08922] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer font-heading shrink-0"
+          >
+            {isAdded ? (
+              <>
+                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Full Stack Added!</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-3.5 h-3.5 stroke-[2.3]" />
+                <span>Add Full Stack to Cart</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

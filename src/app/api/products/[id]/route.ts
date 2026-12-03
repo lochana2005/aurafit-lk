@@ -5,6 +5,7 @@ import {
   parseJsonValue,
   resolveProductStockStatusId,
 } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -101,6 +102,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     if (deltaChange !== 0) {
       await prisma.stockLog.create({
         data: {
+          id: await generateNextId(prisma, ID_PREFIXES.STOCK_LOG),
           productId: id,
           previousStock: current.stock,
           change: deltaChange,

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from "react";
-import { MOCK_PRODUCTS, Product } from "@/data/mockProducts";
+import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { MOCK_PRODUCTS, Product, ProductCategory, FitnessGoal } from "@/data/mockProducts";
 import { BATCH_REGISTRY } from "@/data/batchRegistry";
 import { ProductDiscountType } from "@/lib/pricing";
 import {
@@ -25,6 +25,23 @@ import {
 } from "@/data/offersSchema";
 import { useToast } from "./ToastContext";
 
+export interface LookupStatusItem {
+  id: string;
+  code: string;
+  label: string;
+  badgeColor: string;
+  sortOrder: number;
+}
+
+export interface LookupStatuses {
+  roles: LookupStatusItem[];
+  generalStatuses: LookupStatusItem[];
+  orderStatuses: LookupStatusItem[];
+  paymentStatuses: LookupStatusItem[];
+  payoutStatuses: LookupStatusItem[];
+  ticketStatuses: LookupStatusItem[];
+}
+
 export interface StockHistoryEntry {
   id: string;
   delta: number;
@@ -39,6 +56,9 @@ export interface AdminProduct extends Product {
   stockCount: number;
   lowStockThreshold: number;
   active: boolean;
+  statusCode?: string;
+  statusLabel?: string;
+  statusBadgeColor?: string;
   galleryImages?: string[];
   batchCode?: string;
   servingsCount?: string;
@@ -63,14 +83,28 @@ export type CourierProvider =
   | "Colombo Flagship Rider";
 
 export interface AdminOrderItem {
+  id?: string;
   name: string;
   quantity: number;
   price: number;
   flavor?: string;
+  isPacked?: boolean;
+}
+
+export interface AdminOrderStatusHistoryItem {
+  id: string;
+  fromLabel?: string;
+  toLabel: string;
+  toColor?: string;
+  note?: string;
+  location?: string;
+  updatedBy?: string;
+  createdAt: string;
 }
 
 export interface AdminOrder {
   id: string;
+  dbId?: string;
   customerName: string;
   email?: string;
   phone: string;
@@ -83,12 +117,14 @@ export interface AdminOrder {
   paymentMethod: "Card" | "COD" | "KOKO 3x";
   total: number;
   status: AdminOrderStatus;
+  statusColor?: string;
   courier: CourierProvider;
   waybillNumber: string;
   estimatedArrival: string;
   riderNotes?: string;
   itemsSummary: string;
   items: AdminOrderItem[];
+  statusHistory?: AdminOrderStatusHistoryItem[];
   promoCodeId?: string;
   promoCode?: string;
   coachId?: string;
@@ -102,6 +138,7 @@ export interface AdminOrder {
 }
 
 export interface AdminBatch {
+  id?: string;
   batchNumber: string;
   brand: string;
   productName: string;
@@ -123,6 +160,9 @@ export interface AdminMessage {
   message: string;
   createdAt: string;
   resolved: boolean;
+  statusCode?: string;
+  statusLabel?: string;
+  statusColor?: string;
   isPartnerTicket?: boolean;
   promoCode?: string;
   subject?: string;
@@ -149,6 +189,7 @@ export interface AdminBrand {
 
 interface AdminContextType {
   isHydrated: boolean;
+  statuses: LookupStatuses | null;
   isAdminAuthenticated: boolean;
   adminLogin: (email: string, pin: string) => boolean;
   adminQuickLogin: () => void;
@@ -275,6 +316,26 @@ const toSlug = (val: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
+const ORDER_LABEL_TO_CODE: Record<AdminOrderStatus, string> = {
+  "Order Placed": "ORDER_PLACED",
+  "Packed & QR Sealed": "PACKED_QR_SEALED",
+  "Handed to Courier": "HANDED_TO_COURIER",
+  "In Transit": "IN_TRANSIT",
+  "Out for Delivery": "OUT_FOR_DELIVERY",
+  Delivered: "DELIVERED",
+  Cancelled: "CANCELLED",
+};
+
+const ORDER_CODE_TO_LABEL: Record<string, AdminOrderStatus> = {
+  ORDER_PLACED: "Order Placed",
+  PACKED_QR_SEALED: "Packed & QR Sealed",
+  HANDED_TO_COURIER: "Handed to Courier",
+  IN_TRANSIT: "In Transit",
+  OUT_FOR_DELIVERY: "Out for Delivery",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+};
+
 export const SEED_CATEGORIES: AdminCategory[] = [
   { id: "cat_1", name: "Whey Protein", slug: "whey-protein", tagline: "Ultra-pure isolates & blends", image: "/images/categories/whey-protein.png", sortOrder: 0, isActive: true },
   { id: "cat_2", name: "Mass Gainer", slug: "mass-gainer", tagline: "Clean caloric surplus formulas", image: "/images/categories/mass-gainer.png", sortOrder: 1, isActive: true },
@@ -293,217 +354,24 @@ export const SEED_BRANDS: AdminBrand[] = [
   { id: "brd_4", name: "Applied Nutrition", slug: "applied-nutrition", originCountry: "UK Direct", isActive: true },
   { id: "brd_5", name: "Ronnie Coleman", slug: "ronnie-coleman", originCountry: "USA Direct", isActive: true },
   { id: "brd_6", name: "Cellucor", slug: "cellucor", originCountry: "USA Direct", isActive: true },
-  { id: "brd_7", name: "Universal Nutrition", slug: "universal-nutrition", originCountry: "USA Direct", isActive: true },
-  { id: "brd_8", name: "BSN", slug: "bsn", originCountry: "USA Direct", isActive: true },
 ];
 
-const SEED_PRODUCTS: AdminProduct[] = MOCK_PRODUCTS.map((p, idx) => {
-  const hasDiscount = Boolean(p.originalPrice && p.originalPrice > p.price);
-  return {
-    ...p,
-    costPrice: Math.round((p.price * 0.72) / 100) * 100,
-    discountType: hasDiscount ? "fixed_lkr" : "none",
-    discountValue:
-      hasDiscount && p.originalPrice ? p.originalPrice - p.price : 0,
-    stockCount: idx === 2 ? 3 : idx === 5 ? 4 : idx === 9 ? 0 : 18 + (idx % 5) * 6,
-    lowStockThreshold: 5,
-    active: idx !== 9 && p.inStock,
-    inStock: idx !== 9 && p.inStock,
-    galleryImages: [p.image],
-    batchCode: `AF-${p.brand.slice(0, 2).toUpperCase()}-2026-${880 + idx}`,
-    servingsCount: p.weightOrServings.includes("Servings")
-      ? p.weightOrServings
-      : "60 Servings",
-    highlights: [
-      "100% Direct USA/UK Manufacturer Import",
-      "Tamper-Evident Holographic QR Batch Seal",
-      "Climate-Controlled Colombo 03 Vault Storage",
-    ],
-    description: `Authentic ${p.brand} ${p.name} formulated for ${p.goal}. Laboratory assayed and verified for Sri Lankan athletes.`,
-    restockHistory: [],
-  };
-});
-
-const SEED_ORDERS: AdminOrder[] = [
-  {
-    id: "AF-2026-8492",
-    customerName: "Kasun Perera",
-    email: "kasun.p@gmail.com",
-    phone: "+94 77 412 9088",
-    address: "No. 45/2, Galle Road, Apt 4B",
-    city: "Colombo 03",
-    district: "Colombo",
-    notes: "Call before delivery",
-    date: "Nov 28, 2026",
-    paymentMethod: "KOKO 3x",
-    total: 35425,
-    status: "Order Placed",
-    courier: "PromptX Courier",
-    waybillNumber: "PX-884120-LK",
-    estimatedArrival: "Tomorrow, 2:00 PM – 5:00 PM",
-    riderNotes: "Fragile holographic seal — keep upright",
-    itemsSummary: "Gold Standard 100% Isolate (5 lbs) × 1",
-    items: [
-      {
-        name: "Gold Standard 100% Isolate (5 lbs)",
-        quantity: 1,
-        price: 32500,
-        flavor: "Double Rich Chocolate",
-      },
-    ],
-    promoCodeId: "promo_coach10",
-    promoCode: "COACH10",
-    coachId: "coach_kasun_01",
-    discountAmount: 3250,
-    cashbackAmount: 1463,
-    paymentChannel: "KOKO 3x",
-    paymentStatus: "PAID",
-    transactionRef: "KOKO-992841-LK",
-    costOfGoods: 23400,
-    timestampIso: "2026-11-29T01:15:00",
-  },
-  {
-    id: "AF-2026-7105",
-    customerName: "Dilshan Jayawardena",
-    email: "dilshan.j@gmail.com",
-    phone: "+94 71 884 2210",
-    address: "No. 18, Peradeniya Road",
-    city: "Peradeniya",
-    district: "Kandy",
-    date: "Nov 27, 2026",
-    paymentMethod: "Card",
-    total: 18900,
-    status: "In Transit",
-    courier: "Domex",
-    waybillNumber: "DMX-449012-LK",
-    estimatedArrival: "Nov 29, 2026",
-    itemsSummary: "C4 Original Pre-Workout (30 Serv) × 1",
-    items: [
-      {
-        name: "C4 Original Explosive Pre-Workout",
-        quantity: 1,
-        price: 18900,
-        flavor: "Icy Blue Razz",
-      },
-    ],
-    promoCodeId: "promo_coach10",
-    promoCode: "COACH10",
-    coachId: "coach_kasun_01",
-    discountAmount: 2100,
-    cashbackAmount: 945,
-    paymentChannel: "Card",
-    paymentStatus: "PAID",
-    transactionRef: "PAYHERE-441029",
-    costOfGoods: 13600,
-    timestampIso: "2026-11-27T16:40:00",
-  },
-  {
-    id: "AF-2026-7055",
-    customerName: "Nadeesha Fernando",
-    email: "nadeesha.f@gmail.com",
-    phone: "+94 76 309 1124",
-    address: "No. 102, Chilaw Road",
-    city: "Negombo",
-    district: "Gampaha",
-    date: "Nov 27, 2026",
-    paymentMethod: "COD",
-    total: 41000,
-    status: "Packed & QR Sealed",
-    courier: "Koombiyo Express",
-    waybillNumber: "KMB-193820-LK",
-    estimatedArrival: "Nov 29, 2026",
-    itemsSummary: "Critical Mass Original (6 kg) + Creatine × 1",
-    items: [
-      {
-        name: "Critical Mass Original (6 kg)",
-        quantity: 1,
-        price: 29500,
-        flavor: "Chocolate",
-      },
-      {
-        name: "Micronized Creatine Powder (400g)",
-        quantity: 1,
-        price: 11500,
-        flavor: "Unflavored",
-      },
-    ],
-    promoCodeId: "promo_rohan1500",
-    promoCode: "ROHAN1500",
-    coachId: "coach_rohan_02",
-    discountAmount: 1500,
-    cashbackAmount: 1000,
-    paymentChannel: "COD",
-    paymentStatus: "COD PENDING",
-    transactionRef: "COD-KMB-193820",
-    costOfGoods: 29500,
-    timestampIso: "2026-11-27T11:20:00",
-  },
-  {
-    id: "AF-2026-6988",
-    customerName: "Malith Wickramasinghe",
-    email: "malith.w@gmail.com",
-    phone: "+94 77 231 5590",
-    address: "No. 88, High Level Road",
-    city: "Maharagama",
-    district: "Colombo",
-    date: "Nov 26, 2026",
-    paymentMethod: "Card",
-    total: 24900,
-    status: "Delivered",
-    courier: "Colombo Flagship Rider",
-    waybillNumber: "CFR-110294-LK",
-    estimatedArrival: "Delivered Nov 26, 2026",
-    itemsSummary: "Nitro-Tech Whey Gold (5.5 lbs) × 1",
-    items: [
-      {
-        name: "Nitro-Tech 100% Whey Gold (5.5 lbs)",
-        quantity: 1,
-        price: 24900,
-        flavor: "Double Rich Chocolate",
-      },
-    ],
-    promoCodeId: "promo_aura10",
-    promoCode: "AURA10",
-    coachId: "coach_aurafit_vip",
-    discountAmount: 2490,
-    cashbackAmount: 0,
-    paymentChannel: "Bank Transfer",
-    paymentStatus: "PAID",
-    transactionRef: "HNB-SLIPS-77412",
-    costOfGoods: 17900,
-    timestampIso: "2026-11-24T19:05:00",
-  },
-  {
-    id: "AF-2026-6910",
-    customerName: "Tharindu Silva",
-    email: "tharindu.s@gmail.com",
-    phone: "+94 77 990 3412",
-    address: "No. 7, Lighthouse Street",
-    city: "Galle Fort",
-    district: "Galle",
-    date: "Nov 25, 2026",
-    paymentMethod: "KOKO 3x",
-    total: 38900,
-    status: "Delivered",
-    courier: "PromptX Courier",
-    waybillNumber: "PX-772104-LK",
-    estimatedArrival: "Delivered Nov 26, 2026",
-    itemsSummary: "Dymatize ISO100 Hydrolyzed (5 lbs) × 1",
-    items: [
-      {
-        name: "ISO100 Hydrolyzed Whey Isolate (5 lbs)",
-        quantity: 1,
-        price: 38900,
-        flavor: "Gourmet Chocolate",
-      },
-    ],
-    paymentChannel: "KOKO 3x",
-    paymentStatus: "PAID",
-    transactionRef: "KOKO-884019-LK",
-    costOfGoods: 28000,
-    timestampIso: "2026-11-12T14:30:00",
-  },
-];
+const SEED_PRODUCTS: AdminProduct[] = MOCK_PRODUCTS.map((p, idx) => ({
+  ...p,
+  costPrice: Math.round((p.price * 0.72) / 100) * 100,
+  discountType: p.originalPrice && p.originalPrice > p.price ? "fixed_lkr" : "none",
+  discountValue: p.originalPrice && p.originalPrice > p.price ? p.originalPrice - p.price : 0,
+  stockCount: idx === 2 ? 3 : idx === 5 ? 4 : idx === 9 ? 0 : 18 + (idx % 5) * 6,
+  lowStockThreshold: 5,
+  active: idx !== 9 && p.inStock,
+  inStock: idx !== 9 && p.inStock,
+  galleryImages: [p.image],
+  batchCode: `AF-${p.brand.slice(0, 2).toUpperCase()}-2026-${880 + idx}`,
+  servingsCount: p.weightOrServings.includes("Servings") ? p.weightOrServings : "60 Servings",
+  highlights: ["100% Direct USA/UK Manufacturer Import", "Tamper-Evident Holographic QR Batch Seal"],
+  description: `Authentic ${p.brand} ${p.name} formulated for ${p.goal}.`,
+  restockHistory: [],
+}));
 
 const SEED_BATCHES: AdminBatch[] = Object.values(BATCH_REGISTRY).map((b, i) => ({
   batchNumber: b.batchNumber,
@@ -516,78 +384,355 @@ const SEED_BATCHES: AdminBatch[] = Object.values(BATCH_REGISTRY).map((b, i) => (
   scanCount: 42 + i * 19,
 }));
 
-const SEED_MESSAGES: AdminMessage[] = [
-  {
-    id: "msg_1",
-    ticketId: "TKT-2026-4412",
-    category: "QR Batch Verification",
-    name: "Shehan Rodrigo",
-    email: "shehan.r@gmail.com",
-    phone: "+94 77 551 0921",
-    orderId: "AF-2026-7105",
-    message: "Please confirm customs clearance date for batch AF-ON-8842.",
-    createdAt: "Today, 10:20 AM",
-    resolved: false,
-  },
-  {
-    id: "msg_2",
-    ticketId: "TKT-2026-3980",
-    category: "Gym / Wholesale Inquiry",
-    name: "IronWorks Fitness Colombo",
-    email: "procurement@ironworks.lk",
-    phone: "+94 11 258 9940",
-    message: "Interested in monthly wholesale pricing for 20 tubs of Whey Isolate.",
-    createdAt: "Yesterday, 4:15 PM",
-    resolved: true,
-  },
-  {
-    id: "msg_partner_1",
-    ticketId: "PRT-2026-901",
-    category: "Request Gym Posters / QR Standee",
-    name: "Coach Kasun Wijesinghe",
-    email: "kasun.coach@gmail.com",
-    phone: "+94 77 512 8840",
-    promoCode: "COACH10",
-    subject: "QR Standee & Posters for IronWorks Colombo 03",
-    message:
-      "Hi Admin team, could you send 2 AuraFit QR promo standees with my COACH10 code for our gym front desk?",
-    createdAt: "Nov 28, 2026 • 04:10 PM",
-    resolved: false,
-    isPartnerTicket: true,
-    adminReply:
-      "Dispatched 2 gold acrylic COACH10 QR standees via Colombo Flagship Rider!",
-  },
-];
-
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
-  const isHydrated = true;
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(true);
+  const [statuses, setStatuses] = useState<LookupStatuses | null>(null);
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem(ADMIN_KEYS.AUTH) === "true";
+    } catch {
+      return false;
+    }
+  });
   const [products, setProducts] = useState<AdminProduct[]>(SEED_PRODUCTS);
-  const [orders, setOrders] = useState<AdminOrder[]>(SEED_ORDERS);
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [batches, setBatches] = useState<AdminBatch[]>(SEED_BATCHES);
-  const [messages, setMessages] = useState<AdminMessage[]>(SEED_MESSAGES);
+  const [messages, setMessages] = useState<AdminMessage[]>([]);
   const [categories, setCategories] = useState<AdminCategory[]>(SEED_CATEGORIES);
   const [brands, setBrands] = useState<AdminBrand[]>(SEED_BRANDS);
   const [coaches, setCoaches] = useState<CoachAffiliate[]>(SEED_COACHES);
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>(SEED_PROMO_CODES);
-  const [cashbackPayouts, setCashbackPayouts] = useState<CashbackPayout[]>(
-    SEED_CASHBACK_PAYOUTS
-  );
+  const [cashbackPayouts, setCashbackPayouts] = useState<CashbackPayout[]>(SEED_CASHBACK_PAYOUTS);
   const [offers, setOffers] = useState<TimedOffer[]>(SEED_OFFERS);
   const [combos, setCombos] = useState<ComboPack[]>(SEED_COMBOS);
-  const [isStorefrontOffersVisible, setIsStorefrontOffersVisible] =
-    useState(true);
+  const [isStorefrontOffersVisible, setIsStorefrontOffersVisible] = useState(true);
+
+  // Hydrate all Admin datasets from MySQL on mount
+  useEffect(() => {
+    let alive = true;
+    async function loadAll() {
+      try {
+        const [
+          statusesRes,
+          productsRes,
+          catsRes,
+          brandsRes,
+          ordersRes,
+          batchesRes,
+          promosRes,
+          payoutsRes,
+          contactRes,
+        ] = await Promise.all([
+          fetch("/api/statuses"),
+          fetch("/api/products?includeInactive=true"),
+          fetch("/api/categories?includeInactive=true"),
+          fetch("/api/brands?includeInactive=true"),
+          fetch("/api/orders"),
+          fetch("/api/batches"),
+          fetch("/api/promos"),
+          fetch("/api/partner/payouts"),
+          fetch("/api/contact"),
+        ]);
+
+        if (!alive) return;
+
+        if (statusesRes.ok) {
+          setStatuses(await statusesRes.json());
+        }
+
+        if (catsRes.ok) {
+          const cats = await catsRes.json();
+          if (Array.isArray(cats) && cats.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setCategories(cats.map((c: any) => ({
+              id: c.id,
+              name: c.name,
+              slug: c.slug,
+              tagline: c.tagline || "",
+              image: c.imageUrl || c.image || "",
+              sortOrder: c.sortOrder ?? 0,
+              isActive: c.status ? c.status.code === "ACTIVE" : Boolean(c.isActive),
+            })));
+          }
+        }
+
+        if (brandsRes.ok) {
+          const brs = await brandsRes.json();
+          if (Array.isArray(brs) && brs.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setBrands(brs.map((b: any) => ({
+              id: b.id,
+              name: b.name,
+              slug: b.slug,
+              originCountry: b.originCountry || "USA Direct",
+              isActive: b.status ? b.status.code === "ACTIVE" : Boolean(b.isActive),
+            })));
+          }
+        }
+
+        if (productsRes.ok) {
+          const prods = await productsRes.json();
+          if (Array.isArray(prods) && prods.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setProducts(prods.map((p: any) => ({
+              id: p.id,
+              slug: p.slug,
+              name: p.name,
+              brand: p.brand?.name || "",
+              category: (p.category?.name || "Whey Protein") as ProductCategory,
+              goal: (p.trainingGoal || "Muscle Gain") as FitnessGoal,
+              price: p.cashPrice,
+              originalPrice: p.originalPrice ?? undefined,
+              costPrice: p.costPrice ?? 0,
+              discountType: (p.discountType || "none") as ProductDiscountType,
+              discountValue: p.discountValue ?? 0,
+              weight: p.weight,
+              weightOrServings: `${p.weight} (${p.servings} Servings)`,
+              servingsCount: `${p.servings} Servings`,
+              flavors: Array.isArray(p.flavors) ? p.flavors : [],
+              inStock: p.stock > 0,
+              verifiedBatch: true,
+              rating: 4.9,
+              reviewsCount: 120,
+              badge: p.highlightTag ?? undefined,
+              image: p.coverImage || "/images/products/gold-standard-isolate.png",
+              galleryImages: Array.isArray(p.galleryImages) ? p.galleryImages : [p.coverImage],
+              stockCount: p.stock ?? 0,
+              lowStockThreshold: p.lowStockLimit ?? 5,
+              active: p.status ? ["ACTIVE", "LOW_STOCK"].includes(p.status.code) : p.stock > 0,
+              statusCode: p.status?.code,
+              statusLabel: p.status?.label,
+              statusBadgeColor: p.status?.badgeColor,
+              batchCode: p.barcode || p.sku,
+              highlights: Array.isArray(p.keyHighlights) ? p.keyHighlights : [],
+              description: p.description || "",
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              restockHistory: (p.stockLogs || []).map((sl: any) => ({
+                id: sl.id,
+                delta: sl.change,
+                note: sl.note || sl.reason,
+                timestamp: new Date(sl.createdAt).toLocaleString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+              })),
+            })));
+          }
+        }
+
+        if (ordersRes.ok) {
+          const ords = await ordersRes.json();
+          if (Array.isArray(ords)) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setOrders(ords.map((o: any) => {
+              const statusCode = o.orderStatus?.code || "ORDER_PLACED";
+              const label = ORDER_CODE_TO_LABEL[statusCode] || "Order Placed";
+              const payMethod =
+                o.paymentMethod === "KOKO_3X"
+                  ? "KOKO 3x"
+                  : o.paymentMethod === "COD"
+                  ? "COD"
+                  : "Card";
+              return {
+                id: o.orderNumber,
+                dbId: o.id,
+                customerName: o.customerName,
+                email: o.customerEmail || "",
+                phone: o.customerPhone,
+                address: o.deliveryAddress,
+                city: o.city,
+                district: o.district,
+                postalCode: o.postalCode || "",
+                notes: o.deliveryNote || undefined,
+                date: new Date(o.createdAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                }),
+                paymentMethod: payMethod,
+                total: o.totalAmount,
+                status: label,
+                statusColor: o.orderStatus?.badgeColor,
+                courier: (o.courierName || "PromptX Courier") as CourierProvider,
+                waybillNumber: o.waybillNumber || "",
+                estimatedArrival: o.estimatedArrival || "Within 24–48 Hours",
+                riderNotes: o.courierNotes || undefined,
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                itemsSummary: (o.items || []).map((it: any) => `${it.productName} × ${it.quantity}`).join(" + "),
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                items: (o.items || []).map((it: any) => ({
+                  id: it.id,
+                  name: it.productName,
+                  quantity: it.quantity,
+                  price: it.unitPrice,
+                  flavor: it.flavor || undefined,
+                  isPacked: Boolean(it.isPacked),
+                })),
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                statusHistory: (o.statusHistory || []).map((h: any) => ({
+                  id: h.id,
+                  fromLabel: h.fromStatus?.label,
+                  toLabel: h.toStatus?.label || label,
+                  toColor: h.toStatus?.badgeColor,
+                  note: h.note,
+                  location: h.location,
+                  updatedBy: h.updatedBy,
+                  createdAt: new Date(h.createdAt).toLocaleString(),
+                })),
+                promoCodeId: o.promoCodeId || undefined,
+                promoCode: o.promoCode?.code || undefined,
+                coachId: o.promoCode?.partnerId || undefined,
+                discountAmount: o.discountAmount || 0,
+                cashbackAmount: o.cashbackEarned || 0,
+                paymentChannel: payMethod,
+                paymentStatus: o.paymentStatus?.code === "PENDING" ? "COD PENDING" : "PAID",
+                timestampIso: o.createdAt,
+              } as AdminOrder;
+            }));
+          }
+        }
+
+        if (batchesRes.ok) {
+          const bList = await batchesRes.json();
+          if (Array.isArray(bList) && bList.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setBatches(bList.map((b: any) => ({
+              id: b.id,
+              batchNumber: b.code,
+              brand: b.product?.brand?.name || "AuraFit Import",
+              productName: b.product ? `${b.product.name} (${b.product.weight})` : "Supplement Batch",
+              lotNumber: b.lotNumber || `LOT# ${b.code}`,
+              expiryDate: b.expiryDate || "2028",
+              coaStatus: "PASS",
+              status: b.status?.code === "REVOKED" ? "Revoked" : "Verified",
+              scanCount: b.scanCount ?? 0,
+            })));
+          }
+        }
+
+        if (promosRes.ok) {
+          const prList = await promosRes.json();
+          if (Array.isArray(prList) && prList.length > 0) {
+            const seenCoaches = new Map<string, CoachAffiliate>();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const mappedPromos: PromoCode[] = prList.map((p: any) => {
+              if (p.partner && !seenCoaches.has(p.partner.id)) {
+                seenCoaches.set(p.partner.id, {
+                  id: p.partner.id,
+                  name: p.partner.name,
+                  contactInfo: p.partner.phone,
+                  email: p.partner.email,
+                  gymOrNotes: p.partner.gymOrBusiness,
+                  isActive: p.partner.status?.code === "ACTIVE",
+                  isLevelSystemEnabled: Boolean(p.partner.isLevelSystemEnabled),
+                  currentLevel: p.partner.currentLevel || 1,
+                  activeCashbackRate: p.cashbackValue,
+                  commissionTiers: Array.isArray(p.partner.commissionTiers)
+                    ? p.partner.commissionTiers
+                    : [{ level: 1, salesTargetLkr: 0, cashbackValue: p.cashbackValue }],
+                  createdAt: p.partner.createdAt,
+                });
+              }
+              return {
+                id: p.id,
+                code: p.code,
+                coachId: p.partnerId || "",
+                discountType: p.discountType?.toUpperCase() === "FIXED_LKR" ? "fixed_lkr" : "percentage",
+                discountValue: p.discountValue,
+                cashbackType: p.cashbackType?.toUpperCase() === "FIXED_LKR" ? "fixed_lkr" : "percentage",
+                cashbackValue: p.cashbackValue,
+                isActive: p.status ? p.status.code === "ACTIVE" : Boolean(p.isActive),
+                createdAt: p.createdAt,
+              };
+            });
+            setPromoCodes(mappedPromos);
+            if (seenCoaches.size > 0) setCoaches(Array.from(seenCoaches.values()));
+          }
+        }
+
+        if (payoutsRes.ok) {
+          const pyList = await payoutsRes.json();
+          if (Array.isArray(pyList)) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setCashbackPayouts(pyList.map((py: any) => ({
+              id: py.id,
+              coachId: py.partnerId,
+              promoCodeId: py.promoCodeId || "",
+              amountLkr: py.amount,
+              referenceNote: py.referenceNo || py.note || "Bank Transfer",
+              paidAt: py.paidAt
+                ? new Date(py.paidAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                : new Date(py.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+              recordedBy: py.status?.label || "Admin Vault",
+            })));
+          }
+        }
+
+        if (contactRes.ok) {
+          const cList = await contactRes.json();
+          if (Array.isArray(cList)) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setMessages(cList.map((m: any) => ({
+              id: m.id,
+              ticketId: m.ticketId || m.id.slice(0, 10),
+              category: m.category || "General Inquiry",
+              name: m.name,
+              email: m.email,
+              phone: m.phone,
+              orderId: m.orderId || undefined,
+              message: m.message,
+              createdAt: new Date(m.createdAt).toLocaleString("en-US", {
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+              resolved: m.status?.code === "RESOLVED" || m.status?.code === "CLOSED",
+              statusCode: m.status?.code,
+              statusLabel: m.status?.label,
+              statusColor: m.status?.badgeColor,
+              isPartnerTicket: Boolean(m.isPartnerTicket),
+              promoCode: m.promoCode || undefined,
+              subject: m.subject || undefined,
+              adminReply: m.adminReply || undefined,
+            })));
+          }
+        }
+      } catch (err) {
+        console.error("Failed to hydrate AdminContext from API:", err);
+      } finally {
+        if (alive) setIsHydrated(true);
+      }
+    }
+    loadAll();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const adminLogin = useCallback(
     (email: string, pin: string) => {
-      if (email.trim().toLowerCase() === "admin@gmail.com" && pin.trim() === "2026") {
+      const cleanEmail = email.trim().toLowerCase();
+      const validLegacy = cleanEmail === "admin@gmail.com" && pin.trim() === "2026";
+      const validSeeded = cleanEmail === "admin@aurafit.lk" && (pin.trim() === "Admin@2026" || pin.trim() === "2026");
+
+      if (validLegacy || validSeeded) {
         setIsAdminAuthenticated(true);
         try {
           localStorage.setItem(ADMIN_KEYS.AUTH, "true");
         } catch {
           // ignore
         }
+        fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: cleanEmail, password: pin.trim(), mode: "admin" }),
+        }).catch(() => {});
+
         showToast({
           type: "gold",
           title: "Admin Vault Unlocked",
@@ -598,7 +743,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       showToast({
         type: "error",
         title: "Invalid Admin Credentials",
-        subtitle: "Use admin@gmail.com and PIN 2026.",
+        subtitle: "Use admin@aurafit.lk / Admin@2026 or admin@gmail.com / PIN 2026.",
       });
       return false;
     },
@@ -612,6 +757,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "admin@aurafit.lk", password: "DEMO_QUICK_LOGIN", mode: "admin" }),
+    }).catch(() => {});
     showToast({
       type: "gold",
       title: "Demo Admin Quick Login",
@@ -626,6 +776,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     showToast({
       type: "gold",
       title: "Signed Out of Admin Vault",
@@ -636,14 +787,28 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const saveProduct = useCallback(
     (product: AdminProduct, isNew: boolean) => {
       setProducts((prev) =>
-        isNew
-          ? [product, ...prev]
-          : prev.map((p) => (p.id === product.id ? product : p))
+        isNew ? [product, ...prev] : prev.map((p) => (p.id === product.id ? product : p))
       );
+      if (!isNew) {
+        fetch(`/api/products/${product.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: product.name,
+            cashPrice: product.price,
+            originalPrice: product.originalPrice ?? null,
+            costPrice: product.costPrice,
+            stock: product.stockCount,
+            lowStockLimit: product.lowStockThreshold,
+            highlightTag: product.badge ?? null,
+            description: product.description ?? null,
+          }),
+        }).catch(() => {});
+      }
       showToast({
         type: "gold",
         title: "Product Saved",
-        subtitle: `${product.name} synced to catalog & storefront.`,
+        subtitle: `${product.name} synced to MySQL & storefront.`,
       });
     },
     [showToast]
@@ -651,11 +816,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const toggleProductActive = useCallback(
     (id: string) => {
+      let nextActive = true;
       setProducts((prev) =>
-        prev.map((p) =>
-          p.id === id ? { ...p, active: !p.active, inStock: !p.active } : p
-        )
+        prev.map((p) => {
+          if (p.id !== id) return p;
+          nextActive = !p.active;
+          return { ...p, active: nextActive, inStock: nextActive };
+        })
       );
+      fetch(`/api/products/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: nextActive }),
+      }).catch(() => {});
       showToast({
         type: "gold",
         title: "Product Saved",
@@ -677,6 +850,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         prev.map((p) => {
           if (p.id !== id) return p;
           const nextStock = Math.max(0, p.stockCount + delta);
+          const statusCode =
+            nextStock === 0
+              ? "OUT_OF_STOCK"
+              : nextStock <= p.lowStockThreshold
+              ? "LOW_STOCK"
+              : "ACTIVE";
           const historyEntry: StockHistoryEntry = {
             id: `stk_${Date.now()}`,
             delta,
@@ -692,14 +871,28 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             stockCount: nextStock,
             inStock: nextStock > 0,
             active: nextStock > 0,
+            statusCode,
             restockHistory: [historyEntry, ...(p.restockHistory || [])].slice(0, 10),
           };
         })
       );
+
+      fetch(`/api/products/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          stockDelta: delta,
+          stockNote: note,
+          ...(typeof batchUnitCost === "number" && batchUnitCost > 0
+            ? { costPrice: batchUnitCost }
+            : {}),
+        }),
+      }).catch(() => {});
+
       showToast({
         type: "gold",
         title: "Stock Level Updated",
-        subtitle: `${delta >= 0 ? `+${delta}` : delta} units recorded in audit log.`,
+        subtitle: `${delta >= 0 ? `+${delta}` : delta} units recorded in MySQL audit log.`,
       });
     },
     [showToast]
@@ -708,9 +901,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const deleteProduct = useCallback(
     (id: string) => {
       setProducts((prev) => prev.filter((p) => p.id !== id));
+      fetch(`/api/products/${id}`, { method: "DELETE" }).catch(() => {});
       showToast({
         type: "gold",
-        title: "Product Deleted",
+        title: "Product Archived",
         subtitle: "Supplement removed from Admin & Storefront catalog.",
       });
     },
@@ -731,10 +925,51 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setOrders((prev) =>
         prev.map((o) => (o.id === orderId ? { ...o, ...updates } : o))
       );
+
+      const statusCode = updates.status ? ORDER_LABEL_TO_CODE[updates.status] : undefined;
+      fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...(statusCode ? { orderStatusCode: statusCode } : {}),
+          ...(updates.courier !== undefined ? { courierName: updates.courier } : {}),
+          ...(updates.waybillNumber !== undefined ? { waybillNumber: updates.waybillNumber } : {}),
+          ...(updates.estimatedArrival !== undefined ? { estimatedArrival: updates.estimatedArrival } : {}),
+          ...(updates.riderNotes !== undefined ? { courierNotes: updates.riderNotes } : {}),
+        }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((updatedOrder) => {
+          if (updatedOrder?.statusHistory) {
+            setOrders((prev) =>
+              prev.map((o) =>
+                o.id === orderId
+                  ? {
+                      ...o,
+                      statusColor: updatedOrder.orderStatus?.badgeColor,
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      statusHistory: updatedOrder.statusHistory.map((h: any) => ({
+                        id: h.id,
+                        fromLabel: h.fromStatus?.label,
+                        toLabel: h.toStatus?.label || o.status,
+                        toColor: h.toStatus?.badgeColor,
+                        note: h.note,
+                        location: h.location,
+                        updatedBy: h.updatedBy,
+                        createdAt: new Date(h.createdAt).toLocaleString(),
+                      })),
+                    }
+                  : o
+              )
+            );
+          }
+        })
+        .catch(() => {});
+
       showToast({
         type: "gold",
         title: "Order Status Updated",
-        subtitle: `${orderId} dispatch & live tracking updated.`,
+        subtitle: `${orderId} dispatch & MySQL history timeline updated.`,
       });
     },
     [showToast]
@@ -759,10 +994,17 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         scanCount: 0,
       };
       setBatches((prev) => [nextBatch, ...prev]);
+
+      fetch("/api/batches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      }).catch(() => {});
+
       showToast({
         type: "cyan",
         title: "New QR Batch Generated",
-        subtitle: `${nextBatch.batchNumber} registered in Authenticity Vault.`,
+        subtitle: `${nextBatch.batchNumber} registered in MySQL Authenticity Vault.`,
       });
     },
     [showToast]
@@ -770,17 +1012,25 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const toggleBatchStatus = useCallback(
     (batchNumber: string) => {
+      let nextCode = "REVOKED";
       setBatches((prev) =>
-        prev.map((b) =>
-          b.batchNumber === batchNumber
-            ? { ...b, status: b.status === "Verified" ? "Revoked" : "Verified" }
-            : b
-        )
+        prev.map((b) => {
+          if (b.batchNumber !== batchNumber) return b;
+          nextCode = b.status === "Verified" ? "REVOKED" : "ACTIVE";
+          return { ...b, status: b.status === "Verified" ? "Revoked" : "Verified" };
+        })
       );
+
+      fetch("/api/batches", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: batchNumber, statusCode: nextCode }),
+      }).catch(() => {});
+
       showToast({
         type: "cyan",
         title: "QR Batch Status Updated",
-        subtitle: `${batchNumber} verification state toggled.`,
+        subtitle: `${batchNumber} verification state toggled in MySQL.`,
       });
     },
     [showToast]
@@ -788,13 +1038,26 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const toggleMessageResolved = useCallback(
     (id: string) => {
+      let nextStatusCode = "RESOLVED";
       setMessages((prev) =>
-        prev.map((m) => (m.id === id ? { ...m, resolved: !m.resolved } : m))
+        prev.map((m) => {
+          if (m.id !== id) return m;
+          const nextRes = !m.resolved;
+          nextStatusCode = nextRes ? "RESOLVED" : "NEW";
+          return { ...m, resolved: nextRes, statusCode: nextStatusCode };
+        })
       );
+
+      fetch("/api/contact", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, statusCode: nextStatusCode }),
+      }).catch(() => {});
+
       showToast({
         type: "success",
         title: "Inquiry Status Updated",
-        subtitle: "Support ticket queue refreshed.",
+        subtitle: "Support ticket queue synced with MySQL.",
       });
     },
     [showToast]
@@ -820,11 +1083,21 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         promoCode: input.promoCode,
         subject: input.subject,
         message: input.message,
-        createdAt: "Nov 29, 2026 • Just Now",
+        createdAt: "Just Now",
         resolved: false,
         isPartnerTicket: true,
       };
       setMessages((prev) => [ticket, ...prev]);
+
+      fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...input,
+          isPartnerTicket: true,
+        }),
+      }).catch(() => {});
+
       return ticket;
     },
     []
@@ -835,12 +1108,17 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       const clean = replyText.trim();
       if (!clean) return;
       setMessages((prev) =>
-        prev.map((m) => (m.id === id ? { ...m, adminReply: clean } : m))
+        prev.map((m) => (m.id === id ? { ...m, adminReply: clean, statusCode: "IN_PROGRESS" } : m))
       );
+      fetch("/api/contact", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, adminReply: clean, statusCode: "IN_PROGRESS" }),
+      }).catch(() => {});
       showToast({
         type: "gold",
         title: "Reply Sent to Partner",
-        subtitle: "Response attached to ticket thread.",
+        subtitle: "Response saved to MySQL ticket thread.",
       });
     },
     [showToast]
@@ -856,9 +1134,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       const cleanName = (typeof input === "string" ? input : input.name).trim();
       if (!cleanName) return;
       const resolvedTagline =
-        typeof input === "string"
-          ? taglineArg.trim()
-          : (input.tagline || "").trim();
+        typeof input === "string" ? taglineArg.trim() : (input.tagline || "").trim();
       const resolvedImage = typeof input === "string" ? "" : input.image || "";
       const resolvedActive =
         typeof input === "string"
@@ -867,26 +1143,46 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           ? input.isActive
           : true;
 
+      const tempId = `cat_${Date.now()}`;
       setCategories((prev) => {
         const nextOrder =
-          prev.length > 0
-            ? Math.max(...prev.map((c) => c.sortOrder ?? 0)) + 1
-            : 0;
-        const newCat: AdminCategory = {
-          id: `cat_${Date.now()}`,
-          name: cleanName,
-          slug: toSlug(cleanName),
-          tagline: resolvedTagline || "Certified sports nutrition formula",
-          image: resolvedImage,
-          sortOrder: nextOrder,
-          isActive: resolvedActive,
-        };
-        return [...prev, newCat];
+          prev.length > 0 ? Math.max(...prev.map((c) => c.sortOrder ?? 0)) + 1 : 0;
+        return [
+          ...prev,
+          {
+            id: tempId,
+            name: cleanName,
+            slug: toSlug(cleanName),
+            tagline: resolvedTagline || "Certified sports nutrition formula",
+            image: resolvedImage,
+            sortOrder: nextOrder,
+            isActive: resolvedActive,
+          },
+        ];
       });
+
+      fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: cleanName,
+          tagline: resolvedTagline,
+          imageUrl: resolvedImage,
+          statusCode: resolvedActive ? "ACTIVE" : "HIDDEN",
+        }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((created) => {
+          if (created?.id) {
+            setCategories((prev) => prev.map((c) => (c.id === tempId ? { ...c, id: created.id } : c)));
+          }
+        })
+        .catch(() => {});
+
       showToast({
         type: "gold",
         title: "Category Added",
-        subtitle: `${cleanName} is now live across Storefront & Admin.`,
+        subtitle: `${cleanName} saved to MySQL & live across Storefront.`,
       });
     },
     [showToast]
@@ -897,18 +1193,24 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setCategories((prev) =>
         prev.map((c) =>
           c.id === id
-            ? {
-                ...c,
-                ...updates,
-                slug: updates.name ? toSlug(updates.name) : c.slug,
-              }
+            ? { ...c, ...updates, slug: updates.name ? toSlug(updates.name) : c.slug }
             : c
         )
       );
+      fetch("/api/categories", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          name: updates.name,
+          tagline: updates.tagline,
+          imageUrl: updates.image,
+        }),
+      }).catch(() => {});
       showToast({
         type: "gold",
         title: "Category Updated",
-        subtitle: "Changes synced to Storefront & Catalog.",
+        subtitle: "Changes synced to MySQL & Storefront.",
       });
     },
     [showToast]
@@ -916,9 +1218,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const toggleCategoryStatus = useCallback(
     (id: string) => {
+      let nextActive = true;
       setCategories((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, isActive: !c.isActive } : c))
+        prev.map((c) => {
+          if (c.id !== id) return c;
+          nextActive = !c.isActive;
+          return { ...c, isActive: nextActive };
+        })
       );
+      fetch("/api/categories", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, statusCode: nextActive ? "ACTIVE" : "HIDDEN" }),
+      }).catch(() => {});
       showToast({
         type: "gold",
         title: "Category Visibility Updated",
@@ -931,10 +1243,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const deleteCategory = useCallback(
     (id: string) => {
       setCategories((prev) =>
-        prev
-          .filter((c) => c.id !== id)
-          .map((c, idx) => ({ ...c, sortOrder: idx }))
+        prev.filter((c) => c.id !== id).map((c, idx) => ({ ...c, sortOrder: idx }))
       );
+      fetch(`/api/categories?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
       showToast({
         type: "gold",
         title: "Category Deleted",
@@ -961,18 +1272,31 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     (name: string, originCountry = "USA Direct") => {
       const cleanName = name.trim();
       if (!cleanName) return;
+      const tempId = `brd_${Date.now()}`;
       const newBrand: AdminBrand = {
-        id: `brd_${Date.now()}`,
+        id: tempId,
         name: cleanName,
         slug: toSlug(cleanName),
         originCountry: originCountry.trim() || "USA Direct",
         isActive: true,
       };
       setBrands((prev) => [...prev, newBrand]);
+      fetch("/api/brands", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: cleanName, originCountry: newBrand.originCountry }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((created) => {
+          if (created?.id) {
+            setBrands((prev) => prev.map((b) => (b.id === tempId ? { ...b, id: created.id } : b)));
+          }
+        })
+        .catch(() => {});
       showToast({
         type: "gold",
         title: "Brand Added",
-        subtitle: `${cleanName} added to Official Brands & Marquee.`,
+        subtitle: `${cleanName} saved to MySQL & Official Brands.`,
       });
     },
     [showToast]
@@ -983,14 +1307,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setBrands((prev) =>
         prev.map((b) =>
           b.id === id
-            ? {
-                ...b,
-                ...updates,
-                slug: updates.name ? toSlug(updates.name) : b.slug,
-              }
+            ? { ...b, ...updates, slug: updates.name ? toSlug(updates.name) : b.slug }
             : b
         )
       );
+      fetch("/api/brands", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          name: updates.name,
+          originCountry: updates.originCountry,
+        }),
+      }).catch(() => {});
       showToast({
         type: "gold",
         title: "Brand Updated",
@@ -1002,9 +1331,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const toggleBrandStatus = useCallback(
     (id: string) => {
+      let nextActive = true;
       setBrands((prev) =>
-        prev.map((b) => (b.id === id ? { ...b, isActive: !b.isActive } : b))
+        prev.map((b) => {
+          if (b.id !== id) return b;
+          nextActive = !b.isActive;
+          return { ...b, isActive: nextActive };
+        })
       );
+      fetch("/api/brands", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, statusCode: nextActive ? "ACTIVE" : "HIDDEN" }),
+      }).catch(() => {});
       showToast({
         type: "gold",
         title: "Brand Visibility Updated",
@@ -1017,6 +1356,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const deleteBrand = useCallback(
     (id: string) => {
       setBrands((prev) => prev.filter((b) => b.id !== id));
+      fetch(`/api/brands?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
       showToast({
         type: "gold",
         title: "Brand Deleted",
@@ -1030,36 +1370,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     (order: AdminOrder) => {
       const nextOrders = [order, ...orders.filter((o) => o.id !== order.id)];
       setOrders(nextOrders);
-
-      if (order.coachId && order.status !== "Cancelled") {
-        const promo = promoCodes.find((p) => p.coachId === order.coachId);
-        const cumulativeSales = nextOrders
-          .filter(
-            (o) =>
-              o.status !== "Cancelled" &&
-              (o.coachId === order.coachId ||
-                (promo && o.promoCode?.toUpperCase() === promo.code.toUpperCase()))
-          )
-          .reduce((sum, o) => sum + (o.total || 0), 0);
-
-        setCoaches((prev) =>
-          prev.map((c) => {
-            if (c.id !== order.coachId || !c.isLevelSystemEnabled) return c;
-            const resolved = resolveTierForSales(
-              c,
-              promo?.cashbackValue ?? c.activeCashbackRate,
-              cumulativeSales
-            );
-            return {
-              ...c,
-              currentLevel: resolved.currentLevel,
-              activeCashbackRate: resolved.activeCashbackRate,
-            };
-          })
-        );
-      }
     },
-    [orders, promoCodes]
+    [orders]
   );
 
   const savePromoAffiliate = useCallback(
@@ -1081,8 +1393,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     }): { ok: boolean; error?: string } => {
       const cleanCode = input.code.trim().toUpperCase().replace(/\s+/g, "");
       const cleanCoachName = input.coachName.trim();
-      const cleanContact = input.contactInfo.trim();
-
       if (!cleanCode || cleanCode.length < 3) {
         return { ok: false, error: "Promo code must be at least 3 characters." };
       }
@@ -1106,20 +1416,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             .map((t, idx) => ({
               level: idx + 1,
               salesTargetLkr: idx === 0 ? 0 : Math.max(0, Number(t.salesTargetLkr) || 0),
-              cashbackValue:
-                idx === 0 ? baseRate : Math.max(0, Number(t.cashbackValue) || 0),
+              cashbackValue: idx === 0 ? baseRate : Math.max(0, Number(t.cashbackValue) || 0),
             }))
             .sort((a, b) => a.salesTargetLkr - b.salesTargetLkr)
             .map((t, idx) => ({ ...t, level: idx + 1 }))
         : [{ level: 1, salesTargetLkr: 0, cashbackValue: baseRate }];
 
       const existingSales = orders
-        .filter(
-          (o) =>
-            o.status !== "Cancelled" &&
-            (o.coachId === targetCoachId ||
-              o.promoCode?.toUpperCase() === cleanCode)
-        )
+        .filter((o) => o.status !== "Cancelled" && (o.coachId === targetCoachId || o.promoCode?.toUpperCase() === cleanCode))
         .reduce((sum, o) => sum + (o.total || 0), 0);
 
       const resolvedTier = input.isLevelSystemEnabled
@@ -1127,7 +1431,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             {
               id: targetCoachId,
               name: cleanCoachName,
-              contactInfo: cleanContact || "N/A",
+              contactInfo: input.contactInfo || "N/A",
               isActive: true,
               isLevelSystemEnabled: true,
               currentLevel: 1,
@@ -1148,7 +1452,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               ? {
                   ...c,
                   name: cleanCoachName,
-                  contactInfo: cleanContact || c.contactInfo,
+                  contactInfo: input.contactInfo || c.contactInfo,
                   email: input.email?.trim() || undefined,
                   gymOrNotes: input.gymOrNotes?.trim() || undefined,
                   isLevelSystemEnabled: input.isLevelSystemEnabled,
@@ -1163,7 +1467,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           {
             id: targetCoachId,
             name: cleanCoachName,
-            contactInfo: cleanContact || "N/A",
+            contactInfo: input.contactInfo || "N/A",
             email: input.email?.trim() || undefined,
             gymOrNotes: input.gymOrNotes?.trim() || undefined,
             isActive: true,
@@ -1212,10 +1516,20 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         ];
       });
 
+      fetch("/api/promos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...input,
+          code: cleanCode,
+          commissionTiers: normalizedTiers,
+        }),
+      }).catch(() => {});
+
       showToast({
         type: "gold",
         title: input.promoId ? "Promo Code Updated" : "Promo Code Created",
-        subtitle: `${cleanCode} linked to ${cleanCoachName}.`,
+        subtitle: `${cleanCode} saved to MySQL & linked to ${cleanCoachName}.`,
       });
       return { ok: true };
     },
@@ -1224,9 +1538,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const togglePromoStatus = useCallback(
     (id: string) => {
+      let nextCode = "PAUSED";
       setPromoCodes((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, isActive: !p.isActive } : p))
+        prev.map((p) => {
+          if (p.id !== id) return p;
+          nextCode = p.isActive ? "PAUSED" : "ACTIVE";
+          return { ...p, isActive: !p.isActive };
+        })
       );
+      fetch("/api/promos", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, statusCode: nextCode }),
+      }).catch(() => {});
       showToast({
         type: "gold",
         title: "Promo Status Updated",
@@ -1239,6 +1563,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const deletePromoCode = useCallback(
     (id: string) => {
       setPromoCodes((prev) => prev.filter((p) => p.id !== id));
+      fetch(`/api/promos?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
       showToast({
         type: "gold",
         title: "Promo Code Deleted",
@@ -1271,10 +1596,22 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         recordedBy: "Admin Vault",
       };
       setCashbackPayouts((prev) => [newPayout, ...prev]);
+
+      fetch("/api/partner/payouts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          partnerId: input.coachId,
+          amount,
+          referenceNo: input.referenceNote.trim() || "Bank Transfer",
+          statusCode: "PAID",
+        }),
+      }).catch(() => {});
+
       showToast({
         type: "gold",
         title: "Cashback Payout Recorded",
-        subtitle: `Rs. ${amount.toLocaleString()} marked as paid.`,
+        subtitle: `Rs. ${amount.toLocaleString()} marked as paid in MySQL.`,
       });
     },
     [showToast]
@@ -1288,10 +1625,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const saveOffer = useCallback(
     (offer: TimedOffer, isNew: boolean) => {
-      setOffers((prev) => {
-        if (isNew) return [offer, ...prev];
-        return prev.map((o) => (o.id === offer.id ? offer : o));
-      });
+      setOffers((prev) =>
+        isNew ? [offer, ...prev] : prev.map((o) => (o.id === offer.id ? offer : o))
+      );
       showToast({
         type: "gold",
         title: isNew ? "Timed Offer Created" : "Timed Offer Updated",
@@ -1329,10 +1665,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const saveCombo = useCallback(
     (combo: ComboPack, isNew: boolean) => {
-      setCombos((prev) => {
-        if (isNew) return [combo, ...prev];
-        return prev.map((c) => (c.id === combo.id ? combo : c));
-      });
+      setCombos((prev) =>
+        isNew ? [combo, ...prev] : prev.map((c) => (c.id === combo.id ? combo : c))
+      );
       showToast({
         type: "gold",
         title: isNew ? "Combo Pack Created" : "Combo Pack Updated",
@@ -1373,9 +1708,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       const next = !prev;
       showToast({
         type: next ? "gold" : "cyan",
-        title: next
-          ? "Storefront Offers LIVE"
-          : "Storefront Offers HIDDEN",
+        title: next ? "Storefront Offers LIVE" : "Storefront Offers HIDDEN",
         subtitle: next
           ? "Active Offers & Combo Packs are now visible on Homepage."
           : "Offers & Combo Packs section hidden from Homepage.",
@@ -1388,6 +1721,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     <AdminContext.Provider
       value={{
         isHydrated,
+        statuses,
         isAdminAuthenticated,
         adminLogin,
         adminQuickLogin,

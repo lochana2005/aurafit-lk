@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "@/lib/auth";
 import { getGeneralStatusByCode } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 export async function GET() {
   try {
@@ -39,8 +40,9 @@ export async function POST(req: NextRequest) {
     }
 
     const activeStatus = await getGeneralStatusByCode("ACTIVE");
+    const id = await generateNextId(prisma, ID_PREFIXES.WATCHLIST);
     const created = await prisma.watchlistItem.create({
-      data: { userId: session.id, productId, statusId: activeStatus.id },
+      data: { id, userId: session.id, productId, statusId: activeStatus.id },
     });
     return NextResponse.json({ action: "added", item: created }, { status: 201 });
   } catch (err) {

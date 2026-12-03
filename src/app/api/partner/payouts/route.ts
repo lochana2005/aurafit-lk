@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getPayoutStatusByCode } from "@/lib/statusHelpers";
+import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
 
 // GET /api/partner/payouts
 export async function GET(req: NextRequest) {
@@ -29,11 +30,12 @@ export async function POST(req: NextRequest) {
 
     const stCode = statusCode || "PENDING";
     const status = await getPayoutStatusByCode(stCode);
-    const payoutRef = `PAY-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 899)}`;
+    const payoutId = await generateNextId(prisma, ID_PREFIXES.PAYOUT);
 
     const created = await prisma.cashbackPayout.create({
       data: {
-        payoutRef,
+        id: payoutId,
+        payoutRef: payoutId,
         partnerId,
         amount: Math.round(Number(amount)),
         referenceNo: referenceNo || null,

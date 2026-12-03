@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Plus, Check, Trash2, Home, Building } from "lucide-react";
 import { SRI_LANKAN_DISTRICTS } from "@/components/checkout/CheckoutForm";
 import { useToast } from "@/context/ToastContext";
+import { useAuth } from "@/context/AuthContext";
 
 const ADDRESSES_STORAGE_KEY = "aurafit_addresses";
 
@@ -31,78 +32,125 @@ const INITIAL_ADDRESSES: Address[] = [
     phone: "77 123 4567",
     isDefault: true,
   },
-  {
-    id: "addr_2",
-    label: "Fitness Center Locker",
-    name: "Kasun Perera",
-    address: "Level 2, Colombo City Centre",
-    city: "Colombo 02",
-    district: "Colombo",
-    postalCode: "00200",
-    phone: "77 123 4567",
-    isDefault: false,
-  },
 ];
 
 export default function AddressesTab() {
+  const { user } = useAuth();
   const { showToast } = useToast();
-  const [addresses, setAddresses] = useState<Address[]>(() => {
-    if (typeof window === "undefined") return INITIAL_ADDRESSES;
-    try {
-      const saved = window.localStorage.getItem(ADDRESSES_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // fallback
-    }
-    return INITIAL_ADDRESSES;
-  });
+  const [addresses, setAddresses] = useState<Address[]>(INITIAL_ADDRESSES);
   const [isAdding, setIsAdding] = useState(false);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(ADDRESSES_STORAGE_KEY, JSON.stringify(addresses));
-    } catch {
-      // ignore
+    let alive = true;
+    async function load() {
+      try {
+        const res = await fetch("/api/profile/addresses");
+        if (res.ok && alive) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setAddresses(rows.map((a: any) => ({
+              id: a.id,
+              label: a.label,
+              name: a.recipientName || user?.name || "Kasun Perera",
+              address: a.street,
+              city: a.city,
+              district: a.district,
+              postalCode: a.postalCode || "",
+              phone: a.phone,
+              isDefault: Boolean(a.isDefault),
+            })));
+            return;
+          }
+        }
+      } catch {
+        // fallback to localStorage
+      }
+      if (alive) {
+        try {
+          const saved = window.localStorage.getItem(ADDRESSES_STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) setAddresses(parsed);
+          }
+        } catch {
+          // ignore
+        }
+      }
     }
-  }, [addresses]);
+    load();
+    return () => { alive = false; };
+  }, [user?.name]);
 
   const [newAddr, setNewAddr] = useState({
     label: "Gym / Work",
-    name: "Kasun Perera",
+    name: user?.name || "Kasun Perera",
     address: "",
     city: "",
     district: "Colombo",
     postalCode: "",
-    phone: "77 123 4567",
+    phone: user?.phone || "77 123 4567",
   });
 
-  const handleSetDefault = (id: string) => {
-    setAddresses((prev) =>
-      prev.map((a) => ({
-        ...a,
-        isDefault: a.id === id,
-      }))
-    );
+  const handleSetDefault = async (id: string) => {
+    setAddresses((prev) => prev.map((a) => ({ ...a, isDefault: a.id === id })));
+    fetch("/api/profile/addresses", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    }).catch(() => {});
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     setAddresses((prev) => prev.filter((a) => a.id !== id));
+    fetch(`/api/profile/addresses?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }).catch(() => {});
   };
 
-  const handleAddSubmit = (e: React.FormEvent) => {
+  const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAddr.address.trim() || !newAddr.city.trim()) return;
 
+    let createdId = `addr_${Date.now()}`;
+    try {
+      const res = await fetch("/api/profile/addresses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user?.id,
+          label: newAddr.label,
+          recipientName: newAddr.name,
+          street: newAddr.address,
+          city: newAddr.city,
+          district: newAddr.district,
+          postalCode: newAddr.postalCode,
+          phone: newAddr.phone,
+          isDefault: addresses.length === 0,
+        }),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        createdId = created.id;
+      }
+    } catch {
+      // fallback id
+    }
+
     const added: Address = {
-      id: `addr_${Date.now()}`,
+      id: createdId,
       ...newAddr,
       isDefault: addresses.length === 0,
     };
 
-    setAddresses([...addresses, added]);
+    const next = [...addresses, added];
+    setAddresses(next);
+    try {
+      localStorage.setItem(ADDRESSES_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+
     setIsAdding(false);
     showToast({
       type: "gold",
@@ -111,12 +159,12 @@ export default function AddressesTab() {
     });
     setNewAddr({
       label: "Office / Gym",
-      name: "Kasun Perera",
+      name: user?.name || "Kasun Perera",
       address: "",
       city: "",
       district: "Colombo",
       postalCode: "",
-      phone: "77 123 4567",
+      phone: user?.phone || "77 123 4567",
     });
   };
 
@@ -142,7 +190,6 @@ export default function AddressesTab() {
         </button>
       </div>
 
-      {/* Add New Address Collapsible Form */}
       {isAdding && (
         <form
           onSubmit={handleAddSubmit}
@@ -232,7 +279,6 @@ export default function AddressesTab() {
         </form>
       )}
 
-      {/* Address Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {addresses.map((addr) => (
           <div
@@ -243,7 +289,6 @@ export default function AddressesTab() {
                 : "bg-[#0E0E12] border-white/8 hover:border-white/15"
             }`}
           >
-            {/* Card Header */}
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white font-heading">
                 {addr.label.toLowerCase().includes("home") ? (
@@ -261,7 +306,6 @@ export default function AddressesTab() {
               )}
             </div>
 
-            {/* Address Details */}
             <div className="text-xs text-zinc-300 space-y-1">
               <p className="font-semibold text-white">{addr.name}</p>
               <p className="text-zinc-400">{addr.address}</p>
@@ -271,7 +315,6 @@ export default function AddressesTab() {
               <p className="text-zinc-500 font-mono text-[11px] pt-1">+94 {addr.phone}</p>
             </div>
 
-            {/* Actions */}
             <div className="pt-3 border-t border-white/6 flex items-center justify-between text-xs">
               {!addr.isDefault ? (
                 <button
