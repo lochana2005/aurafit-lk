@@ -9,14 +9,13 @@ import {
   Phone,
   Target,
   Lock,
-  Eye,
-  EyeOff,
   ArrowRight,
   Loader2,
   Sparkles,
   ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 const FITNESS_GOALS = [
   "Muscle Gain",
@@ -38,7 +37,6 @@ export default function RegisterPage() {
     confirmPassword: "",
   });
 
-  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -261,30 +259,16 @@ export default function RegisterPage() {
                 <Lock className="w-3.5 h-3.5 text-[#E2C275]" />
                 <span>Password *</span>
               </label>
-              <div className="relative flex items-center">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={formData.password}
-                  onChange={(e) => handleChange("password", e.target.value)}
-                  placeholder="At least 6 chars"
-                  className={`w-full bg-[#0E0E12] border rounded-xl pl-4 pr-11 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none transition-colors ${
-                    errors.password
-                      ? "border-red-500/80 focus:border-red-500"
-                      : "border-white/12 focus:border-[#E2C275]"
-                  }`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 text-zinc-400 hover:text-white transition-colors cursor-pointer p-1"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
+              <PasswordInput
+                value={formData.password}
+                onChange={(e) => handleChange("password", e.target.value)}
+                placeholder="At least 6 chars"
+                className={`bg-[#0E0E12] py-3 ${
+                  errors.password
+                    ? "border-red-500/80 focus:border-red-500"
+                    : "border-white/12 focus:border-[#E2C275]"
+                }`}
+              />
               {errors.password && (
                 <p className="text-[11px] text-red-400 pl-1">{errors.password}</p>
               )}
@@ -294,12 +278,11 @@ export default function RegisterPage() {
               <label className="text-xs font-semibold text-zinc-300">
                 Confirm Password *
               </label>
-              <input
-                type={showPassword ? "text" : "password"}
+              <PasswordInput
                 value={formData.confirmPassword}
                 onChange={(e) => handleChange("confirmPassword", e.target.value)}
                 placeholder="Confirm password"
-                className={`w-full bg-[#0E0E12] border rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none transition-colors ${
+                className={`bg-[#0E0E12] py-3 ${
                   errors.confirmPassword
                     ? "border-red-500/80 focus:border-red-500"
                     : "border-white/12 focus:border-[#E2C275]"

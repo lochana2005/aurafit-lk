@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, Lock, ArrowLeft, Sparkles, KeyRound } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export default function AdminGuard({ children }: { children: React.ReactNode }) {
   const { isHydrated, isAdminAuthenticated, adminLogin, adminQuickLogin } =
     useAdmin();
-  const [email, setEmail] = useState("admin@gmail.com");
+  const [email, setEmail] = useState("admin@aurafit.lk");
   const [pin, setPin] = useState("");
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   if (!isHydrated) {
     return (
@@ -23,9 +25,23 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
     return <>{children}</>;
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    adminLogin(email, pin);
+    setIsAuthenticating(true);
+    try {
+      await adminLogin(email, pin);
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const handleQuickLogin = async () => {
+    setIsAuthenticating(true);
+    try {
+      await adminQuickLogin();
+    } finally {
+      setIsAuthenticating(false);
+    }
   };
 
   return (
@@ -67,29 +83,30 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
               <KeyRound className="w-3.5 h-3.5 text-[#E2C275]" />
               <span>Security PIN</span>
             </label>
-            <input
-              type="password"
+            <PasswordInput
               value={pin}
               onChange={(e) => setPin(e.target.value)}
               placeholder="Enter PIN (2026)"
-              className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-4 py-3 text-sm font-mono tracking-widest text-white focus:outline-none transition-colors"
+              className="bg-[#09090B] border-white/15 focus:border-[#E2C275] py-3 font-mono tracking-widest"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer"
+            disabled={isAuthenticating}
+            className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             <Lock className="w-4 h-4" />
-            <span>Unlock Admin Vault</span>
+            <span>{isAuthenticating ? "Unlocking..." : "Unlock Admin Vault"}</span>
           </button>
         </form>
 
         <div className="pt-2 border-t border-white/[0.08] space-y-3">
           <button
             type="button"
-            onClick={adminQuickLogin}
-            className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark text-[#38BDF8] border-sky-400/30 flex items-center justify-center gap-2 cursor-pointer"
+            disabled={isAuthenticating}
+            onClick={handleQuickLogin}
+            className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark text-[#38BDF8] border-sky-400/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             <Sparkles className="w-4 h-4 text-[#38BDF8]" />
             <span>Demo Admin Quick Login</span>

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Lock, Mail, Trophy, Zap } from "lucide-react";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export default function PartnerLoginPage() {
   const router = useRouter();
@@ -105,16 +106,13 @@ export default function PartnerLoginPage() {
               <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-300">
                 Password
               </label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#16161C] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#d4af37]"
-                />
-              </div>
+              <PasswordInput
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                leftIcon={<Lock className="w-4 h-4" />}
+                className="bg-[#16161C] border-white/10 focus:border-[#d4af37] py-2.5"
+              />
             </div>
 
             <button

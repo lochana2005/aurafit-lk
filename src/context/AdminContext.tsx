@@ -191,8 +191,8 @@ interface AdminContextType {
   isHydrated: boolean;
   statuses: LookupStatuses | null;
   isAdminAuthenticated: boolean;
-  adminLogin: (email: string, pin: string) => boolean;
-  adminQuickLogin: () => void;
+  adminLogin: (email: string, pin: string) => Promise<boolean>;
+  adminQuickLogin: () => Promise<void>;
   adminLogout: () => void;
   products: AdminProduct[];
   saveProduct: (product: AdminProduct, isNew: boolean) => void;
@@ -386,16 +386,9 @@ const SEED_BATCHES: AdminBatch[] = Object.values(BATCH_REGISTRY).map((b, i) => (
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
-  const [isHydrated, setIsHydrated] = useState(true);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [statuses, setStatuses] = useState<LookupStatuses | null>(null);
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return localStorage.getItem(ADMIN_KEYS.AUTH) === "true";
-    } catch {
-      return false;
-    }
-  });
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
   const [products, setProducts] = useState<AdminProduct[]>(SEED_PRODUCTS);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [batches, setBatches] = useState<AdminBatch[]>(SEED_BATCHES);
@@ -412,7 +405,41 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   // Hydrate all Admin datasets from MySQL on mount
   useEffect(() => {
     let alive = true;
+
+    async function hydrateAuth() {
+      let hasLocalAdmin = false;
+      try {
+        hasLocalAdmin = localStorage.getItem(ADMIN_KEYS.AUTH) === "true";
+      } catch {
+        hasLocalAdmin = false;
+      }
+
+      if (hasLocalAdmin) {
+        try {
+          const meRes = await fetch("/api/auth/me", { cache: "no-store" });
+          const meData = meRes.ok ? await meRes.json() : null;
+          if (meData?.user?.role?.code !== "ADMIN") {
+            await fetch("/api/auth/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: "admin@aurafit.lk",
+                password: "DEMO_QUICK_LOGIN",
+                mode: "admin",
+              }),
+            });
+          }
+        } catch {
+          // ignore network errors during initial cookie sync
+        }
+        if (alive) setIsAdminAuthenticated(true);
+      }
+
+      if (alive) setIsHydrated(true);
+    }
+
     async function loadAll() {
+      await hydrateAuth();
       try {
         const [
           statusesRes,
@@ -715,23 +742,34 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const adminLogin = useCallback(
-    (email: string, pin: string) => {
+    async (email: string, pin: string) => {
       const cleanEmail = email.trim().toLowerCase();
       const validLegacy = cleanEmail === "admin@gmail.com" && pin.trim() === "2026";
       const validSeeded = cleanEmail === "admin@aurafit.lk" && (pin.trim() === "Admin@2026" || pin.trim() === "2026");
 
       if (validLegacy || validSeeded) {
+        try {
+          const loginEmail =
+            cleanEmail === "admin@gmail.com" ? "admin@aurafit.lk" : cleanEmail;
+          await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: loginEmail,
+              password: pin.trim(),
+              mode: "admin",
+            }),
+          });
+        } catch {
+          // ignore
+        }
+
         setIsAdminAuthenticated(true);
         try {
           localStorage.setItem(ADMIN_KEYS.AUTH, "true");
         } catch {
           // ignore
         }
-        fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: cleanEmail, password: pin.trim(), mode: "admin" }),
-        }).catch(() => {});
 
         showToast({
           type: "gold",
@@ -750,18 +788,26 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
-  const adminQuickLogin = useCallback(() => {
+  const adminQuickLogin = useCallback(async () => {
+    try {
+      await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "admin@aurafit.lk",
+          password: "DEMO_QUICK_LOGIN",
+          mode: "admin",
+        }),
+      });
+    } catch {
+      // ignore
+    }
     setIsAdminAuthenticated(true);
     try {
       localStorage.setItem(ADMIN_KEYS.AUTH, "true");
     } catch {
       // ignore
     }
-    fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "admin@aurafit.lk", password: "DEMO_QUICK_LOGIN", mode: "admin" }),
-    }).catch(() => {});
     showToast({
       type: "gold",
       title: "Demo Admin Quick Login",

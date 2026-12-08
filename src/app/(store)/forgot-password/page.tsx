@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Mail,
   Lock,
-  Eye,
-  EyeOff,
   ArrowLeft,
   ArrowRight,
   Loader2,
@@ -14,11 +12,81 @@ import {
   CheckCircle2,
   KeyRound,
   RefreshCw,
+  Check,
+  AlertCircle,
 } from "lucide-react";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 type RecoveryStep = 1 | 2 | 3;
 
 const RESEND_COOLDOWN_SECONDS = 60;
+
+const STEP_ITEMS = [
+  { step: 1 as const, label: "Email" },
+  { step: 2 as const, label: "6-Digit OTP" },
+  { step: 3 as const, label: "Reset" },
+];
+
+function maskEmailAddress(raw: string): string {
+  const trimmed = raw.trim();
+  const [local, domain] = trimmed.split("@");
+  if (!local || !domain) return trimmed;
+  if (local.length <= 2) return `${local[0] ?? ""}*@${domain}`;
+  return `${local.slice(0, 2)}${"•".repeat(Math.min(4, local.length - 2))}@${domain}`;
+}
+
+function getPasswordStrength(password: string): {
+  bars: 0 | 1 | 2 | 3;
+  label: string;
+  barClass: string;
+  textClass: string;
+} {
+  if (!password) {
+    return {
+      bars: 0,
+      label: "Enter at least 6 characters",
+      barClass: "bg-white/10",
+      textClass: "text-zinc-500",
+    };
+  }
+
+  let score = 0;
+  if (password.length >= 6) score += 1;
+  if (password.length >= 8 && (/[A-Z]/.test(password) || /\d/.test(password))) {
+    score += 1;
+  }
+  if (
+    password.length >= 10 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    (/\d/.test(password) || /[^A-Za-z0-9]/.test(password))
+  ) {
+    score += 1;
+  }
+
+  if (score <= 1) {
+    return {
+      bars: 1,
+      label: password.length < 6 ? "Too short (min 6 chars)" : "Fair strength",
+      barClass: "bg-amber-400",
+      textClass: "text-amber-400",
+    };
+  }
+  if (score === 2) {
+    return {
+      bars: 2,
+      label: "Good strength",
+      barClass: "bg-[#E2C275]",
+      textClass: "text-[#E2C275]",
+    };
+  }
+  return {
+    bars: 3,
+    label: "Vault-grade strength",
+    barClass: "bg-emerald-400",
+    textClass: "text-emerald-400",
+  };
+}
 
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<RecoveryStep>(1);
@@ -33,8 +101,6 @@ export default function ForgotPasswordPage() {
   ]);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
@@ -55,6 +121,16 @@ export default function ForgotPasswordPage() {
       otpRefs.current[0]?.focus();
     }
   }, [step]);
+
+  const strength = useMemo(
+    () => getPasswordStrength(newPassword),
+    [newPassword]
+  );
+
+  const passwordsMatch =
+    confirmPassword.length > 0 && newPassword === confirmPassword;
+  const passwordsMismatch =
+    confirmPassword.length > 0 && newPassword !== confirmPassword;
 
   const dispatchOtp = async (targetEmail: string, isResend = false) => {
     setError(null);
@@ -77,7 +153,7 @@ export default function ForgotPasswordPage() {
       setCooldown(RESEND_COOLDOWN_SECONDS);
       setInfoMessage(
         isResend
-          ? "A fresh 6-digit verification code has been sent to your inbox."
+          ? "A fresh 6-digit verification code has been dispatched."
           : data.message ||
               "If your account is active, a 6-digit code has been sent to your email."
       );
@@ -124,11 +200,10 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    // Handle multi-digit typing / autofill
     if (digitsOnly.length > 1) {
       const chars = digitsOnly.slice(0, 6).split("");
-      setOtpDigits((prev) => {
-        const next = [...prev];
+      setOtpDigits(() => {
+        const next = ["", "", "", "", "", ""];
         for (let i = 0; i < 6; i++) {
           next[i] = chars[i] ?? "";
         }
@@ -229,40 +304,71 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-[82vh] flex items-center justify-center px-4 py-12 relative overflow-hidden">
-      {/* Subtle Ambient Gold Glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[480px] h-[280px] rounded-full bg-[#E2C275]/10 blur-3xl pointer-events-none" />
+    <div className="min-h-[84vh] bg-[#09090B] flex items-center justify-center px-4 py-12 relative overflow-hidden">
+      {/* Radial Champagne Gold Security Vault Aura */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(226,194,117,0.12),transparent_60%)]" />
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[520px] h-[300px] rounded-full bg-[#E2C275]/10 blur-[110px]" />
 
-      <div className="w-full max-w-md bg-[#111115] border border-white/10 rounded-3xl p-7 sm:p-9 shadow-[0_24px_60px_rgba(0,0,0,0.6)] relative z-10 space-y-6">
-        {/* Step Progress Indicator */}
-        <div className="flex items-center justify-center gap-2">
-          {[1, 2, 3].map((s) => (
-            <div
-              key={s}
-              className={`h-1 rounded-full transition-all duration-300 ${
-                step === s
-                  ? "w-8 bg-[#E2C275]"
-                  : step > s
-                  ? "w-5 bg-[#E2C275]/50"
-                  : "w-5 bg-white/10"
-              }`}
-            />
-          ))}
+      <div className="w-full max-w-md bg-[#111115] border border-white/10 rounded-3xl p-7 sm:p-9 shadow-[0_28px_72px_rgba(0,0,0,0.75)] relative z-10 overflow-hidden space-y-6">
+        {/* Top Brushed Champagne Gold Accent Line */}
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#E2C275] to-transparent" />
+
+        {/* 3-Step Horizontal Visual Progress Header */}
+        <div className="flex items-center justify-between gap-2 pt-1">
+          {STEP_ITEMS.map((item, idx) => {
+            const isCompleted = step > item.step || (step === 3 && item.step === 3);
+            const isActive = step === item.step && step !== 3;
+            return (
+              <React.Fragment key={item.step}>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold transition-all ${
+                      isCompleted
+                        ? "bg-[#E2C275] text-black shadow-[0_0_12px_rgba(226,194,117,0.35)]"
+                        : isActive
+                        ? "bg-[#E2C275]/15 text-[#E2C275] border border-[#E2C275] ring-2 ring-[#E2C275]/20"
+                        : "bg-[#09090B] text-zinc-500 border border-white/10"
+                    }`}
+                  >
+                    {isCompleted ? (
+                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                    ) : (
+                      item.step
+                    )}
+                  </span>
+                  <span
+                    className={`text-[11px] font-semibold tracking-wide ${
+                      isCompleted || isActive ? "text-white" : "text-zinc-500"
+                    }`}
+                  >
+                    {item.step}. {item.label}
+                  </span>
+                </div>
+                {idx < STEP_ITEMS.length - 1 && (
+                  <div
+                    className={`flex-1 h-[1px] transition-colors ${
+                      step > item.step ? "bg-[#E2C275]/60" : "bg-white/10"
+                    }`}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
 
-        {/* Step 1: Enter Email */}
+        {/* STEP 1: EMAIL INPUT */}
         {step === 1 && (
           <>
             <div className="text-center space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E2C275]/10 border border-[#E2C275]/30 text-[#E2C275] text-[11px] font-bold uppercase tracking-widest mb-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E2C275]/10 border border-[#E2C275]/30 text-[#E2C275] text-[10px] font-bold uppercase tracking-widest">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Account Recovery</span>
+                <span>AuraFit Vault Security</span>
               </div>
               <h1 className="text-3xl font-black uppercase tracking-wide text-white font-heading">
                 FORGOT PASSWORD
               </h1>
-              <p className="text-xs text-zinc-400">
-                Enter your registered email address and we&apos;ll send you a 6-digit security code.
+              <p className="text-xs text-zinc-400 leading-relaxed max-w-xs mx-auto">
+                Enter your registered account email to receive a 6-digit security verification code.
               </p>
             </div>
 
@@ -276,21 +382,24 @@ export default function ForgotPasswordPage() {
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5 text-[#E2C275]" />
-                  <span>Email Address</span>
+                  <span>Registered Email</span>
                 </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. athlete@aurafit.lk"
-                  className="w-full bg-[#0E0E12] border border-white/12 focus:border-[#E2C275] rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
-                />
+                <div className="relative flex items-center w-full">
+                  <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="e.g. athlete@aurafit.lk"
+                    className="w-full bg-[#0E0E12] border border-white/12 focus:border-[#E2C275] rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
+                  />
+                </div>
               </div>
 
               <button
                 type="submit"
                 disabled={isSendingCode}
-                className="w-full py-3.5 rounded-xl bg-[#E2C275] hover:bg-[#d3b260] text-black text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+                className="w-full py-3.5 rounded-xl bg-[#E2C275] hover:bg-[#d3b260] text-black text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer shadow-[0_8px_24px_rgba(226,194,117,0.2)]"
               >
                 {isSendingCode ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -303,10 +412,10 @@ export default function ForgotPasswordPage() {
               </button>
             </form>
 
-            <div className="text-center pt-1">
+            <div className="text-center pt-1 border-t border-white/[0.06]">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-[#E2C275] font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 pt-3 text-xs text-zinc-400 hover:text-[#E2C275] font-semibold transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Sign In</span>
@@ -315,20 +424,24 @@ export default function ForgotPasswordPage() {
           </>
         )}
 
-        {/* Step 2: 6-Digit OTP & New Password */}
+        {/* STEP 2: 6-DIGIT OTP + PASSWORD RESET */}
         {step === 2 && (
           <>
-            <div className="text-center space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E2C275]/10 border border-[#E2C275]/30 text-[#E2C275] text-[11px] font-bold uppercase tracking-widest mb-1">
+            <div className="text-center space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E2C275]/10 border border-[#E2C275]/30 text-[#E2C275] text-[10px] font-bold uppercase tracking-widest">
                 <KeyRound className="w-3.5 h-3.5" />
-                <span>Enter 6-Digit OTP</span>
+                <span>Security Verification</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wide text-white font-heading">
                 VERIFY &amp; RESET
               </h1>
-              <p className="text-xs text-zinc-400">
-                Code dispatched to{" "}
-                <span className="text-white font-semibold">{email}</span>.{" "}
+
+              {/* Target Email Status Pill */}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#09090B] border border-white/10 text-xs text-zinc-300 max-w-full">
+                <Mail className="w-3.5 h-3.5 text-[#E2C275] shrink-0" />
+                <span className="truncate font-mono text-[11px]">
+                  {maskEmailAddress(email)}
+                </span>
                 <button
                   type="button"
                   onClick={() => {
@@ -336,11 +449,11 @@ export default function ForgotPasswordPage() {
                     setInfoMessage(null);
                     setStep(1);
                   }}
-                  className="text-[#E2C275] hover:underline font-semibold cursor-pointer"
+                  className="text-[11px] font-semibold text-[#E2C275] hover:underline shrink-0 cursor-pointer"
                 >
-                  Change email
+                  Change
                 </button>
-              </p>
+              </div>
             </div>
 
             {infoMessage && !error && (
@@ -366,7 +479,7 @@ export default function ForgotPasswordPage() {
                     type="button"
                     onClick={handleResendCode}
                     disabled={cooldown > 0 || isSendingCode}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#E2C275] hover:underline disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#09090B] border border-white/10 text-[11px] font-semibold text-[#E2C275] hover:border-[#E2C275]/40 disabled:text-zinc-500 disabled:border-white/5 transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
                     <RefreshCw
                       className={`w-3 h-3 ${
@@ -397,78 +510,80 @@ export default function ForgotPasswordPage() {
                       onKeyDown={(e) => handleOtpKeyDown(index, e)}
                       onPaste={handleOtpPaste}
                       aria-label={`Verification digit ${index + 1}`}
-                      className="h-12 w-full text-center font-mono text-lg font-bold text-[#E2C275] bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl focus:outline-none transition-colors"
+                      className="h-12 sm:h-14 w-full rounded-xl bg-[#09090B] border border-white/15 text-xl font-bold font-mono text-center text-[#E2C275] focus:border-[#E2C275] focus:ring-2 focus:ring-[#E2C275]/20 focus:outline-none transition-all"
                     />
                   ))}
                 </div>
               </div>
 
-              {/* New Password */}
-              <div className="space-y-1.5">
+              {/* New Password + 3-Bar Strength Meter */}
+              <div className="space-y-2">
                 <label className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-[#E2C275]" />
                   <span>New Password</span>
                 </label>
-                <div className="relative">
-                  <input
-                    type={showNewPassword ? "text" : "password"}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    className="w-full bg-[#0E0E12] border border-white/12 focus:border-[#E2C275] rounded-xl pl-4 pr-11 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword((prev) => !prev)}
-                    aria-label={
-                      showNewPassword ? "Hide password" : "Show password"
-                    }
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 cursor-pointer"
-                  >
-                    {showNewPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
+                <PasswordInput
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  leftIcon={<Lock className="w-4 h-4" />}
+                />
+                <div className="space-y-1">
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[1, 2, 3].map((bar) => (
+                      <div
+                        key={bar}
+                        className={`h-1 rounded-full transition-colors ${
+                          strength.bars >= bar
+                            ? strength.barClass
+                            : "bg-white/10"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className={`text-[11px] font-medium ${strength.textClass}`}>
+                    {strength.label}
+                  </p>
                 </div>
               </div>
 
-              {/* Confirm Password */}
+              {/* Confirm Password + Live Match Feedback */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-[#E2C275]" />
                   <span>Confirm New Password</span>
                 </label>
-                <div className="relative">
-                  <input
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter your new password"
-                    className="w-full bg-[#0E0E12] border border-white/12 focus:border-[#E2C275] rounded-xl pl-4 pr-11 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    aria-label={
-                      showConfirmPassword ? "Hide password" : "Show password"
-                    }
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 cursor-pointer"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
+                <PasswordInput
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your new password"
+                  leftIcon={<Lock className="w-4 h-4" />}
+                  className={`bg-[#0E0E12] py-3 ${
+                    passwordsMismatch
+                      ? "border-red-500/70 focus:border-red-500"
+                      : passwordsMatch
+                      ? "border-emerald-500/60 focus:border-emerald-400"
+                      : "border-white/12 focus:border-[#E2C275]"
+                  }`}
+                />
+                {passwordsMatch && (
+                  <p className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Passwords match</span>
+                  </p>
+                )}
+                {passwordsMismatch && (
+                  <p className="inline-flex items-center gap-1 text-[11px] text-red-400 font-medium">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    <span>Passwords do not match</span>
+                  </p>
+                )}
               </div>
 
               <button
                 type="submit"
                 disabled={isResetting}
-                className="w-full py-3.5 rounded-xl bg-[#E2C275] hover:bg-[#d3b260] text-black text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+                className="w-full py-3.5 rounded-xl bg-[#E2C275] hover:bg-[#d3b260] text-black text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer shadow-[0_8px_24px_rgba(226,194,117,0.2)]"
               >
                 {isResetting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -483,10 +598,10 @@ export default function ForgotPasswordPage() {
           </>
         )}
 
-        {/* Step 3: Success */}
+        {/* STEP 3: VAULT SUCCESS */}
         {step === 3 && (
           <div className="text-center space-y-5 py-3">
-            <div className="w-16 h-16 rounded-2xl bg-[#E2C275]/15 border border-[#E2C275]/40 flex items-center justify-center mx-auto text-[#E2C275]">
+            <div className="w-16 h-16 rounded-2xl bg-[#E2C275]/15 border border-[#E2C275]/45 shadow-[0_0_24px_rgba(226,194,117,0.2)] flex items-center justify-center mx-auto text-[#E2C275]">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div className="space-y-2">
@@ -497,12 +612,12 @@ export default function ForgotPasswordPage() {
                 PASSWORD UPDATED
               </h1>
               <p className="text-xs text-zinc-400 leading-relaxed max-w-xs mx-auto">
-                Your AuraFit.lk credentials have been securely updated in MySQL. You can now sign in with your new password.
+                Your AuraFit.lk credentials have been securely updated. You can now sign in to your vault account.
               </p>
             </div>
             <Link
               href="/login"
-              className="w-full py-3.5 rounded-xl bg-[#E2C275] hover:bg-[#d3b260] text-black text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-3.5 rounded-xl bg-[#E2C275] hover:bg-[#d3b260] text-black text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-[0_8px_24px_rgba(226,194,117,0.2)]"
             >
               <span>Back to Sign In</span>
               <ArrowRight className="w-4 h-4" />

@@ -5,8 +5,6 @@ import {
   Mail,
   Server,
   Lock,
-  Eye,
-  EyeOff,
   Send,
   CheckCircle2,
   AlertCircle,
@@ -15,6 +13,7 @@ import {
   Save,
 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 interface SmtpFormState {
   host: string;
@@ -48,7 +47,6 @@ export default function SmtpSettingsPanel() {
   const [configured, setConfigured] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const [testEmail, setTestEmail] = useState("");
   const [isTesting, setIsTesting] = useState(false);
@@ -64,6 +62,17 @@ export default function SmtpSettingsPanel() {
         const res = await fetch("/api/admin/smtp", { cache: "no-store" });
         const data = await res.json();
         if (!active) return;
+        if (res.status === 403) {
+          const msg =
+            "Admin session expired. Please sign in at /login with admin@aurafit.lk";
+          setFeedback({ type: "error", text: msg });
+          showToast({
+            type: "error",
+            title: "Admin Session Expired",
+            subtitle: msg,
+          });
+          return;
+        }
         if (res.ok && data.setting) {
           setConfigured(Boolean(data.configured));
           setForm({
@@ -128,7 +137,10 @@ export default function SmtpSettingsPanel() {
       const data = await res.json();
 
       if (!res.ok) {
-        const msg = data.error || "Failed to save SMTP settings.";
+        const msg =
+          res.status === 403
+            ? "Admin session expired. Please sign in at /login with admin@aurafit.lk"
+            : data.error || "Failed to save SMTP settings.";
         setFeedback({ type: "error", text: msg });
         showToast({ type: "error", title: "SMTP Save Failed", subtitle: msg });
         return;
@@ -141,7 +153,6 @@ export default function SmtpSettingsPanel() {
         hasPassword: true,
         updatedAt: data.setting?.updatedAt ?? new Date().toISOString(),
       }));
-      setShowPassword(false);
       setFeedback({
         type: "success",
         text: "SMTP relay configuration saved to MySQL (SMTP-DEFAULT).",
@@ -182,7 +193,10 @@ export default function SmtpSettingsPanel() {
       const data = await res.json();
 
       if (!res.ok) {
-        const msg = data.error || "Failed to deliver test email.";
+        const msg =
+          res.status === 403
+            ? "Admin session expired. Please sign in at /login with admin@aurafit.lk"
+            : data.error || "Failed to deliver test email.";
         setFeedback({ type: "error", text: msg });
         showToast({ type: "error", title: "Test Email Failed", subtitle: msg });
         return;
@@ -392,30 +406,15 @@ export default function SmtpSettingsPanel() {
                 </span>
               )}
             </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type={showPassword ? "text" : "password"}
-                value={form.password}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, password: e.target.value }))
-                }
-                placeholder="Enter SMTP password or app password"
-                className="w-full bg-[#16161C] border border-white/10 focus:border-[#E2C275] rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
-              >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
-            </div>
+            <PasswordInput
+              value={form.password}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, password: e.target.value }))
+              }
+              placeholder="Enter SMTP password or app password"
+              leftIcon={<Lock className="w-4 h-4" />}
+              className="bg-[#16161C] border-white/10 focus:border-[#E2C275] py-2.5"
+            />
           </div>
 
           {/* Sender Name */}
