@@ -129,6 +129,12 @@ const ADMIN_NAV = [
     icon: Settings,
     keywords: "delivery fees courier bank koko store config system",
   },
+  {
+    name: "SMTP & Email",
+    href: "/admin/settings?tab=smtp",
+    icon: Mail,
+    keywords: "smtp email otp mail server host password forgot",
+  },
 ];
 
 export default function AdminSidebar({

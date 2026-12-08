@@ -126,13 +126,12 @@ export default function LoginPage() {
                 <Lock className="w-3.5 h-3.5 text-[#E2C275]" />
                 <span>Password</span>
               </label>
-              <button
-                type="button"
-                onClick={() => alert("Password reset link has been dispatched to your email.")}
-                className="text-[11px] font-semibold text-[#E2C275] hover:underline cursor-pointer"
+              <Link
+                href="/forgot-password"
+                className="text-[11px] font-semibold text-[#E2C275] hover:underline"
               >
                 Forgot password?
-              </button>
+              </Link>
             </div>
             <div className="relative flex items-center">
               <input

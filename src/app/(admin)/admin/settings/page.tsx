@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Truck,
   CreditCard,
@@ -23,17 +24,28 @@ import {
   FeeAppliesTo,
 } from "@/data/settingsSchema";
 import { formatLKR } from "@/lib/pricing";
+import SmtpSettingsPanel from "@/components/admin/SmtpSettingsPanel";
 
 type SettingsTab =
   | "DELIVERY & FEES"
   | "COURIER SERVICES"
   | "PAYMENTS & BANK"
   | "STORE & RECEIPTS"
-  | "STOCK & SYSTEM";
+  | "STOCK & SYSTEM"
+  | "SMTP & EMAIL";
 
-export default function AdminSettingsPage() {
+function AdminSettingsContent() {
+  const searchParams = useSearchParams();
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<SettingsTab>("DELIVERY & FEES");
+  const [activeTab, setActiveTab] = useState<SettingsTab>(() =>
+    searchParams.get("tab") === "smtp" ? "SMTP & EMAIL" : "DELIVERY & FEES"
+  );
+
+  useEffect(() => {
+    if (searchParams.get("tab") === "smtp") {
+      setActiveTab("SMTP & EMAIL");
+    }
+  }, [searchParams]);
   const [settings, setSettings] =
     useState<AdminSettingsState>(INITIAL_SETTINGS);
   const [savedRecently, setSavedRecently] = useState(false);
@@ -146,6 +158,7 @@ export default function AdminSettingsPage() {
               "PAYMENTS & BANK",
               "STORE & RECEIPTS",
               "STOCK & SYSTEM",
+              "SMTP & EMAIL",
             ] as SettingsTab[]
           ).map((t) => (
             <button
@@ -161,11 +174,12 @@ export default function AdminSettingsPage() {
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={handleSaveAll}
-          className="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 cursor-pointer"
-        >
+        {activeTab !== "SMTP & EMAIL" && (
+          <button
+            type="button"
+            onClick={handleSaveAll}
+            className="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 cursor-pointer"
+          >
           {savedRecently ? (
             <>
               <Check className="w-4 h-4 stroke-[2.5]" />
@@ -177,7 +191,8 @@ export default function AdminSettingsPage() {
               <span>SAVE CHANGES</span>
             </>
           )}
-        </button>
+          </button>
+        )}
       </div>
 
       {/* Scrollable Settings Canvas */}
@@ -1114,6 +1129,8 @@ export default function AdminSettingsPage() {
             </div>
           </div>
         )}
+
+        {activeTab === "SMTP & EMAIL" && <SmtpSettingsPanel />}
       </div>
 
       {/* Add / Edit Courier Service Modal */}
@@ -1210,5 +1227,19 @@ export default function AdminSettingsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdminSettingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] bg-[#09090B] flex items-center justify-center">
+          <div className="w-7 h-7 border-2 border-[#E2C275] border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <AdminSettingsContent />
+    </Suspense>
   );
 }

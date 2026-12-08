@@ -10,11 +10,14 @@ function createPrismaClient() {
   });
 }
 
-// Recreate client in dev if a stale cached instance lacks newly added models (e.g., idCounter)
+// Recreate client in dev if a stale cached instance lacks newly added models
 const existingPrisma = globalForPrisma.prisma;
 const hasCurrentModels = Boolean(
   existingPrisma &&
-    (existingPrisma as unknown as { idCounter?: unknown }).idCounter
+    (existingPrisma as unknown as { idCounter?: unknown }).idCounter &&
+    (existingPrisma as unknown as { smtpSetting?: unknown }).smtpSetting &&
+    (existingPrisma as unknown as { passwordResetToken?: unknown })
+      .passwordResetToken
 );
 
 export const prisma = hasCurrentModels

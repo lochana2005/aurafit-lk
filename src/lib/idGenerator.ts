@@ -21,6 +21,7 @@ export const ID_PREFIXES = {
   PAYOUT: "PAY",
   STOCK_LOG: "LOG",
   CONTACT_MSG: "MSG",
+  OTP: "OTP",
 } as const;
 
 /**

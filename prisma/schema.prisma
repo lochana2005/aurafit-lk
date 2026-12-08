@@ -114,8 +114,9 @@ model User {
   addresses     Address[]
   watchlist     WatchlistItem[]
   savedAiStacks SavedAiStack[]
-  orders        Order[]
-  posSales      PosSale[]
+  orders              Order[]
+  posSales            PosSale[]
+  passwordResetTokens PasswordResetToken[]
 
   @@index([roleId])
   @@index([statusId])
@@ -525,4 +526,33 @@ model PosSaleItem {
 
   @@index([posSaleId])
   @@index([productId])
+}
+
+model SmtpSetting {
+  id        String   @id @db.VarChar(32)
+  host      String
+  port      Int      @default(587)
+  secure    Boolean  @default(false)
+  username  String
+  password  String
+  fromName  String   @default("AuraFit.lk Concierge")
+  fromEmail String
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model PasswordResetToken {
+  id        String   @id @db.VarChar(32)
+  userId    String   @db.VarChar(32)
+  email     String
+  code      String   @db.VarChar(6)
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+  @@index([userId])
 }
