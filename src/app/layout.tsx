@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import ToastContainer from "@/components/ui/ToastContainer";
+import RouteProgressBar from "@/components/ui/RouteProgressBar";
+import AuraVaultLoader from "@/components/ui/AuraVaultLoader";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -56,6 +58,8 @@ export default function RootLayout({
             <WatchlistProvider>
               <CartProvider>
                 <AdminProvider>
+                  <RouteProgressBar />
+                  <AuraVaultLoader mode="splash" />
                   {children}
                   <ToastContainer />
                 </AdminProvider>

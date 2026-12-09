@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import ProductCard from "@/components/ProductCard";
+import { ProductCardSkeleton } from "@/components/ui/PremiumSkeletons";
 import { MOCK_PRODUCTS, Product, ProductCategory, FitnessGoal } from "@/data/mockProducts";
 
 const BASE_FILTER_TABS: string[] = ["ALL","WHEY PROTEIN","CREATINE","PRE WORKOUT","MASS GAINER"];
@@ -127,9 +128,13 @@ export default function TopPicksSection() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
       >
-        {filteredProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+        {!loaded
+          ? Array.from({ length: 8 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))
+          : filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
       </motion.div>
 
       {/* Bottom Catalog Redirect Strip */}

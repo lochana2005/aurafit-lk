@@ -4,7 +4,11 @@ import { cookies } from "next/headers";
 export const SESSION_COOKIE_NAME = "aurafit_session";
 
 function getSessionSecret(): string {
-  return process.env.SESSION_SECRET || "aurafit-lk-dev-vault-secret-2026";
+  return (
+    process.env.AUTH_SECRET ||
+    process.env.SESSION_SECRET ||
+    "aurafit-lk-vault-secret-2026-persistent"
+  );
 }
 
 export function hashPassword(password: string): string {

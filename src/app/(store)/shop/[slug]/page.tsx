@@ -8,6 +8,7 @@ import ProductGallery from "@/components/product/ProductGallery";
 import ProductInfo from "@/components/product/ProductInfo";
 import ProductTabs from "@/components/product/ProductTabs";
 import RelatedProducts from "@/components/product/RelatedProducts";
+import { ProductDetailSkeleton } from "@/components/ui/PremiumSkeletons";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -96,13 +97,7 @@ async function ProductDetailContent({
 export default function ProductDetailPage({ params }: Props) {
   return (
     <div className="w-full min-h-screen bg-[#09090B] text-white">
-      <Suspense
-        fallback={
-          <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-xs text-zinc-500 uppercase tracking-widest animate-pulse">
-            Loading Supplement Details...
-          </div>
-        }
-      >
+      <Suspense fallback={<ProductDetailSkeleton />}>
         <ProductDetailContent params={params} />
       </Suspense>
     </div>

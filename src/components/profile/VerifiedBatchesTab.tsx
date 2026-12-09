@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { QrCode, ShieldCheck, ExternalLink, Sparkles } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 interface VerifiedBatchItem {
   id: string;
@@ -15,54 +16,29 @@ interface VerifiedBatchItem {
   verifiedBy: string;
 }
 
-const VERIFIED_BATCHES: VerifiedBatchItem[] = [
-  {
-    id: "batch_01",
-    productName: "Gold Standard 100% Isolate (5 lbs)",
-    brand: "Optimum Nutrition",
-    batchNumber: "LOT# 094821-EXP28",
-    certificateRef: "SL-CUSTOMS-ASSAY-94821",
-    labResult: "99.4% Protein Assay Purity • Zero Heavy Metals Detected",
-    verificationDate: "Nov 21, 2026",
-    verifiedBy: "AuraFit Importer Assay Lab",
-  },
-  {
-    id: "batch_02",
-    productName: "ISO100 Hydrolyzed 100% Whey Isolate (5 lbs)",
-    brand: "Dymatize",
-    batchNumber: "LOT# 011928-EXP27",
-    certificateRef: "SL-CUSTOMS-ASSAY-11928",
-    labResult: "100% Hydrolyzed Whey Bioavailability • Factory Seal Verified",
-    verificationDate: "Oct 29, 2026",
-    verifiedBy: "AuraFit Importer Assay Lab",
-  },
-];
-
 export default function VerifiedBatchesTab() {
-  const [batches] = React.useState<VerifiedBatchItem[]>(() => {
-    if (typeof window === "undefined") return VERIFIED_BATCHES;
+  const { user } = useAuth();
+  const [batches, setBatches] = useState<VerifiedBatchItem[]>([]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setBatches([]);
+      return;
+    }
     try {
-      const saved = localStorage.getItem("aurafit_verified_batches");
+      const saved = localStorage.getItem(`aurafit_verified_batches_${user.id}`);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const combined = [
-            ...parsed,
-            ...VERIFIED_BATCHES.filter(
-              (def) =>
-                !parsed.some(
-                  (p: VerifiedBatchItem) => p.certificateRef === def.certificateRef
-                )
-            ),
-          ];
-          return combined;
+        if (Array.isArray(parsed)) {
+          setBatches(parsed);
+          return;
         }
       }
     } catch {
-      // fallback
+      // ignore
     }
-    return VERIFIED_BATCHES;
-  });
+    setBatches([]);
+  }, [user?.id]);
 
   return (
     <div className="bg-[#141418] rounded-2xl border border-white/8 p-6 sm:p-8 shadow-xl space-y-6">

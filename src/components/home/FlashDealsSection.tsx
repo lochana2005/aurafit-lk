@@ -24,11 +24,12 @@ import {
 } from "@/data/offersSchema";
 import { formatLKR } from "@/lib/pricing";
 import StudioImage from "@/components/StudioImage";
+import { DealCardSkeleton } from "@/components/ui/PremiumSkeletons";
 
 const SSR_ANCHOR_MS = Date.parse("2026-11-29T00:00:00");
 
 export default function FlashDealsSection() {
-  const { offers, combos, products, isStorefrontOffersVisible } = useAdmin();
+  const { offers, combos, products, isStorefrontOffersVisible, isHydrated } = useAdmin();
   const { addToCart } = useCart();
   const { showToast } = useToast();
   const [nowMs, setNowMs] = useState<number>(SSR_ANCHOR_MS);
@@ -44,6 +45,14 @@ export default function FlashDealsSection() {
       clearInterval(interval);
     };
   }, []);
+
+  if (!isHydrated) {
+    return (
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <DealCardSkeleton />
+      </section>
+    );
+  }
 
   if (!isStorefrontOffersVisible) return null;
 

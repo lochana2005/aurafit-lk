@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { MOCK_PRODUCTS, Product, ProductCategory, FitnessGoal } from "@/data/mockProducts";
 import { BATCH_REGISTRY } from "@/data/batchRegistry";
 import { ProductDiscountType } from "@/lib/pricing";
@@ -385,6 +386,7 @@ const SEED_BATCHES: AdminBatch[] = Object.values(BATCH_REGISTRY).map((b, i) => (
 }));
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const { showToast } = useToast();
   const [isHydrated, setIsHydrated] = useState(false);
   const [statuses, setStatuses] = useState<LookupStatuses | null>(null);
@@ -404,6 +406,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate all Admin datasets from MySQL on mount
   useEffect(() => {
+    if (!pathname?.startsWith("/admin")) {
+      setIsHydrated(true);
+      return;
+    }
+
     let alive = true;
 
     async function hydrateAuth() {
@@ -739,7 +746,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [pathname]);
 
   const adminLogin = useCallback(
     async (email: string, pin: string) => {

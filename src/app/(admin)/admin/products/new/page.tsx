@@ -15,6 +15,7 @@ import {
   ShoppingCart,
   X,
   Loader2,
+  Sparkles,
 } from "lucide-react";
 import { ProductCategory, FitnessGoal } from "@/data/mockProducts";
 import {
@@ -25,6 +26,7 @@ import {
   calculateProductPricing,
 } from "@/lib/pricing";
 import ProductProfitSection from "@/components/admin/ProductProfitSection";
+import { uploadImageFile } from "@/lib/uploadImage";
 
 // DB shapes returned from /api/*
 interface DbCategory { id: string; name: string; slug: string; isActive: boolean; }
@@ -83,41 +85,111 @@ export default function AdminNewProductPage() {
   const [customBrand,     setCustomBrand]    = useState("");
   const [category,        setCategory]       = useState<string>("Whey Protein");
   const [goal,            setGoal]           = useState<FitnessGoal>("Muscle Gain");
-  const [weight,          setWeight]         = useState("5.0 lbs");
-  const [servingsCount,   setServingsCount]  = useState("74 Servings");
-  const [flavors,         setFlavors]        = useState<string[]>(["Double Rich Chocolate","Vanilla Ice Cream"]);
+  const [weight,          setWeight]         = useState("");
+  const [servingsCount,   setServingsCount]  = useState("");
+  const [flavors,         setFlavors]        = useState<string[]>([]);
   const [flavorInput,     setFlavorInput]    = useState("");
-  const [costPrice,       setCostPrice]      = useState<number>(23400);
-  const [regularPrice,    setRegularPrice]   = useState<number>(36500);
+  const [costPrice,       setCostPrice]      = useState<number>(0);
+  const [regularPrice,    setRegularPrice]   = useState<number>(0);
   const [discountType,    setDiscountType]   = useState<ProductDiscountType>("fixed_lkr");
-  const [discountValue,   setDiscountValue]  = useState<number>(4000);
+  const [discountValue,   setDiscountValue]  = useState<number>(0);
   const [stockCount,      setStockCount]     = useState<number>(20);
   const [lowStockThreshold, setLowStockThreshold] = useState<number>(5);
-  const [batchCode,       setBatchCode]      = useState("AF-ON-2026-910");
+  const [batchCode,       setBatchCode]      = useState("");
   const [badge,           setBadge]          = useState<""|"BEST SELLER"|"TOP RATED"|"VERIFIED ORIGINAL"|"NEW">("NEW");
-  const [images,          setImages]         = useState<string[]>(["/images/products/gold-standard-isolate.png"]);
+  const [images,          setImages]         = useState<string[]>([]);
   const [imageUrlInput,   setImageUrlInput]  = useState("");
-  const [highlightsText,  setHighlightsText] = useState(
-    ["100% Direct USA/UK Manufacturer Import","Tamper-Evident Holographic QR Batch Seal","Climate-Controlled Colombo 03 Vault Storage"].join("\n")
-  );
-  const [description, setDescription] = useState(
-    "Laboratory-verified authentic sports nutrition imported directly from authorized global manufacturers."
-  );
+  const [highlightsText,  setHighlightsText] = useState("");
+  const [description, setDescription] = useState("");
   const [submitting, setSubmitting]   = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [scanningAi, setScanningAi] = useState(false);
+  const [aiAutoFilled, setAiAutoFilled] = useState(false);
   const [toast,      setToast]        = useState<string | null>(null);
 
-  // ── Image helpers ──────────────────────────────────────────────────────────
-  const handleFilesSelected = (files: FileList | null) => {
-    if (!files) return;
-    Array.from(files).slice(0, Math.max(0, 4 - images.length)).forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === "string") {
-          setImages((prev) => prev.length < 4 ? [...prev, reader.result as string] : prev);
+  const handleScanWithAi = useCallback(
+    async (imageOverride?: string) => {
+      const targetImage = imageOverride || images[0];
+      if (!targetImage || scanningAi) return;
+
+      setScanningAi(true);
+      try {
+        const res = await fetch("/api/ai/scan-product", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image: targetImage,
+            categories: dbCategories.map((c) => c.name),
+            brands: dbBrands.map((b) => b.name),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "AI label scan failed.");
         }
-      };
-      reader.readAsDataURL(file);
-    });
+
+        if (data.title) setName(data.title);
+        if (data.brandName) {
+          const matchedBrand = dbBrands.find(
+            (b) => b.name.toLowerCase() === data.brandName.toLowerCase()
+          );
+          if (matchedBrand) {
+            setBrandSelect(matchedBrand.name);
+          } else {
+            setBrandSelect("Custom Brand");
+            setCustomBrand(data.brandName);
+          }
+        }
+        if (data.categoryName) {
+          const matchedCat = dbCategories.find(
+            (c) => c.name.toLowerCase() === data.categoryName.toLowerCase()
+          );
+          if (matchedCat) setCategory(matchedCat.name);
+        }
+        if (data.trainingGoal) setGoal(data.trainingGoal as FitnessGoal);
+        if (data.weight) setWeight(data.weight);
+        if (data.servings) setServingsCount(data.servings);
+        if (Array.isArray(data.flavors) && data.flavors.length > 0) {
+          setFlavors(data.flavors);
+        }
+        if (data.description) setDescription(data.description);
+        if (Array.isArray(data.keyBenefits) && data.keyBenefits.length > 0) {
+          setHighlightsText(data.keyBenefits.join("\n"));
+        }
+        setAiAutoFilled(true);
+        setToast("✨ Auto-filled by AuraFit AI — review & edit anytime");
+        setTimeout(() => setToast(null), 3500);
+      } catch (err) {
+        setToast(err instanceof Error ? err.message : "AI scan failed.");
+        setTimeout(() => setToast(null), 3500);
+      } finally {
+        setScanningAi(false);
+      }
+    },
+    [images, scanningAi, dbCategories, dbBrands]
+  );
+
+  // ── Image helpers ──────────────────────────────────────────────────────────
+  const handleFilesSelected = async (files: FileList | null) => {
+    if (!files) return;
+    const selected = Array.from(files).slice(0, Math.max(0, 4 - images.length));
+    if (selected.length === 0) return;
+
+    const wasEmpty = images.length === 0;
+    setUploadingImages(true);
+    try {
+      const uploadedUrls = await Promise.all(
+        selected.map((file) => uploadImageFile(file, "aurafit/products"))
+      );
+      setImages((prev) => [...prev, ...uploadedUrls].slice(0, 4));
+      if (wasEmpty && uploadedUrls[0] && !name.trim()) {
+        void handleScanWithAi(uploadedUrls[0]);
+      }
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : "Image upload failed.");
+    } finally {
+      setUploadingImages(false);
+    }
   };
   const handleAddImageUrl = () => {
     const trimmed = imageUrlInput.trim();
@@ -149,7 +221,7 @@ export default function AdminNewProductPage() {
   // ── Submit → POST /api/products ────────────────────────────────────────────
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (submitting || !name.trim()) return;
 
     // Resolve DB IDs
     const matchedCategory = dbCategories.find((c) => c.name === category);
@@ -271,9 +343,18 @@ export default function AdminNewProductPage() {
               className="border-2 border-dashed border-white/15 hover:border-[#E2C275]/60 rounded-2xl bg-[#09090B] p-6 text-center cursor-pointer transition-colors"
             >
               <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={(e) => handleFilesSelected(e.target.files)} className="hidden" />
-              <Upload className="w-7 h-7 text-[#E2C275] mx-auto mb-2" />
-              <p className="text-sm font-semibold text-white">Drag &amp; drop supplement photos here, or click to browse</p>
-              <p className="text-xs text-zinc-400 mt-1">Supports PNG, JPG, WEBP · Up to 4 gallery photos</p>
+              {uploadingImages ? (
+                <>
+                  <Loader2 className="w-7 h-7 text-[#E2C275] mx-auto mb-2 animate-spin" />
+                  <p className="text-sm font-semibold text-[#E2C275]">Uploading &amp; optimizing photos…</p>
+                </>
+              ) : (
+                <>
+                  <Upload className="w-7 h-7 text-[#E2C275] mx-auto mb-2" />
+                  <p className="text-sm font-semibold text-white">Drag &amp; drop supplement photos here, or click to browse</p>
+                  <p className="text-xs text-zinc-400 mt-1">Supports PNG, JPG, WEBP · Up to 4 gallery photos</p>
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -316,10 +397,38 @@ export default function AdminNewProductPage() {
 
           {/* Card 2: Specifications & Flavors */}
           <div className="bg-[#111115] border border-white/10 rounded-2xl p-6 space-y-5">
-            <h2 className="text-base font-bold uppercase tracking-wider text-white font-heading">
-              2. Specifications &amp; Flavors
-              {loadingMeta && <span className="ml-2 text-xs text-zinc-500 font-normal normal-case">Loading categories…</span>}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold uppercase tracking-wider text-white font-heading">
+                  2. Specifications &amp; Flavors
+                  {loadingMeta && <span className="ml-2 text-xs text-zinc-500 font-normal normal-case">Loading categories…</span>}
+                </h2>
+                {aiAutoFilled && (
+                  <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-[#E2C275]/10 border border-[#E2C275]/30 text-[10px] font-semibold text-[#E2C275]">
+                    ✨ Auto-filled by AI — review &amp; edit anytime
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={images.length === 0 || scanningAi}
+                onClick={() => handleScanWithAi()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#09090B] border border-[#E2C275]/40 text-[#E2C275] hover:border-[#38BDF8]/60 hover:text-[#38BDF8] disabled:opacity-45 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              >
+                {scanningAi ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Scanning supplement label with AuraFit AI...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>✨ AI Scan &amp; Auto-Fill</span>
+                  </>
+                )}
+              </button>
+            </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-zinc-300">Product Title</label>
@@ -452,9 +561,18 @@ export default function AdminNewProductPage() {
             </div>
 
             <div className="flex flex-col bg-[#141418] rounded-2xl border border-white/10 overflow-hidden shadow-xl">
-              <div className="relative aspect-square w-full bg-[#15151B] border-b border-white/[0.06] overflow-hidden p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={images[0] || "/images/products/gold-standard-isolate.png"} alt="Preview" className="w-full h-full object-contain" />
+              <div className="relative aspect-square w-full bg-[#15151B] border-b border-white/[0.06] overflow-hidden p-4 flex items-center justify-center">
+                {images[0] ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={images[0]} alt="Preview" className="w-full h-full object-contain" />
+                ) : (
+                  <div className="text-center space-y-2 text-zinc-600">
+                    <Upload className="w-8 h-8 mx-auto opacity-50" />
+                    <span className="text-[11px] font-mono uppercase tracking-wider block">
+                      Upload Cover Photo
+                    </span>
+                  </div>
+                )}
                 {badge && (
                   <div className="absolute top-3 left-3">
                     <span className="px-2.5 py-1 rounded text-[9px] font-black tracking-wider uppercase text-[#09090B] bg-gradient-to-r from-[#E5C76B] to-[#C9A227]">{badge}</span>
@@ -470,24 +588,26 @@ export default function AdminNewProductPage() {
 
               <div className="p-4 sm:p-5 flex flex-col">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap overflow-hidden text-ellipsis">
-                  <span className="text-[#E2C275]">{resolvedBrand}</span>
+                  <span className="text-[#E2C275]">{resolvedBrand || "Brand"}</span>
                   <span className="text-zinc-600">•</span>
-                  <span className="text-zinc-400">{category}</span>
+                  <span className="text-zinc-400">{category || "Category"}</span>
                 </div>
                 <h3 className="mt-1.5 text-base font-semibold leading-[1.35] text-white min-h-[2.75rem]">
-                  {name.trim() || "New Supplement Title Preview (5.0 lbs)"}
+                  {name.trim() || "Product Title Preview"}
                 </h3>
                 <div className="mt-3 pt-3 border-t border-white/[0.06]">
                   <div className="flex items-baseline gap-2">
                     <span className="text-xl font-extrabold text-white">{formatLKR(price || 0, true)}</span>
                     {validOrig && <span className="text-xs text-zinc-500 line-through">{formatLKR(validOrig, true)}</span>}
                   </div>
-                  <div className="text-xs text-zinc-300 mt-1.5 flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded">KOKO</span>
-                    <span>{formatLKR(getKokoTotal(price || 0), false)}</span>
-                    <span className="text-zinc-500">·</span>
-                    <span>3 × {formatLKR(getKokoInstallment(price || 0), false)}</span>
-                  </div>
+                  {price > 0 && (
+                    <div className="text-xs text-zinc-300 mt-1.5 flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded">KOKO</span>
+                      <span>{formatLKR(getKokoTotal(price), false)}</span>
+                      <span className="text-zinc-500">·</span>
+                      <span>3 × {formatLKR(getKokoInstallment(price), false)}</span>
+                    </div>
+                  )}
                   <div className="mt-3 w-full py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#1C1C21] border border-white/12 text-white flex items-center justify-center gap-2">
                     <ShoppingCart className="w-4 h-4" /><span>Add to Cart</span>
                   </div>
@@ -501,7 +621,7 @@ export default function AdminNewProductPage() {
               className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 stroke-[2.5]" />}
-              <span>{submitting ? "Publishing…" : "Publish Supplement to Store"}</span>
+              <span>{submitting ? "PUBLISHING TO VAULT..." : "Publish Supplement to Store"}</span>
             </button>
           </div>
         </div>

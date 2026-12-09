@@ -63,6 +63,7 @@ function ProfileContent() {
     setActiveTab(resolveInitialTab(tabParam));
   }
 
+  const [ordersCount, setOrdersCount] = useState<number>(0);
   const [stacksCount, setStacksCount] = useState<number>(0);
 
   const [batchesCount, setBatchesCount] = useState<number>(0);
@@ -70,6 +71,20 @@ function ProfileContent() {
   useEffect(() => {
     let alive = true;
     async function loadCounts() {
+      try {
+        if (user?.email) {
+          const ordersRes = await fetch(
+            `/api/orders?email=${encodeURIComponent(user.email)}`,
+            { cache: "no-store" }
+          );
+          if (ordersRes.ok && alive) {
+            const rows = await ordersRes.json();
+            if (Array.isArray(rows)) setOrdersCount(rows.length);
+          }
+        }
+      } catch {
+        // ignore
+      }
       try {
         const res = await fetch("/api/profile/stacks", { cache: "no-store" });
         if (res.ok && alive) {
@@ -80,25 +95,29 @@ function ProfileContent() {
         // ignore
       }
       try {
-        const saved = window.localStorage.getItem("aurafit_verified_batches");
+        const key = user?.id ? `aurafit_verified_batches_${user.id}` : null;
+        const saved = key ? window.localStorage.getItem(key) : null;
         if (saved && alive) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) setBatchesCount(parsed.length);
+        } else if (alive) {
+          setBatchesCount(0);
         }
       } catch {
-        // ignore
+        if (alive) setBatchesCount(0);
       }
     }
     if (isAuthenticated) {
       loadCounts();
     } else {
+      setOrdersCount(0);
       setStacksCount(0);
       setBatchesCount(0);
     }
     return () => {
       alive = false;
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user?.id, user?.email]);
 
   // Protect route: redirect to /login if unauthenticated
   useEffect(() => {
@@ -277,7 +296,7 @@ function ProfileContent() {
                       : "bg-[#1C1C22] text-[#E2C275]"
                   }`}
                 >
-                  3
+                  {ordersCount}
                 </span>
               </button>
 
@@ -334,7 +353,7 @@ function ProfileContent() {
             {activeTab === "profile" && (
               <ProfileDetailsTab
                 user={user}
-                ordersCount={3}
+                ordersCount={ordersCount}
                 stacksCount={stacksCount}
                 batchesCount={batchesCount}
               />

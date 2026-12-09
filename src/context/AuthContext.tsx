@@ -71,7 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let alive = true;
     async function hydrate() {
       try {
-        const res = await fetch("/api/auth/me");
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (alive && data.user) {
@@ -82,18 +82,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return;
           }
         }
+        if (alive) {
+          setUser(null);
+          clearCachedUserData();
+        }
       } catch {
-        // ignore network error
+        if (alive) {
+          setUser(null);
+        }
       }
       if (alive) {
-        try {
-          const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
-          if (stored) {
-            setUser(JSON.parse(stored));
-          }
-        } catch {
-          // ignore
-        }
         setIsLoading(false);
       }
     }

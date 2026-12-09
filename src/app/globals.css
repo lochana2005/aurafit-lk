@@ -618,3 +618,41 @@ body::-webkit-scrollbar-corner,
     padding: 20px !important;
   }
 }
+
+@keyframes aura-gold-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.aura-emerald-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #111115;
+  border: 1px solid rgba(226, 194, 117, 0.16);
+}
+
+.aura-emerald-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(226, 194, 117, 0.12) 48%,
+    rgba(255, 255, 255, 0.05) 52%,
+    transparent 80%
+  );
+  animation: aura-gold-sweep 1.6s ease-in-out infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+html,
+body {
+  background-color: #09090B;
+  min-height: 100%;
+}

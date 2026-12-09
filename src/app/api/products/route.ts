@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
     const q = searchParams.get("q");
     const statusCode = searchParams.get("status");
     const includeInactive = searchParams.get("includeInactive") === "true";
+    const full = searchParams.get("full") === "true";
 
     const where: Record<string, unknown> = {};
     if (statusCode) {
@@ -46,13 +47,50 @@ export async function GET(req: NextRequest) {
       ];
     }
 
+    if (full) {
+      const products = await prisma.product.findMany({
+        where,
+        include: {
+          category: true,
+          brand: true,
+          status: true,
+          stockLogs: { orderBy: { createdAt: "desc" }, take: 10 },
+        },
+        orderBy: { createdAt: "desc" },
+      });
+
+      const normalized = products.map((p) => ({
+        ...p,
+        flavors: parseJsonValue<string[]>(p.flavors, []),
+        keyHighlights: parseJsonValue<string[]>(p.keyHighlights, []),
+        galleryImages: parseJsonValue<string[]>(p.galleryImages, []),
+        isActive: ["ACTIVE", "LOW_STOCK"].includes(p.status.code),
+      }));
+
+      return NextResponse.json(normalized);
+    }
+
     const products = await prisma.product.findMany({
       where,
-      include: {
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        sku: true,
         category: true,
         brand: true,
+        trainingGoal: true,
+        weight: true,
+        servings: true,
+        flavors: true,
+        cashPrice: true,
+        originalPrice: true,
+        stock: true,
+        lowStockLimit: true,
         status: true,
-        stockLogs: { orderBy: { createdAt: "desc" }, take: 10 },
+        highlightTag: true,
+        coverImage: true,
+        createdAt: true,
       },
       orderBy: { createdAt: "desc" },
     });
@@ -60,8 +98,6 @@ export async function GET(req: NextRequest) {
     const normalized = products.map((p) => ({
       ...p,
       flavors: parseJsonValue<string[]>(p.flavors, []),
-      keyHighlights: parseJsonValue<string[]>(p.keyHighlights, []),
-      galleryImages: parseJsonValue<string[]>(p.galleryImages, []),
       isActive: ["ACTIVE", "LOW_STOCK"].includes(p.status.code),
     }));
 

@@ -15,6 +15,7 @@ import FilterSidebar, {
   MAX_PRICE_LIMIT,
 } from "@/components/shop/FilterSidebar";
 import ShopGrid from "@/components/shop/ShopGrid";
+import { ProductCardSkeleton } from "@/components/ui/PremiumSkeletons";
 
 const SLUG_TO_CATEGORY: Record<string, ProductCategory> = {
   "whey-protein": "Whey Protein",
@@ -105,6 +106,7 @@ function ShopContent() {
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [isMobileFiltersOpen,  setIsMobileFiltersOpen]  = useState(false);
   const [catalogProducts,      setCatalogProducts]      = useState<Product[]>(MOCK_PRODUCTS);
+  const [isCatalogLoading,     setIsCatalogLoading]     = useState(true);
 
   // ── Fetch real products from MySQL API ─────────────────────────────────────
   useEffect(() => {
@@ -120,6 +122,8 @@ function ShopContent() {
         }
       } catch {
         // Keep MOCK_PRODUCTS as fallback
+      } finally {
+        if (alive) setIsCatalogLoading(false);
       }
     }
     load();
@@ -228,20 +232,28 @@ function ShopContent() {
               activeFilterCount={activeFilterCount}
             />
 
-            <ShopGrid
-              products={displayedProducts}
-              viewMode={viewMode}
-              filters={filters}
-              searchQuery={searchQuery}
-              onRemoveCategory={(cat) => setFilters((prev) => ({ ...prev, categories: prev.categories.filter((c) => c !== cat) }))}
-              onRemoveBrand={(b) => setFilters((prev) => ({ ...prev, brands: prev.brands.filter((brand) => brand !== b) }))}
-              onRemoveGoal={(g) => setFilters((prev) => ({ ...prev, goals: prev.goals.filter((goal) => goal !== g) }))}
-              onResetPrice={() => setFilters((prev) => ({ ...prev, minPrice: 0, maxPrice: MAX_PRICE_LIMIT }))}
-              onResetSearch={() => setSearchQuery("")}
-              onToggleInStock={() => setFilters((prev) => ({ ...prev, inStockOnly: !prev.inStockOnly }))}
-              onToggleVerified={() => setFilters((prev) => ({ ...prev, verifiedOnly: !prev.verifiedOnly }))}
-              onClearAll={handleClearAll}
-            />
+            {isCatalogLoading ? (
+              <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <ProductCardSkeleton key={i} />
+                ))}
+              </div>
+            ) : (
+              <ShopGrid
+                products={displayedProducts}
+                viewMode={viewMode}
+                filters={filters}
+                searchQuery={searchQuery}
+                onRemoveCategory={(cat) => setFilters((prev) => ({ ...prev, categories: prev.categories.filter((c) => c !== cat) }))}
+                onRemoveBrand={(b) => setFilters((prev) => ({ ...prev, brands: prev.brands.filter((brand) => brand !== b) }))}
+                onRemoveGoal={(g) => setFilters((prev) => ({ ...prev, goals: prev.goals.filter((goal) => goal !== g) }))}
+                onResetPrice={() => setFilters((prev) => ({ ...prev, minPrice: 0, maxPrice: MAX_PRICE_LIMIT }))}
+                onResetSearch={() => setSearchQuery("")}
+                onToggleInStock={() => setFilters((prev) => ({ ...prev, inStockOnly: !prev.inStockOnly }))}
+                onToggleVerified={() => setFilters((prev) => ({ ...prev, verifiedOnly: !prev.verifiedOnly }))}
+                onClearAll={handleClearAll}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -251,7 +263,15 @@ function ShopContent() {
 
 export default function ShopPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#09090B] flex items-center justify-center text-zinc-500 font-heading tracking-widest text-sm uppercase">Loading Supplement Vault...</div>}>
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <ProductCardSkeleton key={i} />
+          ))}
+        </div>
+      }
+    >
       <ShopContent />
     </Suspense>
   );

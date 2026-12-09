@@ -22,9 +22,9 @@ const FITNESS_GOALS = [
 
 export default function ProfileDetailsTab({
   user,
-  ordersCount = 3,
-  stacksCount = 2,
-  batchesCount = 2,
+  ordersCount = 0,
+  stacksCount = 0,
+  batchesCount = 0,
 }: ProfileDetailsTabProps) {
   const { updateProfile } = useAuth();
   const { watchlistCount } = useWatchlist();
