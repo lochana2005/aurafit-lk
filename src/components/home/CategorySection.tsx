@@ -232,31 +232,44 @@ export default function CategorySection() {
             href={cat.href}
             onMouseEnter={() => setHoveredIdx(idx)}
             onMouseLeave={() => setHoveredIdx(null)}
-            className="group flex flex-col items-center text-center cursor-pointer select-none"
+            className="group flex flex-col items-center text-center cursor-pointer select-none py-2"
           >
-            {/* Circular Backdrop Medallion */}
-            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full relative overflow-hidden flex items-center justify-center bg-[#16161C] border border-white/[0.06] group-hover:border-[#E2C275]/75 group-hover:shadow-[0_0_24px_rgba(226,194,117,0.18)] transition-all duration-300">
-              <div className="relative z-10 flex items-center justify-center pointer-events-none">
-                {!cat.image || failedImages[cat.id] ? (
-                  <SupplementClusterSVG item={cat} />
-                ) : (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    onError={() =>
-                      setFailedImages((prev) => ({ ...prev, [cat.id]: true }))
-                    }
-                    className="w-24 h-24 sm:w-28 sm:h-28 object-contain transition-transform duration-300 group-hover:scale-105"
-                  />
-                )}
+            {/* 3D Luxury Vault Stage */}
+            <div className="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center overflow-visible">
+              {/* Layer 1 (z-0): Metallic Pedestal Disc */}
+              <div className="w-26 h-26 sm:w-30 sm:h-30 rounded-full relative overflow-hidden bg-gradient-to-b from-[#1C1C22] to-[#111115] border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_10px_25px_rgba(0,0,0,0.8)] transition-all duration-500 ease-out group-hover:border-[#F3DC9B] group-hover:scale-105 group-hover:shadow-[0_16px_40px_rgba(226,194,117,0.42)]">
+                {/* Solid Metallic Gold Hover Fill */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-[#F3DC9B] via-[#E2C275] to-[#B8943E]" />
+                {/* Diagonal Specular Sheen Sweep */}
+                <div className="pointer-events-none absolute -inset-full rotate-45 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/35 to-transparent" />
               </div>
+
+              {/* Layer 2 (z-[5]): Studio Floor Contact Shadow */}
+              <div className="pointer-events-none absolute z-[5] bottom-2 sm:bottom-2.5 w-20 h-3.5 rounded-full bg-black/85 blur-[5px] transition-all duration-500 group-hover:w-16 group-hover:opacity-60 group-hover:bg-black/90" />
+
+              {/* Layer 3 (z-10): Hero-Scale 3D Pop-Out Supplement Artwork */}
+              {!cat.image || failedImages[cat.id] ? (
+                <div className="relative z-10 pointer-events-none transition-all duration-500 ease-out group-hover:scale-[1.16] group-hover:-translate-y-2.5">
+                  <SupplementClusterSVG item={cat} />
+                </div>
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={cat.image}
+                  alt={cat.name}
+                  onError={() =>
+                    setFailedImages((prev) => ({ ...prev, [cat.id]: true }))
+                  }
+                  className="relative z-10 w-28 h-28 sm:w-32 sm:h-32 object-contain pointer-events-none transition-all duration-500 ease-out group-hover:scale-[1.16] group-hover:-translate-y-2.5 drop-shadow-[0_16px_22px_rgba(0,0,0,0.92)]"
+                />
+              )}
             </div>
 
-            {/* Title Below */}
-            <span className="font-heading text-base sm:text-lg font-bold tracking-wide text-zinc-200 group-hover:text-[#E2C275] mt-4 transition-colors leading-tight">
+            {/* Layer 4: Illuminated Typography & Gold Accent Bar */}
+            <span className="mt-2.5 text-center font-heading text-sm sm:text-base font-extrabold uppercase tracking-wider text-zinc-100 group-hover:text-[#E2C275] transition-colors duration-300 leading-tight">
               {cat.name}
             </span>
+            <span className="mt-1.5 h-[2px] w-0 group-hover:w-8 rounded-full bg-[#E2C275] transition-all duration-300 ease-out" />
           </Link>
         ))}
       </motion.div>

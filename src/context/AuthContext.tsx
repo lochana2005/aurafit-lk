@@ -7,6 +7,8 @@ export interface UserProfile {
   name: string;
   email: string;
   phone: string;
+  whatsapp?: string;
+  whatsappPromos?: boolean;
   fitnessGoal: string;
   memberSince: string;
   avatarInitials: string;
@@ -17,6 +19,8 @@ interface RegisterData {
   name: string;
   email: string;
   phone: string;
+  whatsapp?: string;
+  whatsappPromos?: boolean;
   fitnessGoal: string;
   password?: string;
 }
@@ -55,7 +59,9 @@ function mapApiUser(u: any): UserProfile {
     id: u.id,
     name: u.name,
     email: u.email,
-    phone: u.phone || "77 123 4567",
+    phone: u.phone || "",
+    whatsapp: u.whatsapp || "",
+    whatsappPromos: typeof u.whatsappPromos === "boolean" ? u.whatsappPromos : true,
     fitnessGoal: u.fitnessGoal || "Muscle Gain",
     memberSince,
     avatarInitials: calculateInitials(u.name || "AF"),

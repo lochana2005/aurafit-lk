@@ -211,18 +211,6 @@ export default function LoginPage() {
           <span>Continue with Google</span>
         </button>
 
-        {/* Demo Account Quick-Fill Pill */}
-        <div className="mt-5 text-center">
-          <button
-            type="button"
-            onClick={autofillDemo}
-            className="text-[11px] text-zinc-400 hover:text-[#E2C275] bg-[#18181D] border border-white/8 hover:border-[#E2C275]/40 px-3 py-1.5 rounded-full transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#E2C275]" />
-            <span>Click to Autofill Demo Athlete Account</span>
-          </button>
-        </div>
-
         {/* Register Link */}
         <div className="mt-6 pt-5 border-t border-white/8 text-center text-xs text-zinc-400">
           <span>Don&apos;t have an account yet? </span>

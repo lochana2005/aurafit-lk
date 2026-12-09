@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth";
 import { getGeneralStatusByCode, getRoleByCode } from "@/lib/statusHelpers";
 import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
+import { sendWelcomeEmail } from "@/lib/mailer";
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,6 +15,9 @@ export async function POST(req: NextRequest) {
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const phone = String(body.phone || "").trim();
+    const whatsapp = String(body.whatsapp || phone).trim();
+    const whatsappPromos =
+      typeof body.whatsappPromos === "boolean" ? body.whatsappPromos : true;
     const password = String(body.password || "");
     const fitnessGoal = String(body.fitnessGoal || "Muscle Gain").trim();
 
@@ -44,6 +48,8 @@ export async function POST(req: NextRequest) {
         name,
         email,
         phone,
+        whatsapp: whatsapp || null,
+        whatsappPromos,
         password: hashPassword(password),
         fitnessGoal,
         roleId: customerRole.id,
@@ -58,6 +64,13 @@ export async function POST(req: NextRequest) {
       email: user.email,
       role: user.role.code,
       name: user.name,
+    });
+
+    void sendWelcomeEmail({
+      to: user.email,
+      name: user.name,
+      memberId: user.id,
+      whatsapp: user.whatsapp,
     });
 
     const res = NextResponse.json(

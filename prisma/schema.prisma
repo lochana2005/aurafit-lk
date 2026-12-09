@@ -100,8 +100,10 @@ model User {
   id          String    @id @db.VarChar(32)
   name        String
   email       String    @unique
-  phone       String
-  password    String
+  phone          String
+  whatsapp       String?
+  whatsappPromos Boolean   @default(true)
+  password       String
   fitnessGoal String?   @default("Muscle Gain")
   roleId      String    @db.VarChar(32)
   statusId    String    @db.VarChar(32)
@@ -322,6 +324,8 @@ model Order {
   orderStatusId    String   @db.VarChar(32)
   courierName      String?  @default("PromptX Courier")
   waybillNumber    String?
+  trackingNumber   String?
+  cancelReason     String?  @db.Text
   courierNotes     String?  @db.Text
   estimatedArrival String?  @default("Within 24–48 Hours")
   promoCodeId      String?  @db.VarChar(32)
@@ -555,4 +559,23 @@ model PasswordResetToken {
 
   @@index([email])
   @@index([userId])
+}
+
+model WhatsAppSetting {
+  id                         String   @id @db.VarChar(32)
+  whatsappApiEnabled         Boolean  @default(false)
+  whatsappProvider           String   @default("gateway")
+  whatsappGatewayUrl         String?  @db.Text
+  whatsappGatewayToken       String?  @db.Text
+  whatsappPhoneNumberId      String?
+  whatsappAccessToken        String?  @db.Text
+  whatsappBusinessAccountId  String?
+  whatsappTemplateName       String?
+  whatsappSupportNumber      String?
+  whatsappNotifyOrderPlaced  Boolean  @default(true)
+  whatsappNotifyDispatched   Boolean  @default(true)
+  whatsappNotifyCancelled    Boolean  @default(true)
+  adminAlertEmails           String   @default("[]")
+  adminAlertWhatsApps        String   @default("[]")
+  updatedAt                  DateTime @updatedAt
 }

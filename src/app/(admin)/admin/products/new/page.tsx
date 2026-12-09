@@ -30,6 +30,8 @@ import {
 import ProductProfitSection from "@/components/admin/ProductProfitSection";
 import BnplInstallmentBadges from "@/components/product/BnplInstallmentBadges";
 import { uploadImageFile } from "@/lib/uploadImage";
+import { normalizeTransparentArtwork } from "@/lib/imageNormalize";
+import { useAdminCache } from "@/context/AdminCacheContext";
 
 // DB shapes returned from /api/*
 interface DbCategory { id: string; name: string; slug: string; isActive: boolean; }
@@ -55,6 +57,7 @@ const BADGES = ["","BEST SELLER","TOP RATED","VERIFIED ORIGINAL","NEW"] as const
 
 export default function AdminNewProductPage() {
   const router = useRouter();
+  const { invalidateCache } = useAdminCache();
 
   // ── API-fetched categories & brands ───────────────────────────────────────
   const [dbCategories, setDbCategories] = useState<DbCategory[]>([]);
@@ -297,7 +300,8 @@ export default function AdminNewProductPage() {
     try {
       const inputBlob = await downscaleImageToBlob(src, 1024);
       const resultBlob = await runWorkerBgRemoval(inputBlob);
-      const processed = new File([resultBlob], "nobg.png", { type: "image/png" });
+      const normalizedBlob = await normalizeTransparentArtwork(resultBlob, 400, 0.14);
+      const processed = new File([normalizedBlob], "nobg.png", { type: "image/png" });
       const url = await uploadImageFile(processed, "aurafit/products");
       setImages((prev) => prev.map((item, i) => (i === targetIdx ? url : item)));
       setToast("✨ Background removed & uploaded!");
@@ -451,6 +455,7 @@ export default function AdminNewProductPage() {
         throw new Error(err.error || "API error");
       }
 
+      invalidateCache("products");
       resetForm();
       setToast("✅ New Supplement Published to MySQL");
       setTimeout(() => {
@@ -493,6 +498,7 @@ export default function AdminNewProductPage() {
 
       const newTotal = duplicateMatch.stock + addQty;
       setRestockModalOpen(false);
+      invalidateCache("products");
       resetForm();
       setToast(`✅ Vault updated: ${duplicateMatch.name} now has ${newTotal} units in stock.`);
       setTimeout(() => {
@@ -535,7 +541,8 @@ export default function AdminNewProductPage() {
           <button
             type="button"
             onClick={() => {
-              resetForm();
+              invalidateCache("products");
+      resetForm();
               setToast("Form cleared");
               setTimeout(() => setToast(null), 2000);
             }}

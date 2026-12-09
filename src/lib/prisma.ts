@@ -16,6 +16,7 @@ const hasCurrentModels = Boolean(
   existingPrisma &&
     (existingPrisma as unknown as { idCounter?: unknown }).idCounter &&
     (existingPrisma as unknown as { smtpSetting?: unknown }).smtpSetting &&
+    (existingPrisma as unknown as { whatsAppSetting?: unknown }).whatsAppSetting &&
     (existingPrisma as unknown as { passwordResetToken?: unknown })
       .passwordResetToken
 );

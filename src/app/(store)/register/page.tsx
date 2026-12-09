@@ -32,6 +32,8 @@ export default function RegisterPage() {
     fullName: "",
     email: "",
     phone: "",
+    whatsapp: "",
+    whatsappPromos: true,
     fitnessGoal: "Muscle Gain",
     password: "",
     confirmPassword: "",
@@ -47,7 +49,7 @@ export default function RegisterPage() {
     }
   }, [isAuthenticated, router]);
 
-  const handleChange = (field: string, value: string) => {
+  const handleChange = (field: string, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => {
@@ -99,6 +101,8 @@ export default function RegisterPage() {
         name: formData.fullName,
         email: formData.email,
         phone: formData.phone,
+        whatsapp: formData.whatsapp || formData.phone,
+        whatsappPromos: formData.whatsappPromos,
         fitnessGoal: formData.fitnessGoal,
         password: formData.password,
       });
@@ -227,6 +231,38 @@ export default function RegisterPage() {
                 <p className="text-[11px] text-red-400 pl-1">{errors.phone}</p>
               )}
             </div>
+          </div>
+
+          {/* WhatsApp Number & Promo Opt-In */}
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                <span>WhatsApp Number (+94 7X XXX XXXX)</span>
+              </label>
+              <div className="relative flex items-center">
+                <span className="absolute left-3.5 text-xs font-mono font-bold text-zinc-400 border-r border-white/10 pr-2 pointer-events-none">
+                  +94
+                </span>
+                <input
+                  type="tel"
+                  value={formData.whatsapp}
+                  onChange={(e) => handleChange("whatsapp", e.target.value)}
+                  placeholder="77 123 4567 (defaults to mobile)"
+                  className="w-full pl-16 pr-4 py-3 bg-[#0E0E12] border border-white/12 focus:border-[#E2C275] rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none font-mono transition-colors"
+                />
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2.5 text-xs text-zinc-300 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={formData.whatsappPromos}
+                onChange={(e) => handleChange("whatsappPromos", e.target.checked)}
+                className="accent-[#E2C275] w-4 h-4 rounded cursor-pointer"
+              />
+              <span>Send me exclusive supplement drops &amp; promo offers on WhatsApp</span>
+            </label>
           </div>
 
           {/* Fitness Goal Dropdown */}

@@ -5,6 +5,7 @@ import {
   SESSION_COOKIE_NAME,
   verifyPassword,
 } from "@/lib/auth";
+import { sendLoginAlertEmail } from "@/lib/mailer";
 
 export async function POST(req: NextRequest) {
   try {
@@ -88,6 +89,14 @@ export async function POST(req: NextRequest) {
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
+
+    if (mode !== "admin") {
+      void sendLoginAlertEmail({
+        to: user.email,
+        name: user.name,
+        userAgent: req.headers.get("user-agent") || undefined,
+      });
+    }
 
     return res;
   } catch (err) {

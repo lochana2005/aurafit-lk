@@ -21,6 +21,7 @@ import {
 import { useAdmin, AdminCategory } from "@/context/AdminContext";
 import { useToast } from "@/context/ToastContext";
 import { uploadImageFile } from "@/lib/uploadImage";
+import { normalizeTransparentArtwork } from "@/lib/imageNormalize";
 
 export default function AdminCategoriesPage() {
   const {
@@ -164,7 +165,8 @@ export default function AdminCategoriesPage() {
         });
       }
 
-      const processed = new File([resultBlob], "category-nobg.png", {
+      const normalizedBlob = await normalizeTransparentArtwork(resultBlob, 400, 0.14);
+      const processed = new File([normalizedBlob], "category-nobg.png", {
         type: "image/png",
       });
       const url = await uploadImageFile(processed, "aurafit/categories");
@@ -274,34 +276,26 @@ export default function AdminCategoriesPage() {
               Live Homepage Medallion Preview
             </span>
 
-            <div className="group flex flex-col items-center cursor-default select-none">
-              <div className="w-24 h-24 rounded-full relative overflow-hidden flex items-center justify-center bg-[#111115] border border-white/10 group-hover:border-[#E2C275]/75 transition-all duration-300">
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      "radial-gradient(circle at 50% 52%, rgba(226,194,117,0.45) 0%, rgba(226,194,117,0.15) 42%, transparent 72%)",
-                  }}
-                  className="pointer-events-none absolute inset-0 z-0 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500"
-                />
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      "repeating-conic-gradient(from 0deg at 50% 52%, rgba(226,194,117,0.28) 0deg 8deg, transparent 8deg 24deg)",
-                  }}
-                  className="pointer-events-none absolute -inset-4 z-0 opacity-0 scale-75 rotate-0 group-hover:opacity-90 group-hover:scale-105 group-hover:rotate-12 transition-all duration-700"
-                />
+            <div className="group flex flex-col items-center cursor-pointer select-none py-2">
+              <div className="relative w-32 h-32 flex items-center justify-center overflow-visible">
+                {/* Metallic Pedestal Disc */}
+                <div className="w-26 h-26 rounded-full relative overflow-hidden bg-gradient-to-b from-[#1C1C22] to-[#111115] border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_10px_25px_rgba(0,0,0,0.8)] transition-all duration-500 ease-out group-hover:border-[#F3DC9B] group-hover:scale-105 group-hover:shadow-[0_16px_40px_rgba(226,194,117,0.42)]">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-[#F3DC9B] via-[#E2C275] to-[#B8943E]" />
+                  <div className="pointer-events-none absolute -inset-full rotate-45 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+                </div>
+                {/* Studio Floor Contact Shadow */}
+                <div className="pointer-events-none absolute z-[5] bottom-2 w-20 h-3.5 rounded-full bg-black/85 blur-[5px] transition-all duration-500 group-hover:w-16 group-hover:opacity-60 group-hover:bg-black/90" />
+                {/* Hero-Scale 3D Pop-Out Artwork */}
                 <div className="relative z-10 flex items-center justify-center pointer-events-none">
                   {image ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={image}
                       alt={name || "Category preview"}
-                      className="w-20 h-20 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.85)] transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1"
+                      className="w-28 h-28 object-contain transition-all duration-500 ease-out group-hover:scale-[1.16] group-hover:-translate-y-2.5 drop-shadow-[0_16px_22px_rgba(0,0,0,0.92)]"
                     />
                   ) : (
-                    <div className="flex flex-col items-center gap-1 text-zinc-500">
+                    <div className="flex flex-col items-center gap-1 text-zinc-500 group-hover:text-[#09090B]">
                       <ImageIcon className="w-6 h-6" />
                       <span className="text-[9px] font-mono uppercase">
                         PNG / WebP
@@ -310,9 +304,10 @@ export default function AdminCategoriesPage() {
                   )}
                 </div>
               </div>
-              <span className="font-heading text-sm sm:text-base font-bold tracking-wide text-zinc-200 group-hover:text-[#E2C275] mt-2.5 transition-colors">
+              <span className="mt-2.5 text-center font-heading text-sm sm:text-base font-extrabold uppercase tracking-wider text-zinc-100 group-hover:text-[#E2C275] transition-colors duration-300">
                 {name.trim() || "Category Title"}
               </span>
+              <span className="mt-1.5 h-[2px] w-0 group-hover:w-8 rounded-full bg-[#E2C275] transition-all duration-300 ease-out" />
               {image && (
                 <button
                   type="button"

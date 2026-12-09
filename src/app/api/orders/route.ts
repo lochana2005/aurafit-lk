@@ -7,6 +7,13 @@ import {
   resolveProductStockStatusId,
 } from "@/lib/statusHelpers";
 import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
+import { sendAdminNewOrderEmail, sendOrderConfirmationEmail } from "@/lib/mailer";
+import {
+  buildAdminNewOrderWhatsApp,
+  buildOrderPlacedWhatsApp,
+  DEFAULT_WHATSAPP_ID,
+  sendWhatsAppNotification,
+} from "@/lib/whatsapp";
 
 // GET /api/orders?orderNumber=...&email=...&status=...
 export async function GET(req: NextRequest) {
@@ -237,7 +244,89 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    return NextResponse.json(order, { status: 201 });
+    if (order.customerEmail) {
+      void sendOrderConfirmationEmail({
+        to: order.customerEmail,
+        name: order.customerName,
+        orderNumber: order.orderNumber,
+        totalAmount: order.totalAmount,
+        paymentMethod: order.paymentMethod,
+        deliveryAddress: `${order.deliveryAddress}, ${order.city}, ${order.district}`,
+        items: order.items.map((it) => ({
+          productName: it.productName,
+          quantity: it.quantity,
+          unitPrice: it.unitPrice,
+        })),
+      });
+    }
+
+    const itemsSummary = order.items
+      .map((it) => `${it.productName} × ${it.quantity}`)
+      .join(", ");
+
+    const waResult = await sendWhatsAppNotification(
+      order.customerPhone,
+      buildOrderPlacedWhatsApp({
+        customerName: order.customerName,
+        orderNumber: order.orderNumber,
+        itemsSummary,
+        totalLkr: order.totalAmount,
+        paymentMethod: order.paymentMethod,
+      }),
+      "ORDER_PLACED"
+    );
+
+    // Multi-Admin Order Alerts (non-blocking)
+    void (async () => {
+      try {
+        const waSetting = await prisma.whatsAppSetting.findUnique({
+          where: { id: DEFAULT_WHATSAPP_ID },
+        });
+        if (!waSetting) return;
+
+        const adminEmails: string[] = JSON.parse(waSetting.adminAlertEmails || "[]");
+        const adminPhones: string[] = JSON.parse(waSetting.adminAlertWhatsApps || "[]");
+        const fullAddress = `${order.deliveryAddress}, ${order.city}, ${order.district}`;
+
+        await Promise.all([
+          ...adminEmails.map((adminEmail) =>
+            sendAdminNewOrderEmail({
+              to: adminEmail,
+              orderNumber: order.orderNumber,
+              customerName: order.customerName,
+              customerPhone: order.customerPhone,
+              customerEmail: order.customerEmail,
+              deliveryAddress: fullAddress,
+              itemsSummary,
+              totalLkr: order.totalAmount,
+              paymentMethod: order.paymentMethod,
+            })
+          ),
+          ...adminPhones.map((adminPhone) =>
+            sendWhatsAppNotification(
+              adminPhone,
+              buildAdminNewOrderWhatsApp({
+                orderNumber: order.orderNumber,
+                customerName: order.customerName,
+                customerPhone: order.customerPhone,
+                deliveryCity: order.city,
+                itemsSummary,
+                totalLkr: order.totalAmount,
+                paymentMethod: order.paymentMethod,
+              }),
+              "ADMIN_ALERT"
+            )
+          ),
+        ]);
+      } catch (alertErr) {
+        console.warn("[POST /api/orders] Multi-admin alert error:", alertErr);
+      }
+    })();
+
+    return NextResponse.json(
+      { ...order, whatsappDeepLink: waResult.deepLink },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("[POST /api/orders]", err);
     return NextResponse.json({ error: "Failed to place order" }, { status: 500 });

@@ -34,6 +34,8 @@ export default function ProfileDetailsTab({
     name: user.name,
     email: user.email,
     phone: user.phone,
+    whatsapp: user.whatsapp || "",
+    whatsappPromos: typeof user.whatsappPromos === "boolean" ? user.whatsappPromos : true,
     fitnessGoal: user.fitnessGoal,
   });
 
@@ -185,6 +187,39 @@ export default function ProfileDetailsTab({
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* WhatsApp Number */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-emerald-400" />
+              <span>WhatsApp Number</span>
+            </label>
+            <div className="relative flex items-center">
+              <span className="absolute left-3.5 text-xs font-mono font-bold text-zinc-400 border-r border-white/10 pr-2 pointer-events-none">
+                +94
+              </span>
+              <input
+                type="tel"
+                value={formData.whatsapp}
+                onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                placeholder="77 123 4567"
+                className="w-full pl-16 pr-4 py-3 bg-[#0E0E12] border border-white/12 focus:border-[#E2C275] rounded-xl text-sm text-white font-mono focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* WhatsApp Promo Opt-In */}
+          <div className="flex items-end pb-1">
+            <label className="w-full flex items-center gap-2.5 p-3 rounded-xl bg-[#0E0E12] border border-white/10 text-xs text-zinc-300 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={formData.whatsappPromos}
+                onChange={(e) => setFormData({ ...formData, whatsappPromos: e.target.checked })}
+                className="accent-[#E2C275] w-4 h-4 rounded cursor-pointer"
+              />
+              <span>WhatsApp Promo Alerts</span>
+            </label>
           </div>
         </div>
 

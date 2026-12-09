@@ -113,7 +113,11 @@ function mapApiOrderToTracked(o: any): TrackedOrderRecord {
 
 function TrackOrderContent() {
   const searchParams = useSearchParams();
-  const initialId = searchParams.get("id") || "";
+  const initialId =
+    searchParams.get("order") ||
+    searchParams.get("orderNumber") ||
+    searchParams.get("id") ||
+    "";
 
   const [searchedId, setSearchedId] = useState(initialId);
   const [activeOrder, setActiveOrder] = useState<TrackedOrderRecord | null>(null);

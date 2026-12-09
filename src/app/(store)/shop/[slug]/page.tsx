@@ -10,6 +10,8 @@ import ProductTabs from "@/components/product/ProductTabs";
 import RelatedProducts from "@/components/product/RelatedProducts";
 import { ProductDetailSkeleton } from "@/components/ui/PremiumSkeletons";
 
+export const instant = false;
+
 type Props = {
   params: Promise<{ slug: string }>;
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;

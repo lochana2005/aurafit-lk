@@ -25,6 +25,7 @@ import {
 } from "@/data/settingsSchema";
 import { formatLKR } from "@/lib/pricing";
 import SmtpSettingsPanel from "@/components/admin/SmtpSettingsPanel";
+import WhatsAppSettingsPanel from "@/components/admin/WhatsAppSettingsPanel";
 
 type SettingsTab =
   | "DELIVERY & FEES"
@@ -32,7 +33,8 @@ type SettingsTab =
   | "PAYMENTS & BANK"
   | "STORE & RECEIPTS"
   | "STOCK & SYSTEM"
-  | "SMTP & EMAIL";
+  | "SMTP & EMAIL"
+  | "WHATSAPP & ALERTS";
 
 export default function AdminSettingsClient() {
   const searchParams = useSearchParams();
@@ -159,6 +161,7 @@ export default function AdminSettingsClient() {
               "STORE & RECEIPTS",
               "STOCK & SYSTEM",
               "SMTP & EMAIL",
+              "WHATSAPP & ALERTS",
             ] as SettingsTab[]
           ).map((t) => (
             <button
@@ -174,7 +177,7 @@ export default function AdminSettingsClient() {
           ))}
         </div>
 
-        {activeTab !== "SMTP & EMAIL" && (
+        {activeTab !== "SMTP & EMAIL" && activeTab !== "WHATSAPP & ALERTS" && (
           <button
             type="button"
             onClick={handleSaveAll}
@@ -1131,6 +1134,7 @@ export default function AdminSettingsClient() {
         )}
 
         {activeTab === "SMTP & EMAIL" && <SmtpSettingsPanel />}
+        {activeTab === "WHATSAPP & ALERTS" && <WhatsAppSettingsPanel />}
       </div>
 
       {/* Add / Edit Courier Service Modal */}

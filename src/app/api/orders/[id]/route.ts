@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getOrderStatusByCode, getPaymentStatusByCode } from "@/lib/statusHelpers";
 import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
+import { sendOrderCancelledEmail, sendOrderStatusEmail } from "@/lib/mailer";
+import {
+  buildOrderCancelledWhatsApp,
+  buildOrderDispatchedWhatsApp,
+  sendWhatsAppNotification,
+} from "@/lib/whatsapp";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -54,6 +60,13 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     const data: Record<string, unknown> = {};
     if (body.courierName !== undefined) data.courierName = body.courierName;
     if (body.waybillNumber !== undefined) data.waybillNumber = body.waybillNumber;
+    if (body.trackingNumber !== undefined) {
+      data.trackingNumber = body.trackingNumber;
+      if (body.waybillNumber === undefined) {
+        data.waybillNumber = body.trackingNumber;
+      }
+    }
+    if (body.cancelReason !== undefined) data.cancelReason = body.cancelReason;
     if (body.courierNotes !== undefined) data.courierNotes = body.courierNotes;
     if (body.estimatedArrival !== undefined) data.estimatedArrival = body.estimatedArrival;
 
@@ -70,9 +83,13 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     }
 
     let nextOrderStatusId: string | null = null;
+    let nextOrderStatusLabel = current.orderStatus.label;
+    let nextOrderStatusCode = current.orderStatus.code;
     if (body.orderStatusCode) {
       const oSt = await getOrderStatusByCode(String(body.orderStatusCode));
       nextOrderStatusId = oSt.id;
+      nextOrderStatusLabel = oSt.label;
+      nextOrderStatusCode = oSt.code;
       data.orderStatusId = oSt.id;
     }
 
@@ -89,10 +106,64 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
           fromStatusId: current.orderStatusId,
           toStatusId: nextOrderStatusId,
           note: body.note || `Updated to ${body.orderStatusCode}`,
-          location: body.location || "Colombo 03 Dispatch Hub",
+          location: body.location || "Islandwide Express Dispatch",
           updatedBy: body.updatedBy || "admin@aurafit.lk",
         },
       });
+
+      const trackingNum = updated.trackingNumber || updated.waybillNumber;
+      const statusUpper = nextOrderStatusCode.toUpperCase();
+
+      if (statusUpper === "CANCELLED") {
+        if (current.customerEmail) {
+          void sendOrderCancelledEmail({
+            to: current.customerEmail,
+            customerName: current.customerName,
+            orderNumber: current.orderNumber,
+            cancelReason: updated.cancelReason,
+            totalLkr: updated.totalAmount,
+          });
+        }
+        await sendWhatsAppNotification(
+          current.customerPhone,
+          buildOrderCancelledWhatsApp({
+            customerName: current.customerName,
+            orderNumber: current.orderNumber,
+            cancelReason: updated.cancelReason,
+          }),
+          "ORDER_CANCELLED"
+        );
+      } else {
+        if (current.customerEmail) {
+          void sendOrderStatusEmail({
+            to: current.customerEmail,
+            name: current.customerName,
+            orderNumber: current.orderNumber,
+            statusCode: nextOrderStatusCode,
+            statusLabel: nextOrderStatusLabel,
+            courierName: updated.courierName,
+            waybillNumber: trackingNum,
+          });
+        }
+        if (
+          statusUpper.includes("COURIER") ||
+          statusUpper.includes("DISPATCH") ||
+          statusUpper.includes("SHIP") ||
+          statusUpper.includes("TRANSIT") ||
+          statusUpper === "DELIVERED"
+        ) {
+          await sendWhatsAppNotification(
+            current.customerPhone,
+            buildOrderDispatchedWhatsApp({
+              customerName: current.customerName,
+              orderNumber: current.orderNumber,
+              courierName: updated.courierName || "Islandwide Express Courier",
+              trackingNumber: trackingNum || "Pending",
+            }),
+            "ORDER_DISPATCHED"
+          );
+        }
+      }
     }
 
     const fullOrder = await prisma.order.findUnique({

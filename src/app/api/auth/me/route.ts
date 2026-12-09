@@ -39,6 +39,8 @@ export async function GET() {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        whatsapp: user.whatsapp || "",
+        whatsappPromos: user.whatsappPromos,
         fitnessGoal: user.fitnessGoal || "Muscle Gain",
         role: user.role,
         status: user.status,
@@ -48,5 +50,44 @@ export async function GET() {
   } catch (err) {
     console.error("[GET /api/auth/me]", err);
     return NextResponse.json({ user: null });
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const body = await req.json();
+    const updated = await prisma.user.update({
+      where: { id: session.id },
+      data: {
+        ...(typeof body.name === "string" && body.name.trim() ? { name: body.name.trim() } : {}),
+        ...(typeof body.phone === "string" ? { phone: body.phone.trim() } : {}),
+        ...(typeof body.whatsapp === "string" ? { whatsapp: body.whatsapp.trim() || null } : {}),
+        ...(typeof body.whatsappPromos === "boolean" ? { whatsappPromos: body.whatsappPromos } : {}),
+        ...(typeof body.fitnessGoal === "string" && body.fitnessGoal.trim() ? { fitnessGoal: body.fitnessGoal.trim() } : {}),
+      },
+      include: { role: true, status: true },
+    });
+
+    return NextResponse.json({
+      user: {
+        id: updated.id,
+        name: updated.name,
+        email: updated.email,
+        phone: updated.phone,
+        whatsapp: updated.whatsapp || "",
+        whatsappPromos: updated.whatsappPromos,
+        fitnessGoal: updated.fitnessGoal || "Muscle Gain",
+        role: updated.role,
+        status: updated.status,
+        createdAt: updated.createdAt,
+      },
+    });
+  } catch (err) {
+    console.error("[PATCH /api/auth/me]", err);
+    return NextResponse.json({ error: "Failed to update profile" }, { status: 500 });
   }
 }

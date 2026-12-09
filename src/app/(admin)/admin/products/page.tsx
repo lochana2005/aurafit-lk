@@ -6,6 +6,8 @@ import { Plus, Search, Pencil, Trash2, RefreshCw } from "lucide-react";
 import { ProductCategory } from "@/data/mockProducts";
 import { formatLKR, getKokoTotal, getKokoInstallment } from "@/lib/pricing";
 import StudioImage from "@/components/StudioImage";
+import { useAdminCache } from "@/context/AdminCacheContext";
+import { VaultListSkeleton } from "@/components/ui/PremiumSkeletons";
 
 // Shape returned by /api/products (includes nested category & brand)
 interface ApiProduct {
@@ -33,19 +35,22 @@ const CATEGORIES: ProductCategory[] = [
 ];
 
 function AdminProductsContent() {
-  const [products,  setProducts]  = useState<ApiProduct[]>([]);
-  const [loading,   setLoading]   = useState(true);
+  const { getCached, getCacheAgeMs, setCached, invalidateCache } = useAdminCache();
+  const initialCached = getCached<ApiProduct[]>("products");
+  const [products,  setProducts]  = useState<ApiProduct[]>(initialCached ?? []);
+  const [loading,   setLoading]   = useState(!initialCached);
   const [search,    setSearch]    = useState("");
   const [catFilter, setCatFilter] = useState("ALL");
 
   // ── Fetch from MySQL API ──────────────────────────────────────────────────
   const fetchProducts = async () => {
-    setLoading(true);
+    if (products.length === 0) setLoading(true);
     try {
       const res = await fetch("/api/products?includeInactive=true");
       if (res.ok) {
         const data: ApiProduct[] = await res.json();
         setProducts(data);
+        setCached("products", data);
       }
     } catch (err) {
       console.error("Failed to fetch products:", err);
@@ -56,13 +61,21 @@ function AdminProductsContent() {
 
   useEffect(() => {
     let alive = true;
+    const cached = getCached<ApiProduct[]>("products");
+    const age = getCacheAgeMs("products");
+    if (cached && age !== null && age < 60_000) {
+      setLoading(false);
+      return;
+    }
+
     async function load() {
-      setLoading(true);
+      if (!cached) setLoading(true);
       try {
         const res = await fetch("/api/products?includeInactive=true");
         if (res.ok && alive) {
           const data: ApiProduct[] = await res.json();
           setProducts(data);
+          setCached("products", data);
         }
       } catch (err) {
         console.error("Failed to fetch products:", err);
@@ -72,18 +85,20 @@ function AdminProductsContent() {
     }
     load();
     return () => { alive = false; };
-  }, []);
+  }, [getCached, getCacheAgeMs, setCached]);
 
   // ── Toggle active (soft) ──────────────────────────────────────────────────
   const toggleActive = async (p: ApiProduct) => {
     const optimistic = products.map((x) => x.id === p.id ? { ...x, isActive: !x.isActive } : x);
     setProducts(optimistic);
+    setCached("products", optimistic);
     try {
       await fetch(`/api/products/${p.id}`, {
         method:  "PATCH",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ isActive: !p.isActive }),
       });
+      invalidateCache("products");
     } catch {
       setProducts(products); // revert
     }

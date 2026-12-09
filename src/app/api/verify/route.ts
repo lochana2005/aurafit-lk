@@ -45,6 +45,14 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (err) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      String((err as { digest?: string }).digest).startsWith("NEXT_PRERENDER")
+    ) {
+      throw err;
+    }
     console.error("[GET /api/verify]", err);
     return NextResponse.json({ error: "Verification failed" }, { status: 500 });
   }
