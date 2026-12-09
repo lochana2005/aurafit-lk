@@ -134,9 +134,6 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         </div>
       </div>
 
-      {/* KOKO + Mintpay Installment Badges */}
-      <BnplInstallmentBadges variant="detail" price={product.price} />
-
       {/* =========================================================================
           UNIFIED DIRECT CASH / CARD PRICE HERO CARD + BNPL INSTALLMENT ROW
           ========================================================================= */}

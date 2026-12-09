@@ -216,12 +216,12 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
   }
 
   return (
-    <div className="group relative flex flex-col bg-[#141418] rounded-2xl border border-white/10 hover:border-[#E2C275]/50 overflow-hidden transition-all duration-300 hover:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.7),0_0_24px_-6px_rgba(226,194,117,0.15)]">
+    <div className="group relative flex flex-col bg-[#141418] rounded-2xl border border-white/10 hover:border-[#E2C275]/75 hover:-translate-y-1 overflow-hidden transition-all duration-300 ease-out hover:shadow-[0_14px_38px_-10px_rgba(226,194,117,0.28)]">
       {/* 1. Top Image Stage (Aligned Across Every Row) */}
-      <div className="relative aspect-square w-full bg-[#15151B] border-b border-white/[0.06] overflow-hidden">
+      <div className="relative aspect-square w-full bg-[#15151B] border-b border-white/[0.06] overflow-hidden rounded-t-xl ring-1 ring-white/[0.06] group-hover:ring-[#E2C275]/55 transition-all duration-300">
         <Link
           href={`/shop/${product.slug}`}
-          className="relative block w-full h-full p-4"
+          className="relative block w-full h-full p-4 cursor-pointer"
         >
           <StudioImage
             src={product.image}
@@ -230,8 +230,14 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
             objectFit="contain"
             fallbackLabel={product.name}
-            className="transition-transform duration-300 group-hover:scale-105"
+            className="transition-transform duration-500 ease-out group-hover:scale-105"
           />
+
+          {/* Bottom-Up Golden Vignette */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/80 via-transparent to-[#E2C275]/[0.05] opacity-60 group-hover:opacity-100 transition-opacity duration-300" />
+
+          {/* GPU-Composited Champagne Gold Diagonal Light Sweep */}
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-[#E2C275]/18 to-transparent" />
 
           {/* Top-Left: Product Highlight Badge */}
           {product.badge && (
@@ -249,6 +255,13 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           >
             <ShieldCheck className="w-3 h-3 text-[#E2C275]" />
             <span>VERIFIED</span>
+          </div>
+
+          {/* Centered Hover Action Pill */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+            <span className="bg-[#09090B]/85 backdrop-blur-md border border-[#E2C275]/60 text-[#E2C275] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full shadow-lg">
+              VIEW SUPPLEMENT →
+            </span>
           </div>
 
           {/* Bottom-Left: Serving / Weight Badge */}
@@ -269,7 +282,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             className={`p-2 rounded-lg border transition-all cursor-pointer ${
               isWishlisted
                 ? "bg-[#E2C275]/20 border-[#E2C275]/50 text-[#E2C275]"
-                : "bg-[#09090B]/90 border-white/15 text-zinc-300 hover:text-white hover:border-[#E2C275]/40"
+                : "bg-[#09090B]/90 border-white/15 text-zinc-300 hover:border-[#E2C275] hover:text-[#E2C275] hover:bg-[#E2C275]/15"
             }`}
           >
             <Heart
@@ -286,7 +299,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               router.push(`/shop/${product.slug}`);
             }}
             aria-label="Quick view"
-            className="p-2 rounded-lg bg-[#09090B]/90 border border-white/15 text-zinc-300 hover:text-white hover:border-[#E2C275]/40 transition-all cursor-pointer"
+            className="p-2 rounded-lg bg-[#09090B]/90 border border-white/15 text-zinc-300 hover:border-[#E2C275] hover:text-[#E2C275] hover:bg-[#E2C275]/15 transition-all cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" />
           </button>
@@ -295,21 +308,19 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
 
       {/* 2. Structured Typography Block Below Image */}
       <div className="flex-1 flex flex-col p-4 sm:p-5">
-        {/* Single-Line Brand & Category Eyebrow (Never Wraps) */}
-        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap overflow-hidden text-ellipsis font-sans">
-          <span className="text-[#E2C275] shrink-0">{product.brand}</span>
-          <span className="text-zinc-600 shrink-0">•</span>
-          <span className="text-zinc-400 truncate">{product.category}</span>
-        </div>
-
-        {/* Clean, Balanced Product Name */}
+        {/* Product Title & Brand/Category */}
         <Link
           href={`/shop/${product.slug}`}
-          className="block mt-1.5 min-h-[2.75rem]"
+          className="block cursor-pointer mb-3"
         >
-          <h3 className="text-[15px] sm:text-base font-semibold leading-[1.35] text-white group-hover:text-[#E2C275] transition-colors font-sans">
+          <h3 className="text-[15px] font-bold leading-[1.35] text-white line-clamp-2 group-hover:text-[#E2C275] transition-colors font-sans">
             {displayName}
           </h3>
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#E2C275]/90 mt-1 whitespace-nowrap overflow-hidden text-ellipsis font-sans">
+            <span className="shrink-0">{product.brand}</span>
+            <span className="text-zinc-600 shrink-0">•</span>
+            <span className="text-zinc-400 truncate">{product.category}</span>
+          </div>
         </Link>
 
         {/* 3. Bottom-Pinned Dual Pricing & CTA */}
@@ -332,10 +343,10 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           <button
             type="button"
             onClick={handleAddToCart}
-            className={`mt-3 w-full py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer ${
+            className={`mt-3 w-full py-2.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 ${
               isAdded
-                ? "bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all duration-200"
-                : "btn-aurafit-dark"
+                ? "bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.4)]"
+                : "btn-aurafit-dark hover:bg-[#E2C275] hover:text-[#09090B] hover:border-[#E2C275]"
             }`}
           >
             {isAdded ? (

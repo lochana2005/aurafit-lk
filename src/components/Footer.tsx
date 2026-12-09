@@ -278,26 +278,31 @@ export default function Footer() {
             </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 justify-center">
-            {[
-              { src: "/images/payments/visa.png", alt: "Visa" },
-              { src: "/images/payments/mastercard.png", alt: "Mastercard" },
-              { src: "/images/payments/amex.png", alt: "American Express" },
-              { src: "/images/payments/koko.png", alt: "KOKO" },
-              { src: "/images/payments/mintpay.png", alt: "Mintpay" },
-            ].map((pm) => (
-              <div
-                key={pm.alt}
-                className="h-8 px-2.5 rounded-md bg-white/95 border border-white/15 flex items-center justify-center shadow-sm hover:scale-105 hover:border-[#E2C275]/60 transition-all"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={pm.src}
-                  alt={pm.alt}
-                  className="h-4 w-auto max-w-[54px] object-contain"
-                />
-              </div>
-            ))}
+          <div className="flex flex-col items-center md:items-end gap-2">
+            <span className="text-[10px] tracking-[0.18em] uppercase text-zinc-500 font-semibold">
+              SECURE CHECKOUT
+            </span>
+            <div className="flex flex-wrap items-center gap-2 justify-center">
+              {[
+                { src: "/images/payments/visa.png", alt: "Visa" },
+                { src: "/images/payments/mastercard.png", alt: "Mastercard" },
+                { src: "/images/payments/amex.png", alt: "American Express" },
+                { src: "/images/payments/koko.png", alt: "KOKO" },
+                { src: "/images/payments/mintpay.png", alt: "Mintpay" },
+              ].map((pm) => (
+                <div
+                  key={pm.alt}
+                  className="w-14 h-8 rounded-lg bg-[#F8FAFC] border border-white/15 px-2 flex items-center justify-center shadow-sm hover:border-[#E2C275]/70 hover:-translate-y-0.5 transition-all"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={pm.src}
+                    alt={pm.alt}
+                    className="max-h-4 max-w-full object-contain"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

@@ -215,10 +215,10 @@ function AdminProductsContent() {
                       </div>
                     </td>
                     <td className="py-3.5 pr-4 text-zinc-300 whitespace-nowrap">{p.category.name}</td>
-                    <td className="py-3.5 pr-4 font-mono text-zinc-400 whitespace-nowrap">{formatLKR(p.costPrice, false)}</td>
+                    <td className="py-3.5 pr-4 font-mono text-zinc-400 whitespace-nowrap">{formatLKR(p.costPrice ?? 0, false)}</td>
                     <td className="py-3.5 pr-4 whitespace-nowrap">
-                      <div className="font-bold text-white font-mono">{formatLKR(p.cashPrice, false)}</div>
-                      {p.originalPrice && p.originalPrice > p.cashPrice && (
+                      <div className="font-bold text-white font-mono">{formatLKR(p.cashPrice ?? 0, false)}</div>
+                      {p.originalPrice && p.originalPrice > (p.cashPrice ?? 0) && (
                         <div className="text-[11px] font-mono text-zinc-500 line-through">{formatLKR(p.originalPrice, false)}</div>
                       )}
                     </td>

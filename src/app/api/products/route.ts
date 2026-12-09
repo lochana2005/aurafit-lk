@@ -83,6 +83,7 @@ export async function GET(req: NextRequest) {
         weight: true,
         servings: true,
         flavors: true,
+        costPrice: true,
         cashPrice: true,
         originalPrice: true,
         stock: true,

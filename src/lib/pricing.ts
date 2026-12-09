@@ -24,8 +24,13 @@ export function getKokoInstallment(cashPrice: number): number {
  * @param amount - The numeric price in LKR
  * @param showDecimals - If true, formats with two decimals e.g. "Rs. 28,500.00", else "Rs. 28,500"
  */
-export function formatLKR(amount: number, showDecimals = true): string {
-  const formatted = amount.toLocaleString("en-US", {
+export function formatLKR(
+  amount: number | string | null | undefined,
+  showDecimals = true
+): string {
+  const safeAmount = Number(amount ?? 0);
+  const validAmount = Number.isFinite(safeAmount) ? safeAmount : 0;
+  const formatted = validAmount.toLocaleString("en-US", {
     minimumFractionDigits: showDecimals ? 2 : 0,
     maximumFractionDigits: showDecimals ? 2 : 0,
   });
