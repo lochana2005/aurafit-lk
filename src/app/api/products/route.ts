@@ -143,6 +143,32 @@ export async function POST(req: NextRequest) {
     if (!categoryId) return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
     if (cashPrice == null) return NextResponse.json({ error: "cashPrice is required" }, { status: 400 });
 
+    const cleanName = String(name).trim();
+    const cleanSlug = toSlug(cleanName);
+    const cleanSku = String(inputSku || "").trim();
+    const cleanBatch = String(barcode || body.batchCode || "").trim().toUpperCase();
+
+    const duplicate = await prisma.product.findFirst({
+      where: {
+        OR: [
+          { name: cleanName },
+          { slug: cleanSlug },
+          ...(cleanSku ? [{ sku: cleanSku }] : []),
+          ...(cleanBatch ? [{ barcode: cleanBatch }] : []),
+        ],
+      },
+      select: { id: true, name: true, sku: true, barcode: true },
+    });
+
+    if (duplicate) {
+      return NextResponse.json(
+        {
+          error: `Duplicate product detected (${duplicate.name}). A supplement with this name, SKU, or batch code already exists.`,
+        },
+        { status: 409 }
+      );
+    }
+
     let resolvedBrandId = brandId;
     if (!resolvedBrandId && customBrandName?.trim()) {
       const activeSt = await getGeneralStatusByCode("ACTIVE");
@@ -228,5 +254,78 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[POST /api/products]", err);
     return NextResponse.json({ error: "Failed to create product" }, { status: 500 });
+  }
+}
+
+// PATCH /api/products — Atomic Restock & Optional Price/Photo Update
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const {
+      id,
+      addStock,
+      updatePrices,
+      costPrice,
+      cashPrice,
+      originalPrice,
+      image,
+      images,
+    } = body;
+
+    if (!id || typeof id !== "string") {
+      return NextResponse.json({ error: "Product id is required" }, { status: 400 });
+    }
+
+    const existing = await prisma.product.findUnique({
+      where: { id },
+      include: { status: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    const incrementBy = Math.max(0, Number(addStock || 0));
+    const nextStock = existing.stock + incrementBy;
+    const nextStatusId = await resolveProductStockStatusId(
+      nextStock,
+      existing.lowStockLimit,
+      existing.status.code
+    );
+
+    const updatedProduct = await prisma.product.update({
+      where: { id },
+      data: {
+        stock: { increment: incrementBy },
+        statusId: nextStatusId,
+        ...(updatePrices === true
+          ? {
+              costPrice: Number(costPrice ?? existing.costPrice),
+              cashPrice: Number(cashPrice ?? existing.cashPrice),
+              originalPrice:
+                originalPrice !== undefined ? (originalPrice ? Number(originalPrice) : null) : existing.originalPrice,
+            }
+          : {}),
+        ...(typeof image === "string" && image.trim()
+          ? {
+              coverImage: image.trim(),
+              ...(Array.isArray(images) && images.length > 0 ? { galleryImages: images.slice(0, 4) } : {}),
+            }
+          : {}),
+      },
+      include: {
+        category: true,
+        brand: true,
+        status: true,
+      },
+    });
+
+    return NextResponse.json({
+      product: updatedProduct,
+      message: "Stock updated successfully",
+    });
+  } catch (err) {
+    console.error("[PATCH /api/products]", err);
+    return NextResponse.json({ error: "Failed to update product stock" }, { status: 500 });
   }
 }

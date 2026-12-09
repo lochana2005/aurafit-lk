@@ -218,20 +218,47 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
   return (
     <div className="group relative flex flex-col bg-[#141418] rounded-2xl border border-white/10 hover:border-[#E2C275]/75 hover:-translate-y-1 overflow-hidden transition-all duration-300 ease-out hover:shadow-[0_14px_38px_-10px_rgba(226,194,117,0.28)]">
       {/* 1. Top Image Stage (Aligned Across Every Row) */}
-      <div className="relative aspect-square w-full bg-[#15151B] border-b border-white/[0.06] overflow-hidden rounded-t-xl ring-1 ring-white/[0.06] group-hover:ring-[#E2C275]/55 transition-all duration-300">
+      <div className="relative aspect-square w-full bg-[#0D0D11] border-b border-white/[0.06] overflow-hidden rounded-t-xl ring-1 ring-white/[0.06] group-hover:ring-[#E2C275]/55 transition-all duration-300">
         <Link
           href={`/shop/${product.slug}`}
           className="relative block w-full h-full p-4 cursor-pointer"
         >
-          <StudioImage
-            src={product.image}
-            alt={product.name}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-            objectFit="contain"
-            fallbackLabel={product.name}
-            className="transition-transform duration-500 ease-out group-hover:scale-105"
+          {/* Layer 1 (z-0): Warm Golden Radial Core Behind Tub */}
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 52%, rgba(226,194,117,0.45) 0%, rgba(226,194,117,0.16) 40%, transparent 72%)",
+            }}
+            className="pointer-events-none absolute inset-0 z-0 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 ease-out"
           />
+
+          {/* Layer 2 (z-0): Radiating Sunburst Light Rays Behind Tub */}
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                "repeating-conic-gradient(from 0deg at 50% 52%, rgba(226,194,117,0.26) 0deg 7deg, transparent 7deg 22deg)",
+              maskImage:
+                "radial-gradient(circle at 50% 52%, black 18%, transparent 68%)",
+              WebkitMaskImage:
+                "radial-gradient(circle at 50% 52%, black 18%, transparent 68%)",
+            }}
+            className="pointer-events-none absolute -inset-6 z-0 opacity-0 scale-75 rotate-0 group-hover:opacity-90 group-hover:scale-105 group-hover:rotate-12 transition-all duration-700 ease-out"
+          />
+
+          {/* Layer 3 (z-10): Foreground Transparent Supplement Image */}
+          <div className="relative z-10 w-full h-full">
+            <StudioImage
+              src={product.image}
+              alt={product.name}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+              objectFit="contain"
+              fallbackLabel={product.name}
+              className="p-3 transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-y-1 drop-shadow-[0_14px_22px_rgba(0,0,0,0.85)]"
+            />
+          </div>
 
           {/* Bottom-Up Golden Vignette */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/80 via-transparent to-[#E2C275]/[0.05] opacity-60 group-hover:opacity-100 transition-opacity duration-300" />

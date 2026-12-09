@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -126,33 +126,73 @@ function SupplementClusterSVG({ item }: { item: CategoryItem }) {
 }
 
 export default function CategorySection() {
-  const { categories: adminCategories, isHydrated } = useAdmin();
+  const { categories: adminCategories } = useAdmin();
+  const [liveCategories, setLiveCategories] = useState<CategoryItem[] | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const displayedCategories: CategoryItem[] = isHydrated
-    ? [...adminCategories]
-        .filter((c) => c.isActive)
-        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-        .map((c) => {
-          const matched = CATEGORIES_8.find(
-            (item) => item.name.toLowerCase() === c.name.toLowerCase()
-          );
-          const resolvedImage = c.image || matched?.image || "";
-          return {
-            id: c.id,
-            name: c.name,
-            href: `/shop?category=${encodeURIComponent(c.name)}`,
-            image: resolvedImage,
-            color: matched?.color || "#E2C275",
-            subBadge:
-              matched?.subBadge ||
-              (c.tagline
-                ? c.tagline.split(" ")[0].toUpperCase().slice(0, 10)
-                : "FORMULA"),
-          };
-        })
-    : CATEGORIES_8;
+  useEffect(() => {
+    let alive = true;
+    async function loadCategories() {
+      try {
+        const res = await fetch("/api/categories", { cache: "no-store" });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (alive && Array.isArray(rows) && rows.length > 0) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const mapped: CategoryItem[] = rows.map((c: any) => {
+            const matched = CATEGORIES_8.find(
+              (item) => item.name.toLowerCase() === String(c.name || "").toLowerCase()
+            );
+            return {
+              id: c.id,
+              name: c.name,
+              href: `/shop?category=${encodeURIComponent(c.name)}`,
+              image: c.image || c.imageUrl || matched?.image || "",
+              color: matched?.color || "#E2C275",
+              subBadge:
+                matched?.subBadge ||
+                (c.tagline
+                  ? String(c.tagline).split(" ")[0].toUpperCase().slice(0, 10)
+                  : "FORMULA"),
+            };
+          });
+          setLiveCategories(mapped);
+        }
+      } catch {
+        // fallback to adminCategories / CATEGORIES_8
+      }
+    }
+    loadCategories();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const displayedCategories: CategoryItem[] =
+    liveCategories ??
+    (adminCategories.length > 0
+      ? [...adminCategories]
+          .filter((c) => c.isActive)
+          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+          .map((c) => {
+            const matched = CATEGORIES_8.find(
+              (item) => item.name.toLowerCase() === c.name.toLowerCase()
+            );
+            return {
+              id: c.id,
+              name: c.name,
+              href: `/shop?category=${encodeURIComponent(c.name)}`,
+              image: c.image || matched?.image || "",
+              color: matched?.color || "#E2C275",
+              subBadge:
+                matched?.subBadge ||
+                (c.tagline
+                  ? c.tagline.split(" ")[0].toUpperCase().slice(0, 10)
+                  : "FORMULA"),
+            };
+          })
+      : CATEGORIES_8);
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-t border-white/[0.08]">
@@ -195,9 +235,8 @@ export default function CategorySection() {
             className="group flex flex-col items-center text-center cursor-pointer select-none"
           >
             {/* Circular Backdrop Medallion */}
-            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full relative flex items-center justify-center bg-[#16161C] border border-white/[0.06] transition-all duration-300 group-hover:bg-[#E2C275] group-hover:border-[#E2C275] group-hover:shadow-[0_0_28px_rgba(226,194,117,0.35)]">
-              {/* 3D Pop-Out Supplement Cluster */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full relative overflow-hidden flex items-center justify-center bg-[#16161C] border border-white/[0.06] group-hover:border-[#E2C275]/75 group-hover:shadow-[0_0_24px_rgba(226,194,117,0.18)] transition-all duration-300">
+              <div className="relative z-10 flex items-center justify-center pointer-events-none">
                 {!cat.image || failedImages[cat.id] ? (
                   <SupplementClusterSVG item={cat} />
                 ) : (
@@ -208,7 +247,7 @@ export default function CategorySection() {
                     onError={() =>
                       setFailedImages((prev) => ({ ...prev, [cat.id]: true }))
                     }
-                    className="w-32 h-32 sm:w-36 sm:h-36 max-w-none object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.85)] transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-1.5"
+                    className="w-24 h-24 sm:w-28 sm:h-28 object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 )}
               </div>

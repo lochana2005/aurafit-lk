@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getGeneralStatusByCode } from "@/lib/statusHelpers";
 import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, tagline, imageUrl, sortOrder, statusCode } = body;
+    const { name, tagline, imageUrl, image, sortOrder, statusCode } = body;
     if (!name?.trim()) {
       return NextResponse.json({ error: "name is required" }, { status: 400 });
     }
@@ -49,12 +50,14 @@ export async function POST(req: NextRequest) {
         name: name.trim(),
         slug,
         tagline: tagline ?? null,
-        imageUrl: imageUrl ?? null,
+        imageUrl: imageUrl ?? image ?? null,
         sortOrder: sortOrder ?? count + 1,
         statusId: status.id,
       },
       include: { status: true },
     });
+    revalidatePath("/");
+    revalidatePath("/admin/categories");
     return NextResponse.json(
       { ...category, isActive: category.status.code === "ACTIVE", image: category.imageUrl || "" },
       { status: 201 }

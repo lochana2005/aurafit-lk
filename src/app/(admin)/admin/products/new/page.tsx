@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,6 +17,7 @@ import {
   Loader2,
   Sparkles,
   CheckCircle2,
+  RotateCcw,
 } from "lucide-react";
 import { ProductCategory, FitnessGoal } from "@/data/mockProducts";
 import {
@@ -33,6 +34,18 @@ import { uploadImageFile } from "@/lib/uploadImage";
 // DB shapes returned from /api/*
 interface DbCategory { id: string; name: string; slug: string; isActive: boolean; }
 interface DbBrand    { id: string; name: string; slug: string; isActive: boolean; }
+interface DbProductSummary {
+  id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  barcode?: string | null;
+  stock: number;
+  costPrice: number;
+  cashPrice: number;
+  originalPrice?: number | null;
+  coverImage?: string | null;
+}
 
 const FALLBACK_CATEGORIES: ProductCategory[] = [
   "Whey Protein","Mass Gainer","Creatine","Pre Workout","BCAA","Amino","Fat Burner","Multivitamins",
@@ -46,21 +59,25 @@ export default function AdminNewProductPage() {
   // ── API-fetched categories & brands ───────────────────────────────────────
   const [dbCategories, setDbCategories] = useState<DbCategory[]>([]);
   const [dbBrands,     setDbBrands]     = useState<DbBrand[]>([]);
+  const [dbProducts,   setDbProducts]   = useState<DbProductSummary[]>([]);
   const [loadingMeta,  setLoadingMeta]  = useState(true);
 
   useEffect(() => {
     let alive = true;
     async function load() {
       try {
-        const [catRes, brandRes] = await Promise.all([
+        const [catRes, brandRes, prodRes] = await Promise.all([
           fetch("/api/categories"),
           fetch("/api/brands"),
+          fetch("/api/products?includeInactive=true"),
         ]);
-        const cats:   DbCategory[] = catRes.ok   ? await catRes.json()   : [];
-        const brands: DbBrand[]    = brandRes.ok  ? await brandRes.json() : [];
+        const cats:   DbCategory[]       = catRes.ok   ? await catRes.json()   : [];
+        const brands: DbBrand[]          = brandRes.ok  ? await brandRes.json() : [];
+        const prods:  DbProductSummary[] = prodRes.ok   ? await prodRes.json()  : [];
         if (alive) {
           setDbCategories(cats.filter((c) => c.isActive));
           setDbBrands(brands.filter((b) => b.isActive));
+          setDbProducts(Array.isArray(prods) ? prods : []);
         }
       } catch {
         // fall back to static lists
@@ -107,9 +124,28 @@ export default function AdminNewProductPage() {
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting]   = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [removingBg, setRemovingBg] = useState(false);
   const [scanningAi, setScanningAi] = useState(false);
   const [aiAutoFilled, setAiAutoFilled] = useState(false);
   const [toast,      setToast]        = useState<string | null>(null);
+  const [restockModalOpen, setRestockModalOpen] = useState(false);
+  const [modalStep, setModalStep] = useState<1 | 2>(1);
+  const [replacePhoto, setReplacePhoto] = useState(false);
+  const [restocking, setRestocking] = useState(false);
+
+  const duplicateMatch = useMemo(() => {
+    const cleanName = name.trim().toLowerCase();
+    const cleanBatch = batchCode.trim().toUpperCase();
+    if (!cleanName && !cleanBatch) return null;
+    return (
+      dbProducts.find(
+        (p) =>
+          (cleanName && p.name.trim().toLowerCase() === cleanName) ||
+          (cleanBatch && (p.barcode || "").trim().toUpperCase() === cleanBatch)
+      ) ?? null
+    );
+  }, [name, batchCode, dbProducts]);
 
   const handleScanWithAi = useCallback(
     async (imageOverride?: string) => {
@@ -173,6 +209,108 @@ export default function AdminNewProductPage() {
     [images, scanningAi, dbCategories, dbBrands]
   );
 
+  const downscaleImageToBlob = async (
+    src: string,
+    maxDim = 1024
+  ): Promise<Blob> => {
+    try {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error("Image load failed"));
+        img.src = src;
+      });
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, width, height);
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob((b) => resolve(b), "image/png", 0.92)
+        );
+        if (blob) return blob;
+      }
+    } catch {
+      // fallback to direct fetch
+    }
+    const res = await fetch(src);
+    return res.blob();
+  };
+
+  const runWorkerBgRemoval = async (imageBlob: Blob): Promise<Blob> => {
+    let worker: Worker | null = null;
+    try {
+      worker = new Worker(
+        new URL("@/workers/bgRemove.worker.ts", import.meta.url),
+        { type: "module" }
+      );
+      const requestId = `bg_${Date.now()}`;
+      return await new Promise<Blob>((resolve, reject) => {
+        if (!worker) {
+          reject(new Error("Worker unavailable"));
+          return;
+        }
+        worker.onmessage = (
+          e: MessageEvent<{ id: string; ok: boolean; blob?: Blob; error?: string }>
+        ) => {
+          if (e.data.id !== requestId) return;
+          if (e.data.ok && e.data.blob) {
+            resolve(e.data.blob);
+          } else {
+            reject(new Error(e.data.error || "Worker background removal failed"));
+          }
+        };
+        worker.onerror = (err) => {
+          reject(new Error(err.message || "Worker error"));
+        };
+        worker.postMessage({ id: requestId, imageBlob });
+      });
+    } catch {
+      const { removeBackground } = await import("@imgly/background-removal");
+      return removeBackground(imageBlob, {
+        model: "isnet_quint8",
+        output: { format: "image/png", quality: 0.9 },
+      });
+    } finally {
+      worker?.terminate();
+    }
+  };
+
+  const handleRemoveSelectedBg = async () => {
+    const targetIdx = Math.min(selectedImageIndex, Math.max(0, images.length - 1));
+    const src = images[targetIdx];
+    if (!src || removingBg || uploadingImages) return;
+
+    setRemovingBg(true);
+    try {
+      const inputBlob = await downscaleImageToBlob(src, 1024);
+      const resultBlob = await runWorkerBgRemoval(inputBlob);
+      const processed = new File([resultBlob], "nobg.png", { type: "image/png" });
+      const url = await uploadImageFile(processed, "aurafit/products");
+      setImages((prev) => prev.map((item, i) => (i === targetIdx ? url : item)));
+      setToast("✨ Background removed & uploaded!");
+      setTimeout(() => setToast(null), 2500);
+    } catch (err) {
+      console.warn("Background removal failed:", err);
+      setToast("Background removal failed for this image.");
+      setTimeout(() => setToast(null), 3000);
+    } finally {
+      setRemovingBg(false);
+    }
+  };
+
   // ── Image helpers ──────────────────────────────────────────────────────────
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files) return;
@@ -186,6 +324,7 @@ export default function AdminNewProductPage() {
         selected.map((file) => uploadImageFile(file, "aurafit/products"))
       );
       setImages((prev) => [...prev, ...uploadedUrls].slice(0, 4));
+      if (wasEmpty) setSelectedImageIndex(0);
       if (wasEmpty && uploadedUrls[0] && !name.trim()) {
         void handleScanWithAi(uploadedUrls[0]);
       }
@@ -223,9 +362,45 @@ export default function AdminNewProductPage() {
   const validOrig     = discountType !== "none" && pricing.regularPrice > pricing.finalSellingPrice ? pricing.regularPrice : undefined;
 
   // ── Submit → POST /api/products ────────────────────────────────────────────
+  const resetForm = useCallback(() => {
+    setImages([]);
+    setSelectedImageIndex(0);
+    setImageUrlInput("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setName("");
+    setBrandSelect(brandOptions[0] || "Optimum Nutrition");
+    setCustomBrand("");
+    setCategory(categoryNames[0] || "Whey Protein");
+    setGoal("Muscle Gain");
+    setWeight("");
+    setServingsCount("");
+    setFlavors([]);
+    setFlavorInput("");
+    setCostPrice(0);
+    setRegularPrice(0);
+    setDiscountType("fixed_lkr");
+    setDiscountValue(0);
+    setStockCount(20);
+    setLowStockThreshold(5);
+    setBatchCode("");
+    setBadge("NEW");
+    setBadgeManuallyOverridden(false);
+    setHighlightsText("");
+    setHighlightInput("");
+    setDescription("");
+    setAiAutoFilled(false);
+  }, [brandOptions, categoryNames]);
+
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting || !name.trim()) return;
+
+    if (duplicateMatch) {
+      setModalStep(1);
+      setReplacePhoto(images.length > 0);
+      setRestockModalOpen(true);
+      return;
+    }
 
     // Resolve DB IDs
     const matchedCategory = dbCategories.find((c) => c.name === category);
@@ -276,6 +451,7 @@ export default function AdminNewProductPage() {
         throw new Error(err.error || "API error");
       }
 
+      resetForm();
       setToast("✅ New Supplement Published to MySQL");
       setTimeout(() => {
         setToast(null);
@@ -283,12 +459,53 @@ export default function AdminNewProductPage() {
       }, 1200);
     } catch (err) {
       console.error(err);
-      setToast("❌ Failed to save — check console");
-      setTimeout(() => setToast(null), 3000);
+      setToast(err instanceof Error ? `❌ ${err.message}` : "❌ Failed to save — check console");
+      setTimeout(() => setToast(null), 4000);
     } finally {
       setSubmitting(false);
     }
-  }, [name, category, brandSelect, resolvedBrand, goal, weight, servingsCount, flavors, pricing, price, validOrig, discountType, discountValue, highlightsText, stockCount, lowStockThreshold, batchCode, badge, images, description, dbCategories, dbBrands, router]);
+  }, [name, duplicateMatch, category, brandSelect, resolvedBrand, goal, weight, servingsCount, flavors, pricing, price, validOrig, discountType, discountValue, highlightsText, stockCount, lowStockThreshold, batchCode, badge, images, description, dbCategories, dbBrands, router, submitting]);
+
+  const handleConfirmRestock = async (updatePrices: boolean) => {
+    if (!duplicateMatch || restocking) return;
+    setRestocking(true);
+    try {
+      const addQty = Math.max(0, Number(stockCount || 0));
+      const res = await fetch("/api/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: duplicateMatch.id,
+          addStock: addQty,
+          updatePrices,
+          costPrice: pricing.costPrice,
+          cashPrice: price,
+          originalPrice: validOrig ?? null,
+          ...(replacePhoto && images[0]
+            ? { image: images[0], images: images.slice(0, 4) }
+            : {}),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to update stock.");
+      }
+
+      const newTotal = duplicateMatch.stock + addQty;
+      setRestockModalOpen(false);
+      resetForm();
+      setToast(`✅ Vault updated: ${duplicateMatch.name} now has ${newTotal} units in stock.`);
+      setTimeout(() => {
+        setToast(null);
+        router.push("/admin/products");
+      }, 1200);
+    } catch (err) {
+      setToast(err instanceof Error ? `❌ ${err.message}` : "❌ Failed to restock product.");
+      setTimeout(() => setToast(null), 3500);
+    } finally {
+      setRestocking(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -314,12 +531,27 @@ export default function AdminNewProductPage() {
           </h1>
         </div>
 
-        <Link
-          href="/admin/products"
-          className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark self-start sm:self-auto"
-        >
-          Cancel
-        </Link>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => {
+              resetForm();
+              setToast("Form cleared");
+              setTimeout(() => setToast(null), 2000);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#16161C] border border-white/10 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:border-[#E2C275]/60 hover:text-[#E2C275] transition-all cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Clear Form</span>
+          </button>
+
+          <Link
+            href="/admin/products"
+            className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark"
+          >
+            Cancel
+          </Link>
+        </div>
       </div>
 
       {/* 2-Column Full-Page Studio */}
@@ -331,13 +563,31 @@ export default function AdminNewProductPage() {
         <div className="xl:col-span-8 space-y-6">
           {/* Card 1: Multi-Photo Uploader */}
           <div className="bg-[#111115] border border-white/10 rounded-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold uppercase tracking-wider text-white font-heading">
-                1. Supplement Photography ({images.length}/4)
-              </h2>
-              <span className="text-xs text-zinc-400">
-                First image is the Primary Storefront Cover
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold uppercase tracking-wider text-white font-heading">
+                  1. Supplement Photography ({images.length}/4)
+                </h2>
+                <span className="text-xs text-zinc-400">
+                  First image is the Primary Storefront Cover
+                </span>
+              </div>
+
+              <button
+                type="button"
+                disabled={images.length === 0 || removingBg || uploadingImages}
+                onClick={handleRemoveSelectedBg}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#09090B] border border-[#E2C275]/45 text-[#E2C275] hover:bg-[#E2C275] hover:text-black disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              >
+                {removingBg ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Removing background...</span>
+                  </>
+                ) : (
+                  <span>✂️ Remove BG (Selected Photo)</span>
+                )}
+              </button>
             </div>
 
             <div
@@ -379,22 +629,68 @@ export default function AdminNewProductPage() {
 
             {images.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                {images.map((src, idx) => (
-                  <div key={`${src.slice(0, 24)}-${idx}`} className={`relative aspect-square rounded-xl bg-[#09090B] border overflow-hidden p-2 group ${idx === 0 ? "border-[#E2C275]" : "border-white/10"}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`Preview ${idx + 1}`} className="w-full h-full object-contain" />
-                    {idx === 0 ? (
-                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#E2C275] text-[#09090B] text-[9px] font-black uppercase">COVER</span>
-                    ) : (
-                      <button type="button" data-no-glint onClick={() => handleMakePrimary(idx)} title="Set as Primary Cover" className="absolute top-1.5 left-1.5 p-1 rounded bg-black/80 text-zinc-300 hover:text-[#E2C275] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                        <Star className="w-3.5 h-3.5" />
+                {images.map((src, idx) => {
+                  const isSelected = idx === selectedImageIndex;
+                  return (
+                    <div
+                      key={`${src.slice(0, 24)}-${idx}`}
+                      onClick={() => setSelectedImageIndex(idx)}
+                      className={`relative aspect-square rounded-xl bg-[#09090B] border overflow-hidden p-2 group cursor-pointer transition-all ${
+                        isSelected
+                          ? "border-[#E2C275] ring-2 ring-[#E2C275]/35"
+                          : "border-white/10 hover:border-white/25"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt={`Preview ${idx + 1}`} className="w-full h-full object-contain" />
+                      {idx === 0 ? (
+                        <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#E2C275] text-[#09090B] text-[9px] font-black uppercase">
+                          COVER
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          data-no-glint
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMakePrimary(idx);
+                            setSelectedImageIndex(0);
+                          }}
+                          title="Set as Cover"
+                          className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/85 border border-white/15 text-[9px] font-bold text-zinc-200 hover:text-[#E2C275] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                        >
+                          Set as Cover
+                        </button>
+                      )}
+                      {isSelected && idx !== 0 && (
+                        <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#E2C275]/20 border border-[#E2C275]/50 text-[#E2C275] text-[9px] font-bold uppercase">
+                          SELECTED
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        data-no-glint
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRemoveImage(idx);
+                          setSelectedImageIndex((prev) => Math.max(0, Math.min(prev, images.length - 2)));
+                        }}
+                        aria-label="Remove image"
+                        className="absolute top-1.5 right-1.5 p-1 rounded bg-black/80 text-zinc-300 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
-                    )}
-                    <button type="button" data-no-glint onClick={() => handleRemoveImage(idx)} aria-label="Remove image" className="absolute top-1.5 right-1.5 p-1 rounded bg-black/80 text-zinc-300 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                      {removingBg && isSelected && (
+                        <div className="pointer-events-none absolute inset-0 bg-black/75 flex flex-col items-center justify-center gap-1.5 text-center p-2">
+                          <Loader2 className="w-5 h-5 text-[#E2C275] animate-spin" />
+                          <span className="text-[10px] font-semibold text-[#E2C275]">
+                            Removing BG...
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -441,6 +737,11 @@ export default function AdminNewProductPage() {
                 placeholder="e.g. Gold Standard 100% Isolate (5 lbs)"
                 className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none"
               />
+              {duplicateMatch && (
+                <p className="text-xs text-[#E2C275] pt-1">
+                  Existing Vault item detected — publishing will let you merge stock &amp; update prices
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -715,12 +1016,33 @@ export default function AdminNewProductPage() {
             </div>
 
             <div className="flex flex-col bg-[#141418] rounded-2xl border border-white/10 overflow-hidden shadow-xl">
-              <div className="relative aspect-square w-full bg-[#15151B] border-b border-white/[0.06] overflow-hidden p-4 flex items-center justify-center">
+              <div className="group relative aspect-square w-full bg-[#0D0D11] border-b border-white/[0.06] overflow-hidden p-4 flex items-center justify-center">
+                {/* Golden Radial Core + Sunburst Rays */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 52%, rgba(226,194,117,0.45) 0%, rgba(226,194,117,0.16) 40%, transparent 72%)",
+                  }}
+                  className="pointer-events-none absolute inset-0 z-0 opacity-75 group-hover:opacity-100 transition-opacity duration-500"
+                />
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      "repeating-conic-gradient(from 0deg at 50% 52%, rgba(226,194,117,0.24) 0deg 7deg, transparent 7deg 22deg)",
+                    maskImage:
+                      "radial-gradient(circle at 50% 52%, black 18%, transparent 68%)",
+                    WebkitMaskImage:
+                      "radial-gradient(circle at 50% 52%, black 18%, transparent 68%)",
+                  }}
+                  className="pointer-events-none absolute -inset-6 z-0 opacity-70 group-hover:opacity-95 group-hover:rotate-12 transition-all duration-700 ease-out"
+                />
                 {images[0] ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={images[0]} alt="Preview" className="w-full h-full object-contain" />
+                  <img src={images[0]} alt="Preview" className="relative z-10 w-full h-full object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.85)]" />
                 ) : (
-                  <div className="text-center space-y-2 text-zinc-600">
+                  <div className="relative z-10 text-center space-y-2 text-zinc-600">
                     <Upload className="w-8 h-8 mx-auto opacity-50" />
                     <span className="text-[11px] font-mono uppercase tracking-wider block">
                       Upload Cover Photo
@@ -764,7 +1086,7 @@ export default function AdminNewProductPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || removingBg}
               className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 stroke-[2.5]" />}
@@ -773,6 +1095,155 @@ export default function AdminNewProductPage() {
           </div>
         </div>
       </form>
+
+      {/* 2-Step Restock & Price Update Modal */}
+      {restockModalOpen && duplicateMatch && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => !restocking && setRestockModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-3xl bg-[#111115] border border-[#E2C275]/30 p-6 sm:p-7 shadow-2xl space-y-5"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#E2C275]">
+                  STEP {modalStep} OF 2 • VAULT RESTOCK
+                </span>
+                <h3 className="text-lg font-black uppercase tracking-wide text-white font-heading">
+                  {modalStep === 1 ? "Confirm Stock Addition" : "Confirm Price & Photo Update"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={restocking}
+                onClick={() => setRestockModalOpen(false)}
+                className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {modalStep === 1 ? (
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#09090B] border border-white/10">
+                  {duplicateMatch.coverImage && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={duplicateMatch.coverImage}
+                      alt={duplicateMatch.name}
+                      className="w-12 h-12 rounded-xl object-contain bg-[#16161C] border border-white/10 shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-white truncate">{duplicateMatch.name}</p>
+                    <p className="text-xs font-mono text-zinc-400">{duplicateMatch.id}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5 text-center">
+                  <div className="p-3 rounded-xl bg-[#09090B] border border-white/10">
+                    <span className="text-[10px] text-zinc-400 uppercase block">Current Vault</span>
+                    <span className="text-lg font-black font-mono text-white">{duplicateMatch.stock}</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#09090B] border border-[#E2C275]/30">
+                    <span className="text-[10px] text-[#E2C275] uppercase block">Incoming</span>
+                    <span className="text-lg font-black font-mono text-[#E2C275]">+{Number(stockCount || 0)}</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#09090B] border border-emerald-500/30">
+                    <span className="text-[10px] text-emerald-400 uppercase block">New Total</span>
+                    <span className="text-lg font-black font-mono text-emerald-400">
+                      {duplicateMatch.stock + Number(stockCount || 0)}
+                    </span>
+                  </div>
+                </div>
+
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  This supplement is already in the Vault. Would you like to add these{" "}
+                  <strong className="text-[#E2C275]">+{Number(stockCount || 0)}</strong> units to the existing stock?
+                </p>
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setRestockModalOpen(false)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalStep(2)}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-gold cursor-pointer"
+                  >
+                    Yes, Add Stock →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="p-3.5 rounded-xl bg-[#09090B] border border-white/10 space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">
+                      Current Vault Prices
+                    </span>
+                    <p className="text-zinc-300 font-mono">
+                      Cost: {formatLKR(duplicateMatch.costPrice ?? 0, false)}
+                    </p>
+                    <p className="text-white font-bold font-mono">
+                      Selling: {formatLKR(duplicateMatch.cashPrice ?? 0, false)}
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-[#09090B] border border-[#E2C275]/35 space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#E2C275] block">
+                      New Entered Prices
+                    </span>
+                    <p className="text-zinc-300 font-mono">
+                      Cost: {formatLKR(pricing.costPrice, false)}
+                    </p>
+                    <p className="text-[#E2C275] font-bold font-mono">
+                      Selling: {formatLKR(price || 0, false)}
+                    </p>
+                  </div>
+                </div>
+
+                {images.length > 0 && (
+                  <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#09090B] border border-white/10 text-xs text-zinc-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={replacePhoto}
+                      onChange={(e) => setReplacePhoto(e.target.checked)}
+                      className="accent-[#E2C275] w-4 h-4 rounded cursor-pointer"
+                    />
+                    <span>Also replace cover photo with newly uploaded image</span>
+                  </label>
+                )}
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    disabled={restocking}
+                    onClick={() => handleConfirmRestock(false)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer disabled:opacity-50"
+                  >
+                    {restocking ? "Updating..." : "Update Stock Only (Keep Old Prices)"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={restocking}
+                    onClick={() => handleConfirmRestock(true)}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  >
+                    {restocking && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Update Stock &amp; New Prices</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

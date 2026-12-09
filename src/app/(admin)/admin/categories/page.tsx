@@ -16,9 +16,11 @@ import {
   AlertTriangle,
   Sparkles,
   ImageIcon,
+  Loader2,
 } from "lucide-react";
 import { useAdmin, AdminCategory } from "@/context/AdminContext";
 import { useToast } from "@/context/ToastContext";
+import { uploadImageFile } from "@/lib/uploadImage";
 
 export default function AdminCategoriesPage() {
   const {
@@ -39,6 +41,9 @@ export default function AdminCategoriesPage() {
   const [image, setImage] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [removingBg, setRemovingBg] = useState(false);
+  const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -69,36 +74,116 @@ export default function AdminCategoriesPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const validTypes = ["image/png", "image/webp"];
-    if (!validTypes.includes(file.type)) {
+    setUploadingImage(true);
+    try {
+      const url = await uploadImageFile(file, "aurafit/categories");
+      setImage(url);
+      showToast({
+        type: "gold",
+        title: "Category Artwork Uploaded",
+        subtitle: "Ready for preview or Free AI background removal.",
+      });
+    } catch (err) {
       showToast({
         type: "error",
-        title: "Unsupported Format",
-        subtitle: "Please upload a transparent PNG or WebP image.",
+        title: "Upload Failed",
+        subtitle: err instanceof Error ? err.message : "Could not upload image.",
       });
-      return;
+    } finally {
+      setUploadingImage(false);
     }
+  };
 
-    if (file.size > 2 * 1024 * 1024) {
-      showToast({
-        type: "error",
-        title: "Image Too Large",
-        subtitle: "Please choose a PNG/WebP under 2 MB.",
-      });
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setImage(reader.result);
+  const handleRemoveBg = async () => {
+    if (!image || removingBg || uploadingImage) return;
+    setRemovingBg(true);
+    let worker: Worker | null = null;
+    try {
+      let inputBlob: Blob;
+      try {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error("Load failed"));
+          img.src = image;
+        });
+        let { width, height } = img;
+        if (width > 1024 || height > 1024) {
+          if (width >= height) {
+            height = Math.round((height * 1024) / width);
+            width = 1024;
+          } else {
+            width = Math.round((width * 1024) / height);
+            height = 1024;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        const blob = ctx
+          ? await new Promise<Blob | null>((resolve) => {
+              ctx.drawImage(img, 0, 0, width, height);
+              canvas.toBlob((b) => resolve(b), "image/png", 0.92);
+            })
+          : null;
+        inputBlob = blob || (await (await fetch(image)).blob());
+      } catch {
+        inputBlob = await (await fetch(image)).blob();
       }
-    };
-    reader.readAsDataURL(file);
+
+      let resultBlob: Blob;
+      try {
+        worker = new Worker(
+          new URL("@/workers/bgRemove.worker.ts", import.meta.url),
+          { type: "module" }
+        );
+        const requestId = `cat_bg_${Date.now()}`;
+        resultBlob = await new Promise<Blob>((resolve, reject) => {
+          if (!worker) return reject(new Error("Worker unavailable"));
+          worker.onmessage = (
+            ev: MessageEvent<{ id: string; ok: boolean; blob?: Blob; error?: string }>
+          ) => {
+            if (ev.data.id !== requestId) return;
+            if (ev.data.ok && ev.data.blob) resolve(ev.data.blob);
+            else reject(new Error(ev.data.error || "Worker error"));
+          };
+          worker.onerror = (err) => reject(new Error(err.message || "Worker error"));
+          worker.postMessage({ id: requestId, imageBlob: inputBlob });
+        });
+      } catch {
+        const { removeBackground } = await import("@imgly/background-removal");
+        resultBlob = await removeBackground(inputBlob, {
+          model: "isnet_quint8",
+          output: { format: "image/png", quality: 0.9 },
+        });
+      }
+
+      const processed = new File([resultBlob], "category-nobg.png", {
+        type: "image/png",
+      });
+      const url = await uploadImageFile(processed, "aurafit/categories");
+      setImage(url);
+      showToast({
+        type: "gold",
+        title: "Background Removed",
+        subtitle: "Transparent PNG uploaded to CDN.",
+      });
+    } catch {
+      showToast({
+        type: "error",
+        title: "Background Removal Failed",
+        subtitle: "Could not process this image.",
+      });
+    } finally {
+      worker?.terminate();
+      setRemovingBg(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -190,17 +275,33 @@ export default function AdminCategoriesPage() {
             </span>
 
             <div className="group flex flex-col items-center cursor-default select-none">
-              <div className="w-24 h-24 rounded-full relative flex items-center justify-center bg-[#16161C] border border-white/[0.06] transition-all duration-300 group-hover:bg-[#E2C275] group-hover:border-[#E2C275] group-hover:shadow-[0_0_28px_rgba(226,194,117,0.35)]">
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="w-24 h-24 rounded-full relative overflow-hidden flex items-center justify-center bg-[#111115] border border-white/10 group-hover:border-[#E2C275]/75 transition-all duration-300">
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 52%, rgba(226,194,117,0.45) 0%, rgba(226,194,117,0.15) 42%, transparent 72%)",
+                  }}
+                  className="pointer-events-none absolute inset-0 z-0 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500"
+                />
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      "repeating-conic-gradient(from 0deg at 50% 52%, rgba(226,194,117,0.28) 0deg 8deg, transparent 8deg 24deg)",
+                  }}
+                  className="pointer-events-none absolute -inset-4 z-0 opacity-0 scale-75 rotate-0 group-hover:opacity-90 group-hover:scale-105 group-hover:rotate-12 transition-all duration-700"
+                />
+                <div className="relative z-10 flex items-center justify-center pointer-events-none">
                   {image ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={image}
                       alt={name || "Category preview"}
-                      className="w-28 h-28 max-w-none object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.85)] transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-1.5"
+                      className="w-20 h-20 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.85)] transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1"
                     />
                   ) : (
-                    <div className="flex flex-col items-center gap-1 text-zinc-500 group-hover:text-[#09090B]">
+                    <div className="flex flex-col items-center gap-1 text-zinc-500">
                       <ImageIcon className="w-6 h-6" />
                       <span className="text-[9px] font-mono uppercase">
                         PNG / WebP
@@ -212,6 +313,23 @@ export default function AdminCategoriesPage() {
               <span className="font-heading text-sm sm:text-base font-bold tracking-wide text-zinc-200 group-hover:text-[#E2C275] mt-2.5 transition-colors">
                 {name.trim() || "Category Title"}
               </span>
+              {image && (
+                <button
+                  type="button"
+                  disabled={removingBg || uploadingImage}
+                  onClick={handleRemoveBg}
+                  className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#16161C] border border-[#E2C275]/40 text-[11px] font-bold text-[#E2C275] hover:bg-[#E2C275] hover:text-black disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  {removingBg ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Removing BG...</span>
+                    </>
+                  ) : (
+                    <span>✂️ Remove BG (Free AI)</span>
+                  )}
+                </button>
+              )}
             </div>
           </div>
 
@@ -381,11 +499,14 @@ export default function AdminCategoriesPage() {
 
                     {/* Circular Thumbnail Preview */}
                     <div className="w-14 h-14 rounded-full bg-[#09090B] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden p-1.5">
-                      {cat.image ? (
+                      {cat.image && !failedThumbs[cat.id] ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={cat.image}
                           alt={cat.name}
+                          onError={() =>
+                            setFailedThumbs((prev) => ({ ...prev, [cat.id]: true }))
+                          }
                           className="w-full h-full object-contain"
                         />
                       ) : (
