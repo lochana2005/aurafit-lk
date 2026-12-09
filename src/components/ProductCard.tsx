@@ -9,6 +9,7 @@ import { formatLKR, getKokoTotal, getKokoInstallment } from "@/lib/pricing";
 import { useCart } from "@/context/CartContext";
 import { useWatchlist } from "@/context/WatchlistContext";
 import StudioImage from "./StudioImage";
+import BnplInstallmentBadges from "./product/BnplInstallmentBadges";
 
 interface ProductCardProps {
   product: Product;
@@ -324,19 +325,8 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             )}
           </div>
 
-          {/* KOKO 3-Installment Row */}
-          <div className="text-xs text-zinc-300 mt-1.5 font-medium flex items-center gap-1.5 truncate font-sans">
-            <span className="text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded font-sans shrink-0">
-              KOKO
-            </span>
-            <span className="text-zinc-200 font-sans">
-              {formatLKR(getKokoTotal(product.price), false)}
-            </span>
-            <span className="text-zinc-500">·</span>
-            <span className="text-zinc-300 font-sans">
-              3 × {formatLKR(getKokoInstallment(product.price), false)}
-            </span>
-          </div>
+          {/* KOKO + Mintpay 3-Installment Strip */}
+          <BnplInstallmentBadges variant="card" price={product.price} />
 
           {/* Full-Width Add to Cart Button */}
           <button

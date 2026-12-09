@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { TrendingUp, TrendingDown, Calculator } from "lucide-react";
 import {
   ProductDiscountType,
@@ -21,6 +21,90 @@ interface ProductProfitSectionProps {
   onDiscountValueChange: (val: number) => void;
 }
 
+function formatWithCommas(num: number, withDecimals = false): string {
+  if (!num) return withDecimals ? "0.00" : "";
+  if (withDecimals) {
+    return num.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+  const [intPart, decPart] = String(num).split(".");
+  const formattedInt = Number(intPart || 0).toLocaleString("en-US");
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+}
+
+function FormattedCurrencyInput({
+  value,
+  onChange,
+  disabled = false,
+  prefix = "Rs.",
+  placeholder = "0.00",
+}: {
+  value: number;
+  onChange: (val: number) => void;
+  disabled?: boolean;
+  prefix?: string;
+  placeholder?: string;
+}) {
+  const [display, setDisplay] = useState<string>(() =>
+    value > 0 ? formatWithCommas(value, true) : ""
+  );
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDisplay(value > 0 ? formatWithCommas(value, true) : "");
+    }
+  }, [value, focused]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/,/g, "").replace(/[^\d.]/g, "");
+    if (!raw) {
+      setDisplay("");
+      onChange(0);
+      return;
+    }
+
+    const parts = raw.split(".");
+    let intPart = parts[0].replace(/^0+(?=\d)/, "");
+    if (intPart === "") intPart = "0";
+    const decPart = parts.length > 1 ? parts[1].slice(0, 2) : undefined;
+
+    const numeric = Number(`${intPart}${decPart !== undefined ? `.${decPart}` : ""}`);
+    const formattedInt = Number(intPart).toLocaleString("en-US");
+    setDisplay(decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt);
+    onChange(Number.isFinite(numeric) ? Math.max(0, numeric) : 0);
+  };
+
+  const handleBlur = () => {
+    setFocused(false);
+    setDisplay(value > 0 ? formatWithCommas(value, true) : "");
+  };
+
+  return (
+    <div className="flex items-center w-full h-12 rounded-xl bg-[#09090B] border border-white/15 px-3.5 focus-within:border-[#E2C275] transition-colors">
+      <span className="text-xs font-mono font-bold text-[#E2C275] shrink-0 mr-2.5">
+        {prefix}
+      </span>
+      <input
+        type="text"
+        inputMode="decimal"
+        disabled={disabled}
+        value={display}
+        onFocus={() => {
+          setFocused(true);
+          setDisplay(value > 0 ? formatWithCommas(value, false) : "");
+        }}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        placeholder={placeholder}
+        className="flex-1 min-w-0 h-full bg-transparent !border-0 !outline-none !ring-0 text-[15px] font-mono text-white placeholder:text-zinc-500 p-0 disabled:opacity-40"
+      />
+    </div>
+  );
+}
+
 export default function ProductProfitSection({
   costPrice,
   regularPrice,
@@ -38,160 +122,157 @@ export default function ProductProfitSection({
     discountValue
   );
   const isPositive = metrics.unitProfit >= 0;
+  const kokoTotal = getKokoTotal(metrics.finalSellingPrice);
+  const kokoInstallment = getKokoInstallment(metrics.finalSellingPrice);
+  const mintpayInstallment = Math.round(metrics.finalSellingPrice / 3);
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {/* Buying / Landed Cost Price */}
-        <div className="space-y-1">
-          <label className="text-xs font-semibold text-zinc-300">
+      {/* 1. 2-Column Price Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="text-sm font-medium text-zinc-200 mb-2 block">
             Buying / Landed Cost Price (LKR) *
           </label>
-          <input
-            type="number"
-            required
-            min={0}
+          <FormattedCurrencyInput
             value={costPrice}
-            onChange={(e) => onCostPriceChange(Math.max(0, Number(e.target.value)))}
-            className="w-full bg-[#09090B] border border-white/15 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none"
+            onChange={onCostPriceChange}
+            placeholder="e.g. 20,000.00"
           />
         </div>
 
-        {/* Regular Selling Price */}
-        <div className="space-y-1">
-          <label className="text-xs font-semibold text-zinc-300">
+        <div>
+          <label className="text-sm font-medium text-zinc-200 mb-2 block">
             Regular Selling Price (LKR) *
           </label>
-          <input
-            type="number"
-            required
-            min={100}
+          <FormattedCurrencyInput
             value={regularPrice}
-            onChange={(e) =>
-              onRegularPriceChange(Math.max(0, Number(e.target.value)))
-            }
-            className="w-full bg-[#09090B] border border-white/15 focus:border-[#d4af37] rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none"
+            onChange={onRegularPriceChange}
+            placeholder="e.g. 32,500.00"
           />
         </div>
       </div>
 
-      {/* Product Discount */}
-      <div className="p-3.5 rounded-xl bg-[#16161C] border border-white/10 space-y-2.5">
-        <div className="flex items-center justify-between">
+      {/* 2. Discount & Live Profit Row */}
+      <div className="p-4 rounded-xl bg-[#16161C] border border-white/10 space-y-3">
+        <div className="flex items-center justify-between gap-2">
           <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
             Product Discount
           </label>
-          {discountType !== "none" && (
-            <span className="text-xs font-mono text-[#d4af37]">
-              Final Selling Price: {formatLKR(metrics.finalSellingPrice, false)}
+          {discountType !== "none" && metrics.finalSellingPrice > 0 && (
+            <span className="text-xs font-mono text-[#E2C275]">
+              Final Selling: {formatLKR(metrics.finalSellingPrice, true)}
             </span>
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <select
             value={discountType}
             onChange={(e) =>
               onDiscountTypeChange(e.target.value as ProductDiscountType)
             }
-            className="bg-[#09090B] border border-white/15 focus:border-[#d4af37] rounded-xl px-3 py-2 text-xs text-white focus:outline-none cursor-pointer"
+            className="h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none cursor-pointer"
           >
             <option value="none">None (No Discount)</option>
             <option value="percentage">Percentage (%)</option>
             <option value="fixed_lkr">Fixed Amount (LKR)</option>
           </select>
 
-          <input
-            type="number"
-            min={0}
-            disabled={discountType === "none"}
+          <FormattedCurrencyInput
             value={discountType === "none" ? 0 : discountValue}
-            onChange={(e) =>
-              onDiscountValueChange(Math.max(0, Number(e.target.value)))
-            }
-            placeholder={
-              discountType === "percentage" ? "e.g. 10 (%)" : "e.g. 2500 (LKR)"
-            }
-            className="bg-[#09090B] border border-white/15 focus:border-[#d4af37] disabled:opacity-40 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none"
+            disabled={discountType === "none"}
+            prefix={discountType === "percentage" ? "%" : "Rs."}
+            onChange={onDiscountValueChange}
+            placeholder={discountType === "percentage" ? "10" : "2,500.00"}
           />
         </div>
       </div>
 
-      {/* Live Unit Profit Preview Box */}
-      <div
-        className={`p-4 rounded-xl border space-y-3 ${
-          isPositive
-            ? "bg-emerald-950/20 border-emerald-500/35"
-            : "bg-red-950/25 border-red-500/40"
-        }`}
-      >
+      {/* Live Unit Profit Preview */}
+      <div className="p-4 rounded-xl bg-[#09090B] border border-white/10 space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
-            <Calculator className="w-4 h-4 text-[#d4af37]" />
-            <span>Live Unit Profit Preview</span>
-          </div>
+          <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 inline-flex items-center gap-1.5">
+            <Calculator className="w-3.5 h-3.5 text-[#E2C275]" />
+            Live Unit Profit Preview
+          </span>
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-black ${
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono inline-flex items-center gap-1 ${
               isPositive
-                ? "bg-emerald-500/20 text-emerald-300"
-                : "bg-red-500/20 text-red-300"
+                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                : "bg-red-500/15 text-red-400 border border-red-500/30"
             }`}
           >
             {isPositive ? (
-              <TrendingUp className="w-3.5 h-3.5" />
+              <TrendingUp className="w-3 h-3" />
             ) : (
-              <TrendingDown className="w-3.5 h-3.5" />
+              <TrendingDown className="w-3 h-3" />
             )}
-            <span>{metrics.marginPercent}% Margin</span>
+            {metrics.marginPercent}% Margin
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 text-xs">
-          <div className="p-2.5 rounded-lg bg-[#09090B]/70 border border-white/5">
-            <span className="text-[10px] text-zinc-400 uppercase block">
-              Final Selling
-            </span>
-            <span className="font-mono font-bold text-white mt-0.5 block">
+        <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
+          <div>
+            <span className="text-zinc-500 block">Final Selling</span>
+            <span className="font-mono font-bold text-white">
               {formatLKR(metrics.finalSellingPrice, false)}
             </span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#09090B]/70 border border-white/5">
-            <span className="text-[10px] text-zinc-400 uppercase block">
-              Unit Cost
-            </span>
-            <span className="font-mono font-bold text-zinc-300 mt-0.5 block">
-              {formatLKR(metrics.costPrice, false)}
+          <div>
+            <span className="text-zinc-500 block">Unit Cost</span>
+            <span className="font-mono font-bold text-zinc-300">
+              {formatLKR(costPrice, false)}
             </span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#09090B]/70 border border-white/5">
-            <span className="text-[10px] text-zinc-400 uppercase block">
-              Net Profit / Unit
-            </span>
+          <div>
+            <span className="text-zinc-500 block">Net Profit / Unit</span>
             <span
-              className={`font-mono font-black mt-0.5 block ${
+              className={`font-mono font-bold ${
                 isPositive ? "text-emerald-400" : "text-red-400"
               }`}
             >
-              {isPositive ? "+" : "-"}
-              {formatLKR(Math.abs(metrics.unitProfit), false)}
+              {formatLKR(metrics.unitProfit, false)}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Auto KOKO 3x Calculator */}
-      <div className="p-3.5 rounded-xl bg-[#16161C] border border-[#8B5CF6]/35 flex items-center justify-between text-xs">
-        <div>
-          <span className="text-[#A78BFA] font-bold block">
-            AUTO KOKO 3× (+9%) CALCULATOR
-          </span>
-          <span className="text-zinc-400">
-            Total: {formatLKR(getKokoTotal(metrics.finalSellingPrice), false)}
-          </span>
+      {/* 3. Side-by-Side Live BNPL Installment Preview (KOKO 3x & Mintpay 3x) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="p-3.5 rounded-xl bg-[#14111D] border border-[#8B5CF6]/30 flex items-center justify-between gap-2">
+          <div>
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 text-[#A78BFA]">
+              KOKO 3x
+            </span>
+            <p className="text-xs font-mono text-zinc-300 mt-1.5">
+              3 × {formatLKR(kokoInstallment, false)}
+            </p>
+          </div>
+          <div className="text-right">
+            <span className="text-[10px] text-zinc-400 block">Total (+9%)</span>
+            <span className="text-xs font-mono font-bold text-white">
+              {formatLKR(kokoTotal, false)}
+            </span>
+          </div>
         </div>
-        <span className="text-sm font-mono font-bold text-white">
-          3 × {formatLKR(getKokoInstallment(metrics.finalSellingPrice), false)}
-        </span>
+
+        <div className="p-3.5 rounded-xl bg-[#0E1716] border border-[#10B981]/30 flex items-center justify-between gap-2">
+          <div>
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-[#10B981]/20 border border-[#10B981]/40 text-emerald-300">
+              Mintpay 3x
+            </span>
+            <p className="text-xs font-mono text-zinc-300 mt-1.5">
+              3 × {formatLKR(mintpayInstallment, false)}
+            </p>
+          </div>
+          <div className="text-right">
+            <span className="text-[10px] text-emerald-400 block">0% Fee</span>
+            <span className="text-xs font-mono font-bold text-white">
+              {formatLKR(metrics.finalSellingPrice, false)}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );

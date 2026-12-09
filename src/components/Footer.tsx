@@ -278,19 +278,26 @@ export default function Footer() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap justify-center">
-            <span className="px-3 py-1 rounded-md bg-[#1C1C22] border border-white/10 text-xs font-bold text-zinc-300 tracking-wider">
-              VISA
-            </span>
-            <span className="px-3 py-1 rounded-md bg-[#1C1C22] border border-white/10 text-xs font-bold text-zinc-300 tracking-wider">
-              MASTERCARD
-            </span>
-            <span className="px-3 py-1 rounded-md bg-[#1C1C22] border border-white/10 text-xs font-bold text-zinc-300 tracking-wider">
-              KOKO
-            </span>
-            <span className="px-3 py-1 rounded-md bg-[#1C1C22] border border-white/10 text-xs font-bold text-zinc-300 tracking-wider">
-              AMEX
-            </span>
+          <div className="flex flex-wrap items-center gap-2 justify-center">
+            {[
+              { src: "/images/payments/visa.png", alt: "Visa" },
+              { src: "/images/payments/mastercard.png", alt: "Mastercard" },
+              { src: "/images/payments/amex.png", alt: "American Express" },
+              { src: "/images/payments/koko.png", alt: "KOKO" },
+              { src: "/images/payments/mintpay.png", alt: "Mintpay" },
+            ].map((pm) => (
+              <div
+                key={pm.alt}
+                className="h-8 px-2.5 rounded-md bg-white/95 border border-white/15 flex items-center justify-center shadow-sm hover:scale-105 hover:border-[#E2C275]/60 transition-all"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={pm.src}
+                  alt={pm.alt}
+                  className="h-4 w-auto max-w-[54px] object-contain"
+                />
+              </div>
+            ))}
           </div>
         </div>
 

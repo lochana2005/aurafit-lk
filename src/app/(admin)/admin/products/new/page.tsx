@@ -27,6 +27,7 @@ import {
   calculateProductPricing,
 } from "@/lib/pricing";
 import ProductProfitSection from "@/components/admin/ProductProfitSection";
+import BnplInstallmentBadges from "@/components/product/BnplInstallmentBadges";
 import { uploadImageFile } from "@/lib/uploadImage";
 
 // DB shapes returned from /api/*
@@ -97,7 +98,8 @@ export default function AdminNewProductPage() {
   const [stockCount,      setStockCount]     = useState<number>(20);
   const [lowStockThreshold, setLowStockThreshold] = useState<number>(5);
   const [batchCode,       setBatchCode]      = useState("");
-  const [badge,           setBadge]          = useState<""|"BEST SELLER"|"TOP RATED"|"VERIFIED ORIGINAL"|"NEW">("NEW");
+  const [badge,           setBadge]          = useState<""|"BEST SELLER"|"TOP RATED"|"VERIFIED ORIGINAL"|"NEW"|"HOT DEAL">("NEW");
+  const [badgeManuallyOverridden, setBadgeManuallyOverridden] = useState(false);
   const [images,          setImages]         = useState<string[]>([]);
   const [imageUrlInput,   setImageUrlInput]  = useState("");
   const [highlightsText,  setHighlightsText] = useState("");
@@ -517,11 +519,21 @@ export default function AdminNewProductPage() {
               discountValue={discountValue}
               onCostPriceChange={setCostPrice}
               onRegularPriceChange={setRegularPrice}
-              onDiscountTypeChange={setDiscountType}
-              onDiscountValueChange={setDiscountValue}
+              onDiscountTypeChange={(val) => {
+                setDiscountType(val);
+                if (!badgeManuallyOverridden) {
+                  setBadge(val !== "none" && discountValue > 0 ? "HOT DEAL" : "NEW");
+                }
+              }}
+              onDiscountValueChange={(val) => {
+                setDiscountValue(val);
+                if (!badgeManuallyOverridden) {
+                  setBadge(discountType !== "none" && val > 0 ? "HOT DEAL" : "NEW");
+                }
+              }}
             />
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-zinc-200 mb-2 block">Initial Stock</label>
                 <input type="number" min={0} value={stockCount} onChange={(e) => setStockCount(Number(e.target.value))} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none" />
@@ -531,13 +543,44 @@ export default function AdminNewProductPage() {
                 <input type="number" min={1} value={lowStockThreshold} onChange={(e) => setLowStockThreshold(Number(e.target.value))} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-zinc-200 mb-2 block">Batch Code</label>
-                <input type="text" value={batchCode} onChange={(e) => setBatchCode(e.target.value)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#38BDF8] rounded-xl text-[15px] font-mono text-white focus:outline-none uppercase" />
+                <div className="flex items-center justify-between mb-2">
+                  <label
+                    title="Manufacturer tub lot code for /verify QR check"
+                    className="text-sm font-medium text-zinc-200 block"
+                  >
+                    Batch Code
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const code = `AF-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+                      setBatchCode(code);
+                    }}
+                    className="text-[11px] font-bold text-[#38BDF8] hover:underline cursor-pointer"
+                  >
+                    ✨ Generate
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={batchCode}
+                  onChange={(e) => setBatchCode(e.target.value)}
+                  placeholder="AF-2026-XXXX"
+                  title="Manufacturer tub lot code for /verify QR check"
+                  className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#38BDF8] rounded-xl text-[15px] font-mono text-white focus:outline-none uppercase"
+                />
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-zinc-200 mb-2 block">Highlight Badge</label>
-                <select value={badge} onChange={(e) => setBadge(e.target.value as typeof badge)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none">
-                  {BADGES.map((b) => <option key={b || "none"} value={b}>{b || "None"}</option>)}
+                <select
+                  value={badge}
+                  onChange={(e) => {
+                    setBadgeManuallyOverridden(true);
+                    setBadge(e.target.value as typeof badge);
+                  }}
+                  className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none"
+                >
+                  {[...BADGES, "HOT DEAL"].map((b) => <option key={b || "none"} value={b}>{b || "None"}</option>)}
                 </select>
               </div>
             </div>
@@ -711,14 +754,7 @@ export default function AdminNewProductPage() {
                     <span className="text-xl font-extrabold text-white">{formatLKR(price || 0, true)}</span>
                     {validOrig && <span className="text-xs text-zinc-500 line-through">{formatLKR(validOrig, true)}</span>}
                   </div>
-                  {price > 0 && (
-                    <div className="text-xs text-zinc-300 mt-1.5 flex items-center gap-1.5">
-                      <span className="text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded">KOKO</span>
-                      <span>{formatLKR(getKokoTotal(price), false)}</span>
-                      <span className="text-zinc-500">·</span>
-                      <span>3 × {formatLKR(getKokoInstallment(price), false)}</span>
-                    </div>
-                  )}
+                  <BnplInstallmentBadges variant="card" price={price || 0} />
                   <div className="mt-3 w-full py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#1C1C21] border border-white/12 text-white flex items-center justify-center gap-2">
                     <ShoppingCart className="w-4 h-4" /><span>Add to Cart</span>
                   </div>

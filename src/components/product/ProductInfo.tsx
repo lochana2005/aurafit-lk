@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Product } from "@/data/mockProducts";
 import { useCart } from "@/context/CartContext";
+import BnplInstallmentBadges from "./BnplInstallmentBadges";
 import { useWatchlist } from "@/context/WatchlistContext";
 import { formatLKR, getKokoTotal, getKokoInstallment } from "@/lib/pricing";
 
@@ -133,26 +134,20 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         </div>
       </div>
 
-      {/* =========================================================================
-          PRICING: CASH / CARD PRICE & KOKO PAY PRICE (SIDE-BY-SIDE GRID)
-          ========================================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        {/* Box 1 — Cash / Bank / Card Price */}
-        <div className="bg-[#141418] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-xs font-semibold tracking-wider text-zinc-300 uppercase font-heading">
-              CASH / CARD PRICE
-            </span>
-            {savingsAmount && product.originalPrice && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-500/30">
-                Save {Math.round((savingsAmount / product.originalPrice) * 100)}%
-              </span>
-            )}
-          </div>
+      {/* KOKO + Mintpay Installment Badges */}
+      <BnplInstallmentBadges variant="detail" price={product.price} />
 
+      {/* =========================================================================
+          UNIFIED DIRECT CASH / CARD PRICE HERO CARD + BNPL INSTALLMENT ROW
+          ========================================================================= */}
+      <div className="space-y-3">
+        <div className="rounded-2xl bg-[#111115] border border-white/10 p-5 flex items-center justify-between gap-4 shadow-lg">
           <div>
+            <span className="text-[11px] font-bold tracking-widest text-zinc-400 uppercase font-heading block mb-1.5">
+              CASH / CARD DIRECT PRICE
+            </span>
             {formattedOriginalPrice && (
-              <span className="text-sm text-zinc-300 line-through font-mono block mb-0.5">
+              <span className="text-sm text-zinc-400 line-through font-mono block mb-0.5">
                 {formattedOriginalPrice}
               </span>
             )}
@@ -160,30 +155,20 @@ export default function ProductInfo({ product }: ProductInfoProps) {
               {formattedPrice}
             </span>
           </div>
-        </div>
 
-        {/* Box 2 — KOKO Pay Price */}
-        <div className="bg-gradient-to-br from-[#1A1710] to-[#141418] border border-[#E2C275]/35 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded text-[10px] font-black tracking-wider uppercase bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 text-[#A78BFA] font-heading">
-                KOKO
+          <div className="text-right shrink-0 space-y-1.5">
+            {savingsAmount && product.originalPrice && (
+              <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-500/30">
+                SAVE {Math.round((savingsAmount / product.originalPrice) * 100)}%
               </span>
-              <span className="text-xs font-semibold tracking-wider text-zinc-300 uppercase font-heading">
-                PAY PRICE
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <span className="text-2xl sm:text-3xl font-black text-[#E2C275] font-sans tracking-tight block">
-              {formatLKR(getKokoTotal(product.price))}
-            </span>
-            <span className="text-sm text-zinc-300 font-medium font-sans mt-0.5 block">
-              3 × {formatLKR(getKokoInstallment(product.price))}
+            )}
+            <span className="block text-[11px] font-medium text-zinc-400">
+              Instant Checkout
             </span>
           </div>
         </div>
+
+        <BnplInstallmentBadges variant="detail" price={product.price} />
       </div>
 
       {/* =========================================================================
