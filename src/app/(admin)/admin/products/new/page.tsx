@@ -16,6 +16,7 @@ import {
   X,
   Loader2,
   Sparkles,
+  CheckCircle2,
 } from "lucide-react";
 import { ProductCategory, FitnessGoal } from "@/data/mockProducts";
 import {
@@ -100,6 +101,7 @@ export default function AdminNewProductPage() {
   const [images,          setImages]         = useState<string[]>([]);
   const [imageUrlInput,   setImageUrlInput]  = useState("");
   const [highlightsText,  setHighlightsText] = useState("");
+  const [highlightInput,  setHighlightInput] = useState("");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting]   = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
@@ -431,35 +433,35 @@ export default function AdminNewProductPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">Product Title</label>
+              <label className="text-sm font-medium text-zinc-200 mb-2 block">Product Title</label>
               <input
                 type="text" required value={name} onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Gold Standard 100% Isolate (5 lbs)"
-                className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-4 py-3 text-sm text-white focus:outline-none"
+                className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Brand</label>
-                <select value={brandSelect} onChange={(e) => setBrandSelect(e.target.value)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Brand</label>
+                <select value={brandSelect} onChange={(e) => setBrandSelect(e.target.value)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none">
                   {brandOptions.map((b) => <option key={b} value={b}>{b}</option>)}
                 </select>
                 {brandSelect === "Custom Brand" && (
-                  <input type="text" value={customBrand} onChange={(e) => setCustomBrand(e.target.value)} placeholder="Enter custom brand" className="mt-2 w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                  <input type="text" value={customBrand} onChange={(e) => setCustomBrand(e.target.value)} placeholder="Enter custom brand" className="mt-2 w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none" />
                 )}
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Category</label>
-                <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Category</label>
+                <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none">
                   {categoryNames.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Training Goal</label>
-                <select value={goal} onChange={(e) => setGoal(e.target.value as FitnessGoal)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Training Goal</label>
+                <select value={goal} onChange={(e) => setGoal(e.target.value as FitnessGoal)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none">
                   {GOALS.map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
               </div>
@@ -467,23 +469,23 @@ export default function AdminNewProductPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Package Size / Weight</label>
-                <input type="text" value={weight} onChange={(e) => setWeight(e.target.value)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Package Size / Weight</label>
+                <input type="text" value={weight} onChange={(e) => setWeight(e.target.value)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Servings Count</label>
-                <input type="text" value={servingsCount} onChange={(e) => setServingsCount(e.target.value)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Servings Count</label>
+                <input type="text" value={servingsCount} onChange={(e) => setServingsCount(e.target.value)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none" />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-zinc-300">Multi-Flavor Tag Builder</label>
+              <label className="text-sm font-medium text-zinc-200 mb-2 block">Multi-Flavor Tag Builder</label>
               <div className="flex items-center gap-2">
                 <input
                   type="text" value={flavorInput} onChange={(e) => setFlavorInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddFlavor(); } }}
                   placeholder="Type a flavor & press Add"
-                  className="flex-1 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none"
+                  className="flex-1 h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none"
                 />
                 <button type="button" data-no-glint onClick={handleAddFlavor} className="px-4 py-2.5 rounded-xl text-xs font-bold btn-aurafit-dark inline-flex items-center gap-1 cursor-pointer">
                   <Plus className="w-3.5 h-3.5" /><span>Add</span>
@@ -521,33 +523,142 @@ export default function AdminNewProductPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Initial Stock</label>
-                <input type="number" min={0} value={stockCount} onChange={(e) => setStockCount(Number(e.target.value))} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Initial Stock</label>
+                <input type="number" min={0} value={stockCount} onChange={(e) => setStockCount(Number(e.target.value))} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Low-Stock Alert</label>
-                <input type="number" min={1} value={lowStockThreshold} onChange={(e) => setLowStockThreshold(Number(e.target.value))} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Low-Stock Alert</label>
+                <input type="number" min={1} value={lowStockThreshold} onChange={(e) => setLowStockThreshold(Number(e.target.value))} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Batch Code</label>
-                <input type="text" value={batchCode} onChange={(e) => setBatchCode(e.target.value)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#38BDF8] rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none uppercase" />
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Batch Code</label>
+                <input type="text" value={batchCode} onChange={(e) => setBatchCode(e.target.value)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#38BDF8] rounded-xl text-[15px] font-mono text-white focus:outline-none uppercase" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Highlight Badge</label>
-                <select value={badge} onChange={(e) => setBadge(e.target.value as typeof badge)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">
+                <label className="text-sm font-medium text-zinc-200 mb-2 block">Highlight Badge</label>
+                <select value={badge} onChange={(e) => setBadge(e.target.value as typeof badge)} className="w-full h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none">
                   {BADGES.map((b) => <option key={b || "none"} value={b}>{b || "None"}</option>)}
                 </select>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">Key Supplement Highlights (one per line)</label>
-              <textarea rows={3} value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none" />
+            {/* Interactive Key Supplement Highlights Builder */}
+            <div className="space-y-3">
+              <label className="text-sm font-medium text-zinc-200 mb-2 block">
+                Key Supplement Highlights
+              </label>
+
+              {highlightsText
+                .split("\n")
+                .map((l) => l.trim())
+                .filter(Boolean).length > 0 && (
+                <div className="space-y-2">
+                  {highlightsText
+                    .split("\n")
+                    .map((l) => l.trim())
+                    .filter(Boolean)
+                    .map((item, idx, arr) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl bg-[#09090B] border border-white/10 px-4 py-3 flex items-center justify-between gap-3"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#E2C275] shrink-0" />
+                        <input
+                          type="text"
+                          value={item}
+                          onChange={(e) => {
+                            const next = [...arr];
+                            next[idx] = e.target.value;
+                            setHighlightsText(next.join("\n"));
+                          }}
+                          className="flex-1 min-w-0 bg-transparent border-0 outline-none text-sm text-zinc-100 leading-relaxed"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = arr.filter((_, i) => i !== idx);
+                            setHighlightsText(next.join("\n"));
+                          }}
+                          aria-label="Remove highlight"
+                          className="p-1 text-zinc-500 hover:text-red-400 transition-colors cursor-pointer shrink-0"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={highlightInput}
+                  onChange={(e) => setHighlightInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const cleaned = highlightInput.trim();
+                      if (!cleaned) return;
+                      const current = highlightsText
+                        .split("\n")
+                        .map((l) => l.trim())
+                        .filter(Boolean);
+                      setHighlightsText([...current, cleaned].join("\n"));
+                      setHighlightInput("");
+                    }
+                  }}
+                  placeholder="Add a supplement highlight (e.g., 60g High-Quality Protein per serving)..."
+                  className="flex-1 h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cleaned = highlightInput.trim();
+                    if (!cleaned) return;
+                    const current = highlightsText
+                      .split("\n")
+                      .map((l) => l.trim())
+                      .filter(Boolean);
+                    setHighlightsText([...current, cleaned].join("\n"));
+                    setHighlightInput("");
+                  }}
+                  className="h-12 px-4 rounded-xl text-xs font-bold btn-aurafit-dark inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Highlight</span>
+                </button>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">Full Product Description</label>
-              <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none" />
+            {/* Spacious Full Product Description */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-sm font-medium text-zinc-200 block">
+                  Full Product Description
+                </label>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-mono text-zinc-500">
+                    {description.length} chars
+                  </span>
+                  {images.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={scanningAi}
+                      onClick={() => handleScanWithAi()}
+                      className="text-xs font-semibold text-[#E2C275] hover:underline disabled:opacity-50 cursor-pointer"
+                    >
+                      ✨ Re-Scan Label
+                    </button>
+                  )}
+                </div>
+              </div>
+              <textarea
+                rows={5}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Write a persuasive, athlete-focused description..."
+                className="w-full min-h-[145px] p-4 rounded-xl bg-[#09090B] border border-white/15 text-[15px] text-zinc-100 leading-relaxed focus:border-[#E2C275] focus:outline-none"
+              />
             </div>
           </div>
         </div>

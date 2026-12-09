@@ -22,11 +22,21 @@ export async function POST(request: Request) {
     const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
     const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
 
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
     if (cloudName && apiKey && apiSecret) {
+      const fileHash = crypto
+        .createHash("sha256")
+        .update(buffer)
+        .digest("hex")
+        .slice(0, 20);
+      const publicId = `img_${fileHash}`;
+      const overwrite = "true";
       const timestamp = Math.floor(Date.now() / 1000).toString();
       const transformation = "f_auto,q_auto";
       // Cloudinary signature requires parameters sorted alphabetically
-      const signatureBase = `folder=${folder}&timestamp=${timestamp}&transformation=${transformation}${apiSecret}`;
+      const signatureBase = `folder=${folder}&overwrite=${overwrite}&public_id=${publicId}&timestamp=${timestamp}&transformation=${transformation}${apiSecret}`;
       const signature = crypto
         .createHash("sha1")
         .update(signatureBase)
@@ -37,6 +47,8 @@ export async function POST(request: Request) {
       cloudForm.append("api_key", apiKey);
       cloudForm.append("timestamp", timestamp);
       cloudForm.append("folder", folder);
+      cloudForm.append("public_id", publicId);
+      cloudForm.append("overwrite", overwrite);
       cloudForm.append("transformation", transformation);
       cloudForm.append("signature", signature);
 
@@ -64,8 +76,7 @@ export async function POST(request: Request) {
     }
 
     // Local testing fallback when Cloudinary env keys are not configured yet
-    const arrayBuffer = await file.arrayBuffer();
-    const base64 = Buffer.from(arrayBuffer).toString("base64");
+    const base64 = buffer.toString("base64");
     const mime = file.type || "image/jpeg";
     return NextResponse.json({
       url: `data:${mime};base64,${base64}`,
