@@ -12,20 +12,21 @@ export async function POST(request: Request) {
       newPassword?: unknown;
     };
 
-    const rawEmail = typeof body.email === "string" ? body.email.trim() : "";
-    const cleanCode =
-      typeof body.code === "string" ? body.code.replace(/\s+/g, "") : "";
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const code =
+      typeof body.code === "string" ? body.code.trim().replace(/\s+/g, "") : "";
     const newPassword =
       typeof body.newPassword === "string" ? body.newPassword : "";
 
-    if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { error: "Please provide a valid email address." },
         { status: 400 }
       );
     }
 
-    if (!/^\d{6}$/.test(cleanCode)) {
+    if (!/^\d{6}$/.test(code)) {
       return NextResponse.json(
         { error: "Please enter the complete 6-digit verification code." },
         { status: 400 }
@@ -39,36 +40,23 @@ export async function POST(request: Request) {
       );
     }
 
-    const normalizedEmail = rawEmail.toLowerCase();
-
     const token = await prisma.passwordResetToken.findFirst({
       where: {
-        email: normalizedEmail,
+        email,
         isUsed: false,
       },
       orderBy: { createdAt: "desc" },
     });
 
-    if (!token) {
+    if (!token || token.expiresAt < new Date()) {
+      if (token) {
+        await prisma.passwordResetToken.update({
+          where: { id: token.id },
+          data: { isUsed: true },
+        });
+      }
       return NextResponse.json(
-        {
-          error:
-            "Invalid or expired verification code. Please request a new code.",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (token.expiresAt <= new Date()) {
-      await prisma.passwordResetToken.update({
-        where: { id: token.id },
-        data: { isUsed: true },
-      });
-      return NextResponse.json(
-        {
-          error:
-            "Your verification code has expired. Please request a new 6-digit code.",
-        },
+        { error: "Verification code expired. Please request a new code." },
         { status: 400 }
       );
     }
@@ -79,36 +67,23 @@ export async function POST(request: Request) {
         data: { isUsed: true },
       });
       return NextResponse.json(
-        {
-          error:
-            "Maximum verification attempts exceeded. Please request a new code.",
-        },
-        { status: 429 }
+        { error: "Too many failed attempts. Please request a new code." },
+        { status: 400 }
       );
     }
 
-    if (token.code !== cleanCode) {
+    if (token.code !== code) {
       const nextAttempts = token.attempts + 1;
-      const exhausted = nextAttempts >= MAX_ATTEMPTS;
-
       await prisma.passwordResetToken.update({
         where: { id: token.id },
         data: {
           attempts: nextAttempts,
-          ...(exhausted ? { isUsed: true } : {}),
+          ...(nextAttempts >= MAX_ATTEMPTS ? { isUsed: true } : {}),
         },
       });
-
-      const remaining = Math.max(0, MAX_ATTEMPTS - nextAttempts);
       return NextResponse.json(
-        {
-          error: exhausted
-            ? "Maximum verification attempts exceeded. Please request a new code."
-            : `Incorrect verification code. ${remaining} attempt${
-                remaining === 1 ? "" : "s"
-              } remaining.`,
-        },
-        { status: exhausted ? 429 : 400 }
+        { error: "Incorrect verification code." },
+        { status: 400 }
       );
     }
 
@@ -122,7 +97,7 @@ export async function POST(request: Request) {
 
       await tx.passwordResetToken.updateMany({
         where: {
-          userId: token.userId,
+          OR: [{ userId: token.userId }, { email }],
           isUsed: false,
         },
         data: { isUsed: true },

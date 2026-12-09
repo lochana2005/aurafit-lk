@@ -15,8 +15,17 @@ export async function GET(req: NextRequest) {
     const orderNumber = searchParams.get("orderNumber");
     const email = searchParams.get("email");
     const statusCode = searchParams.get("status");
+    const myOrders = searchParams.get("myOrders") === "true";
 
     const where: Record<string, unknown> = {};
+    if (myOrders) {
+      const session = await getServerSession();
+      if (!session) return NextResponse.json([]);
+      where.OR = [
+        { userId: session.id },
+        { customerEmail: session.email.trim().toLowerCase() },
+      ];
+    }
     if (orderNumber) where.orderNumber = orderNumber.trim().toUpperCase();
     if (email) where.customerEmail = email.trim().toLowerCase();
     if (statusCode) where.orderStatus = { code: statusCode };

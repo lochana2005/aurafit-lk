@@ -21,9 +21,9 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession();
+    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const body = await req.json();
-    const userId = session?.id || body.userId;
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const userId = session.id;
 
     const count = await prisma.address.count({ where: { userId } });
     const id = await generateNextId(prisma, ID_PREFIXES.ADDRESS);

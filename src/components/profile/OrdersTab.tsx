@@ -36,10 +36,9 @@ export default function OrdersTab() {
     let alive = true;
     async function load() {
       try {
-        const url = user?.email
-          ? `/api/orders?email=${encodeURIComponent(user.email)}`
-          : "/api/orders";
-        const res = await fetch(url);
+        const res = await fetch("/api/orders?myOrders=true", {
+          cache: "no-store",
+        });
         if (res.ok && alive) {
           const rows = await res.json();
           if (Array.isArray(rows)) {

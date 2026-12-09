@@ -21,19 +21,7 @@ export interface SavedAiStack {
 
 export const SAVED_STACKS_KEY = "aurafit_saved_stacks";
 
-export const SEEDED_SAVED_STACKS: SavedAiStack[] = [
-  {
-    id: "stack_lean_recovery",
-    name: "Lean Muscle & Recovery Stack",
-    goal: "Lean Cutting",
-    createdAt: "Saved Nov 2026",
-    items: [
-      { timing: "Post-Workout", product: MOCK_PRODUCTS[1] },
-      { timing: "Daily 5g", product: MOCK_PRODUCTS[5] },
-      { timing: "Intra-Workout", product: MOCK_PRODUCTS[9] },
-    ],
-  },
-];
+export const SEEDED_SAVED_STACKS: SavedAiStack[] = [];
 
 export default function SavedStacksTab({
   onCountChange,
@@ -43,16 +31,16 @@ export default function SavedStacksTab({
   const { addToCart, openCart } = useCart();
   const { showToast } = useToast();
 
-  const [stacks, setStacks] = useState<SavedAiStack[]>(SEEDED_SAVED_STACKS);
+  const [stacks, setStacks] = useState<SavedAiStack[]>([]);
 
   useEffect(() => {
     let alive = true;
     async function load() {
       try {
-        const res = await fetch("/api/profile/stacks");
+        const res = await fetch("/api/profile/stacks", { cache: "no-store" });
         if (res.ok && alive) {
           const rows = await res.json();
-          if (Array.isArray(rows) && rows.length > 0) {
+          if (Array.isArray(rows)) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const mapped: SavedAiStack[] = rows.map((s: any) => ({
               id: s.id,
@@ -76,21 +64,11 @@ export default function SavedStacksTab({
           }
         }
       } catch {
-        // fallback to localStorage
+        // ignore
       }
       if (alive) {
-        try {
-          const saved = window.localStorage.getItem(SAVED_STACKS_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed)) {
-              setStacks(parsed);
-              onCountChange?.(parsed.length);
-            }
-          }
-        } catch {
-          // ignore
-        }
+        setStacks([]);
+        onCountChange?.(0);
       }
     }
     load();

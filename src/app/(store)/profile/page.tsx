@@ -17,10 +17,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useWatchlist } from "@/context/WatchlistContext";
 import ProfileDetailsTab from "@/components/profile/ProfileDetailsTab";
 import WatchlistTab from "@/components/profile/WatchlistTab";
-import SavedStacksTab, {
-  SAVED_STACKS_KEY,
-  SEEDED_SAVED_STACKS,
-} from "@/components/profile/SavedStacksTab";
+import SavedStacksTab from "@/components/profile/SavedStacksTab";
 import OrdersTab from "@/components/profile/OrdersTab";
 import AddressesTab from "@/components/profile/AddressesTab";
 import VerifiedBatchesTab from "@/components/profile/VerifiedBatchesTab";
@@ -66,33 +63,42 @@ function ProfileContent() {
     setActiveTab(resolveInitialTab(tabParam));
   }
 
-  const [stacksCount, setStacksCount] = useState<number>(() => {
-    if (typeof window === "undefined") return SEEDED_SAVED_STACKS.length;
-    try {
-      const saved = window.localStorage.getItem(SAVED_STACKS_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed.length;
-      }
-    } catch {
-      // fallback
-    }
-    return SEEDED_SAVED_STACKS.length;
-  });
+  const [stacksCount, setStacksCount] = useState<number>(0);
 
-  const [batchesCount] = useState<number>(() => {
-    if (typeof window === "undefined") return 2;
-    try {
-      const saved = window.localStorage.getItem("aurafit_verified_batches");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed.length;
+  const [batchesCount, setBatchesCount] = useState<number>(0);
+
+  useEffect(() => {
+    let alive = true;
+    async function loadCounts() {
+      try {
+        const res = await fetch("/api/profile/stacks", { cache: "no-store" });
+        if (res.ok && alive) {
+          const rows = await res.json();
+          if (Array.isArray(rows)) setStacksCount(rows.length);
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // fallback
+      try {
+        const saved = window.localStorage.getItem("aurafit_verified_batches");
+        if (saved && alive) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) setBatchesCount(parsed.length);
+        }
+      } catch {
+        // ignore
+      }
     }
-    return 2;
-  });
+    if (isAuthenticated) {
+      loadCounts();
+    } else {
+      setStacksCount(0);
+      setBatchesCount(0);
+    }
+    return () => {
+      alive = false;
+    };
+  }, [isAuthenticated]);
 
   // Protect route: redirect to /login if unauthenticated
   useEffect(() => {

@@ -26,26 +26,15 @@ export function WatchlistProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isWatchlistOpen, setIsWatchlistOpen] = useState(false);
 
-  // Hydrate from MySQL (/api/profile/watchlist) when signed in, falling back to localStorage
+  // Hydrate strictly from MySQL (/api/profile/watchlist) for the signed-in user
   useEffect(() => {
     let alive = true;
     async function hydrate() {
-      let localList: Product[] = [];
       try {
-        const stored = window.localStorage.getItem(WATCHLIST_STORAGE_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) localList = parsed;
-        }
-      } catch {
-        // ignore
-      }
-
-      try {
-        const res = await fetch("/api/profile/watchlist");
+        const res = await fetch("/api/profile/watchlist", { cache: "no-store" });
         if (res.ok && alive) {
           const rows = await res.json();
-          if (Array.isArray(rows) && rows.length > 0) {
+          if (Array.isArray(rows)) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const mapped: Product[] = rows.map((w: any) => ({
               id: w.product.id,
@@ -72,11 +61,11 @@ export function WatchlistProvider({ children }: { children: React.ReactNode }) {
           }
         }
       } catch {
-        // fallback to localList
+        // ignore network errors
       }
 
       if (alive) {
-        setWatchlist(localList);
+        setWatchlist([]);
         setIsHydrated(true);
       }
     }

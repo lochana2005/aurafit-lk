@@ -103,8 +103,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+function clearCachedUserData() {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+    localStorage.removeItem("aurafit_watchlist");
+    localStorage.removeItem("aurafit_saved_stacks");
+    localStorage.removeItem("aurafit_addresses");
+    localStorage.removeItem("aurafit_verified_batches");
+  } catch {
+    // ignore
+  }
+}
+
   const login = async (email: string, password = ""): Promise<boolean> => {
     setIsLoading(true);
+    clearCachedUserData();
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -137,6 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (data: RegisterData): Promise<boolean> => {
     setIsLoading(true);
+    clearCachedUserData();
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -165,11 +180,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = () => {
     setUser(null);
-    try {
-      localStorage.removeItem(LOCAL_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
+    clearCachedUserData();
     fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   };
 

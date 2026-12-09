@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       email?: unknown;
     };
 
-    const rawEmail = typeof body.email === "string" ? body.email.trim() : "";
+    const rawEmail = String(body.email || "").trim();
     if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
       return NextResponse.json(
         { error: "Please enter a valid email address." },
@@ -28,18 +28,26 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
-      include: { status: true },
     });
 
-    // Do not leak whether an email exists or is inactive
-    if (!user || user.status.code !== "ACTIVE") {
-      return NextResponse.json(GENERIC_SUCCESS_RESPONSE, { status: 200 });
+    if (!user) {
+      return NextResponse.json(
+        { error: "No account found with this email address." },
+        { status: 404 }
+      );
     }
 
-    // Invalidate all prior unused OTPs for this user
+    if (user.statusId === "GS-SUSP" || user.statusId === "GS-INACT") {
+      return NextResponse.json(
+        { error: "This account is inactive. Please contact support." },
+        { status: 403 }
+      );
+    }
+
+    // Invalidate all prior unused OTPs for this user/email
     await prisma.passwordResetToken.updateMany({
       where: {
-        userId: user.id,
+        OR: [{ userId: user.id }, { email: normalizedEmail }],
         isUsed: false,
       },
       data: { isUsed: true },
@@ -54,7 +62,7 @@ export async function POST(request: Request) {
       data: {
         id: tokenId,
         userId: user.id,
-        email: user.email,
+        email: normalizedEmail,
         code,
         expiresAt,
         attempts: 0,

@@ -20,19 +20,7 @@ interface Address {
   isDefault: boolean;
 }
 
-const INITIAL_ADDRESSES: Address[] = [
-  {
-    id: "addr_1",
-    label: "Home / Primary Residence",
-    name: "Kasun Perera",
-    address: "No. 45/2, Galle Road, Apartment 4B",
-    city: "Kollupitiya",
-    district: "Colombo",
-    postalCode: "00300",
-    phone: "77 123 4567",
-    isDefault: true,
-  },
-];
+const INITIAL_ADDRESSES: Address[] = [];
 
 export default function AddressesTab() {
   const { user } = useAuth();
@@ -44,15 +32,15 @@ export default function AddressesTab() {
     let alive = true;
     async function load() {
       try {
-        const res = await fetch("/api/profile/addresses");
+        const res = await fetch("/api/profile/addresses", { cache: "no-store" });
         if (res.ok && alive) {
           const rows = await res.json();
-          if (Array.isArray(rows) && rows.length > 0) {
+          if (Array.isArray(rows)) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             setAddresses(rows.map((a: any) => ({
               id: a.id,
               label: a.label,
-              name: a.recipientName || user?.name || "Kasun Perera",
+              name: a.recipientName || user?.name || "",
               address: a.street,
               city: a.city,
               district: a.district,
@@ -64,18 +52,10 @@ export default function AddressesTab() {
           }
         }
       } catch {
-        // fallback to localStorage
+        // ignore
       }
       if (alive) {
-        try {
-          const saved = window.localStorage.getItem(ADDRESSES_STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed) && parsed.length > 0) setAddresses(parsed);
-          }
-        } catch {
-          // ignore
-        }
+        setAddresses([]);
       }
     }
     load();
@@ -84,7 +64,7 @@ export default function AddressesTab() {
 
   const [newAddr, setNewAddr] = useState({
     label: "Gym / Work",
-    name: user?.name || "Kasun Perera",
+    name: user?.name || "",
     address: "",
     city: "",
     district: "Colombo",
@@ -159,7 +139,7 @@ export default function AddressesTab() {
     });
     setNewAddr({
       label: "Office / Gym",
-      name: user?.name || "Kasun Perera",
+      name: user?.name || "",
       address: "",
       city: "",
       district: "Colombo",
