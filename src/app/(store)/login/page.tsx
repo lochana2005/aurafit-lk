@@ -1,14 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Mail, Lock, ArrowRight, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] flex items-center justify-center bg-[#09090B]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#E2C275]" />
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
+  );
+}
+
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectParam = searchParams.get("redirect");
+  const safeRedirect =
+    redirectParam && redirectParam.startsWith("/") ? redirectParam : "/profile";
   const { login, loginWithGoogle, isAuthenticated } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -17,12 +35,12 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // If already logged in, redirect to profile
+  // If already logged in, redirect
   React.useEffect(() => {
     if (isAuthenticated) {
-      router.push("/profile");
+      router.push(safeRedirect);
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, router, safeRedirect]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +59,7 @@ export default function LoginPage() {
     try {
       const ok = await login(email, password);
       if (ok) {
-        router.push("/profile");
+        router.push(safeRedirect);
       } else {
         setError("Invalid email or password. Try athlete@aurafit.lk / Athlete@2026.");
         setIsSubmitting(false);
@@ -58,7 +76,7 @@ export default function LoginPage() {
     try {
       const ok = await loginWithGoogle();
       if (ok) {
-        router.push("/profile");
+        router.push(safeRedirect);
       } else {
         setError("Google sign in failed. Please try again.");
         setIsSubmitting(false);

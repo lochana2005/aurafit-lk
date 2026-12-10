@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   User,
   Mail,
@@ -25,7 +25,25 @@ const FITNESS_GOALS = [
 ] as const;
 
 export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] flex items-center justify-center bg-[#09090B]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#E2C275]" />
+        </div>
+      }
+    >
+      <RegisterContent />
+    </Suspense>
+  );
+}
+
+function RegisterContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectParam = searchParams.get("redirect");
+  const safeRedirect =
+    redirectParam && redirectParam.startsWith("/") ? redirectParam : "/profile";
   const { register, loginWithGoogle, isAuthenticated } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -42,12 +60,12 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // If already logged in, redirect to profile
+  // If already logged in, redirect
   React.useEffect(() => {
     if (isAuthenticated) {
-      router.push("/profile");
+      router.push(safeRedirect);
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, router, safeRedirect]);
 
   const handleChange = (field: string, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -107,7 +125,7 @@ export default function RegisterPage() {
         password: formData.password,
       });
       if (ok) {
-        router.push("/profile");
+        router.push(safeRedirect);
       } else {
         setErrors({ form: "An account with this email may already exist or inputs are invalid." });
         setIsSubmitting(false);
@@ -122,7 +140,7 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     try {
       await loginWithGoogle();
-      router.push("/profile");
+      router.push(safeRedirect);
     } catch {
       setErrors({ form: "Google registration failed. Please try again." });
       setIsSubmitting(false);
