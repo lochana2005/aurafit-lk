@@ -12,33 +12,66 @@ export default function AuraVaultLoader({
   mode = "fullscreen",
   label = "INITIALIZING AURAFIT VAULT...",
 }: AuraVaultLoaderProps) {
-  const [mounted, setMounted] = useState(false);
-  const [splashVisible, setSplashVisible] = useState(true);
+  const [fading, setFading] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
     if (mode !== "splash") return;
-    const timer = setTimeout(() => {
-      setSplashVisible(false);
-    }, 350);
-    return () => clearTimeout(timer);
+
+    try {
+      if (sessionStorage.getItem("aurafit_vault_loaded") === "1") {
+        document.documentElement.classList.add("vault-loaded");
+        setHidden(true);
+        return;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    let cancelled = false;
+    let removeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const minDelay = new Promise<void>((resolve) => {
+      setTimeout(resolve, 2000);
+    });
+    const fontsReady =
+      typeof document !== "undefined" && document.fonts?.ready
+        ? document.fonts.ready.then(() => undefined).catch(() => undefined)
+        : Promise.resolve();
+
+    Promise.all([minDelay, fontsReady]).then(() => {
+      if (cancelled) return;
+      setFading(true);
+      try {
+        sessionStorage.setItem("aurafit_vault_loaded", "1");
+      } catch {
+        // Ignore storage errors
+      }
+      removeTimer = setTimeout(() => {
+        if (cancelled) return;
+        document.documentElement.classList.add("vault-loaded");
+        setHidden(true);
+      }, 500);
+    });
+
+    return () => {
+      cancelled = true;
+      if (removeTimer) clearTimeout(removeTimer);
+    };
   }, [mode]);
 
   if (mode === "splash") {
-    if (!mounted) return null;
+    if (hidden) return null;
     return (
-      <AnimatePresence>
-        {splashVisible && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-0 z-[9998] w-screen h-dvh bg-[#09090B]/95 backdrop-blur-md flex items-center justify-center overflow-hidden pointer-events-none select-none"
-          >
-            <VaultCore label={label} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        id="aurafit-preloader"
+        aria-hidden="true"
+        className={`fixed inset-0 z-[9999] w-screen h-dvh bg-[#09090B] flex items-center justify-center overflow-hidden select-none transition-opacity duration-500 ${
+          fading ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        <VaultCore label={label} />
+      </div>
     );
   }
 

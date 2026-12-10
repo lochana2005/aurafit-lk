@@ -3,7 +3,7 @@ import { Plus_Jakarta_Sans, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import ToastContainer from "@/components/ui/ToastContainer";
 import RouteProgressBar from "@/components/ui/RouteProgressBar";
-import VaultPreloader from "@/components/VaultPreloader";
+import AuraVaultLoader from "@/components/ui/AuraVaultLoader";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -61,7 +61,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-[#141418] text-white selection:bg-[#E2C275] selection:text-black">
-        <VaultPreloader />
+        <AuraVaultLoader mode="splash" />
         <ToastProvider>
           <AuthProvider>
             <WatchlistProvider>
