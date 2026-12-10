@@ -258,54 +258,80 @@ export default function CheckoutPage() {
       ? activePromoResult.discountAmount
       : 0;
 
+  // Resolve effective checkout details (supports Saved Address Cards + Express Checkout)
+  const getResolvedDetails = () => {
+    const activeAddress =
+      selectedAddressId && !showManualAddressForm
+        ? savedAddresses.find((a) => a.id === selectedAddressId)
+        : undefined;
+
+    return {
+      activeAddress,
+      fullName: (formData.fullName || activeAddress?.fullName || user?.name || "").trim(),
+      email: (formData.email || user?.email || "").trim(),
+      phone: (
+        formData.phone ||
+        formatLocalPhone(activeAddress?.phone || user?.phone || user?.whatsapp) ||
+        ""
+      ).trim(),
+      address: (activeAddress ? getAddressStreet(activeAddress) : formData.address).trim(),
+      apartment: (activeAddress ? activeAddress.addressLine2 || "" : formData.apartment).trim(),
+      city: (activeAddress?.city || formData.city).trim(),
+      district: (activeAddress?.district || formData.district).trim(),
+      postalCode: (activeAddress?.postalCode || formData.postalCode || "00000").trim(),
+    };
+  };
+
   // Form Validation
   const validateForm = () => {
+    const resolved = getResolvedDetails();
     const errors: Partial<Record<keyof CheckoutFormData, string>> = {};
 
-    if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
+    if (!resolved.fullName || resolved.fullName.length < 2) {
       errors.fullName = "Please enter your full name";
     }
 
-    if (
-      !formData.email.trim() ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
-    ) {
+    if (!resolved.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resolved.email)) {
       errors.email = "Please enter a valid email address";
     }
 
-    const cleanPhone = formData.phone.replace(/\D/g, "");
+    const cleanPhone = resolved.phone.replace(/\D/g, "");
     if (!cleanPhone || cleanPhone.length < 9) {
       errors.phone = "Please enter a valid 9-digit mobile number";
     }
 
-    if (!formData.address.trim()) {
+    if (!resolved.address) {
       errors.address = "Please enter your delivery street address";
     }
 
-    if (!formData.city.trim()) {
+    if (!resolved.city) {
       errors.city = "Please enter your city/town";
     }
 
-    if (!formData.district) {
+    if (!resolved.district) {
       errors.district = "Please select your district";
     }
 
-    if (!formData.postalCode.trim()) {
-      errors.postalCode = "Please enter your postal code";
-    }
-
     setFormErrors(errors);
+    const firstError = Object.values(errors)[0];
+    if (firstError) {
+      showToast({
+        type: "error",
+        title: "Missing Delivery Details",
+        subtitle: firstError,
+      });
+    }
     return Object.keys(errors).length === 0;
   };
 
   // Order Submission Handler
   const handleSubmitOrder = async () => {
     if (!validateForm()) {
-      // Scroll to top of form
       window.scrollTo({ top: 100, behavior: "smooth" });
       return;
     }
 
+    const resolved = getResolvedDetails();
     setIsSubmitting(true);
 
     const baseTotal = Math.max(0, subtotal - discountAmount + shippingFee);
@@ -322,15 +348,15 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customerName: formData.fullName,
-          customerPhone: formData.phone,
-          customerEmail: formData.email,
-          deliveryAddress: formData.apartment
-            ? `${formData.address}, ${formData.apartment}`
-            : formData.address,
-          city: formData.city,
-          district: formData.district,
-          postalCode: formData.postalCode,
+          customerName: resolved.fullName,
+          customerPhone: resolved.phone,
+          customerEmail: resolved.email,
+          deliveryAddress: resolved.apartment
+            ? `${resolved.address}, ${resolved.apartment}`
+            : resolved.address,
+          city: resolved.city,
+          district: resolved.district,
+          postalCode: resolved.postalCode,
           deliveryNote: formData.notes,
           paymentMethod:
             paymentMethod === "koko"
