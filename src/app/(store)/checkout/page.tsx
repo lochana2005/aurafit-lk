@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ShoppingBag, Lock, ChevronRight, MapPin } from "lucide-react";
+import { ShoppingBag, Lock, ChevronRight, MapPin, UserCheck, Plus, CheckCircle2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -19,12 +19,20 @@ const STANDARD_SHIPPING_FEE = 450;
 interface SavedAddress {
   id: string;
   label?: string;
-  addressLine1: string;
+  fullName?: string;
+  phone?: string;
+  street?: string;
+  address?: string;
+  addressLine1?: string;
   addressLine2?: string | null;
   city: string;
   district: string;
   postalCode?: string | null;
   isDefault?: boolean;
+}
+
+function getAddressStreet(addr: SavedAddress): string {
+  return addr.street || addr.addressLine1 || addr.address || "";
 }
 
 function formatLocalPhone(raw?: string | null): string {
@@ -49,6 +57,9 @@ export default function CheckoutPage() {
 
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [showRecipientForm, setShowRecipientForm] = useState(false);
+  const [showManualAddressForm, setShowManualAddressForm] = useState(false);
+  const [saveNewAddress, setSaveNewAddress] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState<CheckoutFormData>({
@@ -105,12 +116,13 @@ export default function CheckoutPage() {
             setSavedAddresses(list);
             const def = list.find((a) => a.isDefault) || list[0];
             setSelectedAddressId(def.id);
+            setShowManualAddressForm(false);
             setFormData((prev) =>
               prev.address
                 ? prev
                 : {
                     ...prev,
-                    address: def.addressLine1 || "",
+                    address: getAddressStreet(def),
                     apartment: def.addressLine2 || "",
                     city: def.city || "",
                     district: def.district || "",
@@ -164,13 +176,27 @@ export default function CheckoutPage() {
 
   const handleSelectSavedAddress = (addr: SavedAddress) => {
     setSelectedAddressId(addr.id);
+    setShowManualAddressForm(false);
     setFormData((prev) => ({
       ...prev,
-      address: addr.addressLine1 || "",
+      address: getAddressStreet(addr),
       apartment: addr.addressLine2 || "",
       city: addr.city || "",
       district: addr.district || "",
       postalCode: addr.postalCode || "",
+    }));
+  };
+
+  const handleUseDifferentAddress = () => {
+    setSelectedAddressId(null);
+    setShowManualAddressForm(true);
+    setFormData((prev) => ({
+      ...prev,
+      address: "",
+      apartment: "",
+      city: "",
+      district: "",
+      postalCode: "",
     }));
   };
 
@@ -563,46 +589,136 @@ export default function CheckoutPage() {
                 {/* =========================================================================
                     LEFT COLUMN (7 COLS): CONTACT, DELIVERY & PAYMENT SELECTOR
                     ========================================================================= */}
-                <div className="lg:col-span-7 space-y-8">
-                  {savedAddresses.length > 0 && (
-                    <div className="rounded-2xl bg-[#111115] border border-white/10 p-4">
-                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#E2C275] mb-3">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>Saved Delivery Addresses</span>
+                <div className="lg:col-span-7 space-y-6 order-2 lg:order-1 pb-24 lg:pb-12">
+                  {/* Compact Account Strip for Logged-In Users */}
+                  {user && (
+                    <div className="rounded-xl bg-[#111115] border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                        <UserCheck className="w-4 h-4 text-[#E2C275] shrink-0" />
+                        <span className="font-semibold text-white">
+                          Ordering as {formData.fullName || user.name}
+                        </span>
+                        <span className="text-zinc-500">•</span>
+                        <span className="text-zinc-400">{formData.email || user.email}</span>
+                        {formData.phone && (
+                          <>
+                            <span className="text-zinc-500">•</span>
+                            <span className="text-zinc-400">+94 {formData.phone}</span>
+                          </>
+                        )}
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowRecipientForm((prev) => !prev)}
+                        className="text-xs font-bold uppercase tracking-wider text-[#E2C275] hover:text-[#F3DC9B] transition-colors cursor-pointer"
+                      >
+                        {showRecipientForm ? "Hide Recipient" : "Change Recipient"}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* 1. SELECT DELIVERY ADDRESS */}
+                  {user && savedAddresses.length > 0 && (
+                    <div className="rounded-2xl bg-[#111115] border border-white/10 p-5 sm:p-6 space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-[#E2C275]" />
+                          <h2 className="font-heading text-base sm:text-lg font-extrabold uppercase tracking-wider text-white">
+                            1. Select Delivery Address
+                          </h2>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                         {savedAddresses.map((addr) => {
-                          const isSelected = selectedAddressId === addr.id;
+                          const isSelected = selectedAddressId === addr.id && !showManualAddressForm;
+                          const streetLine = getAddressStreet(addr);
                           return (
                             <button
                               key={addr.id}
                               type="button"
                               onClick={() => handleSelectSavedAddress(addr)}
-                              className={`px-3 py-2 rounded-xl text-left text-xs border transition-colors cursor-pointer ${
+                              className={`rounded-xl p-4 text-left border transition-colors cursor-pointer flex flex-col justify-between gap-2 ${
                                 isSelected
-                                  ? "bg-[#E2C275]/15 border-[#E2C275] text-white"
-                                  : "bg-[#09090B] border-white/10 text-zinc-400 hover:border-white/25 hover:text-zinc-200"
+                                  ? "border-[#E2C275] bg-[#E2C275]/8"
+                                  : "border-white/10 bg-[#09090B] hover:border-white/25"
                               }`}
                             >
-                              <span className="font-bold block text-[11px] uppercase tracking-wider text-[#E2C275]">
-                                {addr.label || "Saved Address"}
-                              </span>
-                              <span className="line-clamp-1">
-                                {addr.addressLine1}, {addr.city}
-                              </span>
+                              <div className="flex items-center justify-between gap-2 w-full">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#E2C275]">
+                                    {addr.label || "HOME"}
+                                  </span>
+                                  {addr.isDefault && (
+                                    <span className="px-2 py-0.5 rounded-full bg-[#E2C275]/15 border border-[#E2C275]/35 text-[9px] font-bold uppercase tracking-wider text-[#E2C275]">
+                                      DEFAULT
+                                    </span>
+                                  )}
+                                </div>
+                                {isSelected ? (
+                                  <CheckCircle2 className="w-4 h-4 text-[#E2C275] shrink-0" />
+                                ) : (
+                                  <span className="w-4 h-4 rounded-full border border-white/25 shrink-0" />
+                                )}
+                              </div>
+
+                              <div className="text-xs text-zinc-300 space-y-0.5">
+                                <p className="font-semibold text-white">
+                                  {addr.fullName || formData.fullName || user.name}
+                                </p>
+                                {streetLine && <p className="text-zinc-300">{streetLine}</p>}
+                                <p className="text-zinc-400">
+                                  {[addr.city, addr.district].filter(Boolean).join(", ")}
+                                </p>
+                                {(addr.phone || formData.phone) && (
+                                  <p className="text-zinc-500 pt-0.5">
+                                    {addr.phone || `+94 ${formData.phone}`}
+                                  </p>
+                                )}
+                              </div>
                             </button>
                           );
                         })}
+
+                        <button
+                          type="button"
+                          onClick={handleUseDifferentAddress}
+                          className={`rounded-xl p-4 text-left border border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center gap-2 min-h-[120px] ${
+                            showManualAddressForm
+                              ? "border-[#E2C275] bg-[#E2C275]/8 text-[#E2C275]"
+                              : "border-white/20 bg-[#09090B]/60 text-zinc-400 hover:border-[#E2C275]/60 hover:text-[#E2C275]"
+                          }`}
+                        >
+                          <Plus className="w-5 h-5" />
+                          <span className="text-xs font-bold uppercase tracking-wider text-center">
+                            + Deliver to a Different Address
+                          </span>
+                        </button>
                       </div>
                     </div>
                   )}
 
-                  {/* Step 1 & 2: Contact Info & Delivery Address */}
-                  <CheckoutForm
-                    formData={formData}
-                    onChange={handleFormChange}
-                    errors={formErrors}
-                  />
+                  {/* Manual Contact & Address Form (shown when guest, no saved addresses, Change Recipient, or Different Address) */}
+                  {(!user || savedAddresses.length === 0 || showRecipientForm || showManualAddressForm) && (
+                    <div className="space-y-4">
+                      <CheckoutForm
+                        formData={formData}
+                        onChange={handleFormChange}
+                        errors={formErrors}
+                      />
+                      {user && showManualAddressForm && (
+                        <label className="flex items-center gap-2.5 px-1 text-xs text-zinc-300 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={saveNewAddress}
+                            onChange={(e) => setSaveNewAddress(e.target.checked)}
+                            className="w-4 h-4 rounded border-white/20 bg-[#09090B] accent-[#E2C275]"
+                          />
+                          <span>Save this address to my Vault for future express orders</span>
+                        </label>
+                      )}
+                    </div>
+                  )}
 
                 {/* Step 3: Payment Method */}
                 <PaymentSelector
@@ -610,12 +726,32 @@ export default function CheckoutPage() {
                   onSelectMethod={setPaymentMethod}
                   subtotal={subtotal}
                 />
+
+                {/* Mobile-Only Final Checkout Bar */}
+                <div className="lg:hidden rounded-2xl bg-[#111115] border border-[#E2C275]/35 p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                      TOTAL DUE
+                    </span>
+                    <span className="text-xl font-extrabold text-[#E2C275]">
+                      Rs. {Math.max(0, subtotal + shippingFee - discountAmount).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={handleSubmitOrder}
+                    className="w-full h-12 rounded-xl bg-gradient-to-r from-[#E2C275] to-[#C8A34E] text-[#09090B] text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    {isSubmitting ? "PROCESSING ORDER..." : "PLACE ORDER"}
+                  </button>
+                </div>
               </div>
 
               {/* =========================================================================
                   RIGHT COLUMN (5 COLS): STICKY ORDER SUMMARY
                   ========================================================================= */}
-              <div className="lg:col-span-5 lg:sticky lg:top-40 lg:self-start">
+              <div className="lg:col-span-5 lg:sticky lg:top-40 lg:self-start order-1 lg:order-2">
                 <CheckoutSummary
                   items={items}
                   subtotal={subtotal}
