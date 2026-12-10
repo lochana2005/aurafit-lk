@@ -28,12 +28,14 @@ import { DealCardSkeleton } from "@/components/ui/PremiumSkeletons";
 
 const SSR_ANCHOR_MS = Date.parse("2026-11-29T00:00:00");
 
-export default function FlashDealsSection() {
-  const { offers, combos, products, isStorefrontOffersVisible, isHydrated } = useAdmin();
-  const { addToCart } = useCart();
-  const { showToast } = useToast();
+const OfferCountdown = React.memo(function OfferCountdown({
+  expiresAt,
+  variant = "full",
+}: {
+  expiresAt: string;
+  variant?: "compact" | "full";
+}) {
   const [nowMs, setNowMs] = useState<number>(SSR_ANCHOR_MS);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     const syncTimer = setTimeout(() => setNowMs(Date.now()), 0);
@@ -46,6 +48,70 @@ export default function FlashDealsSection() {
     };
   }, []);
 
+  const countdown = getCountdownParts(expiresAt, nowMs);
+
+  if (variant === "compact") {
+    return (
+      <div className="grid grid-cols-4 gap-1.5 max-w-[240px]">
+        {[
+          { label: "D", val: countdown.days },
+          { label: "H", val: countdown.hours },
+          { label: "M", val: countdown.minutes },
+          { label: "S", val: countdown.seconds },
+        ].map((u) => (
+          <div
+            key={u.label}
+            className="py-1.5 px-1 rounded-lg bg-[#09090B] border border-[#d4af37]/25 text-center font-mono text-xs font-black text-[#d4af37]"
+          >
+            {u.val}
+            <span className="text-[9px] text-zinc-500 ml-0.5">{u.label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 flex items-center gap-1">
+        <Clock className="w-3 h-3 text-[#d4af37]" />
+        <span>Ends In</span>
+      </span>
+      <div className="grid grid-cols-4 gap-2 max-w-xs">
+        {[
+          { label: "DAYS", val: countdown.days },
+          { label: "HRS", val: countdown.hours },
+          { label: "MIN", val: countdown.minutes },
+          { label: "SEC", val: countdown.seconds },
+        ].map((unit) => (
+          <div
+            key={unit.label}
+            className="py-2 px-1 rounded-xl bg-[#09090B] border border-[#d4af37]/25 text-center"
+          >
+            <div className="text-sm sm:text-base font-mono font-black text-[#d4af37] leading-none">
+              {unit.val}
+            </div>
+            <div className="text-[9px] font-mono text-zinc-500 mt-1">
+              {unit.label}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+export default function FlashDealsSection() {
+  const { offers, combos, products, isStorefrontOffersVisible, isHydrated } = useAdmin();
+  const { addToCart } = useCart();
+  const { showToast } = useToast();
+  const [mountNowMs, setMountNowMs] = useState<number>(SSR_ANCHOR_MS);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMountNowMs(Date.now());
+  }, []);
+
   if (!isHydrated) {
     return (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -56,7 +122,7 @@ export default function FlashDealsSection() {
 
   if (!isStorefrontOffersVisible) return null;
 
-  const liveOffers = offers.filter((o) => getOfferStatus(o, nowMs) === "LIVE");
+  const liveOffers = offers.filter((o) => getOfferStatus(o, mountNowMs) === "LIVE");
   const liveCombos = combos.filter((c) => c.isActive);
 
   if (liveOffers.length === 0 && liveCombos.length === 0) return null;
@@ -137,15 +203,11 @@ export default function FlashDealsSection() {
               customItems.reduce((s, i) => s + (i.retailValueLkr || 0), 0);
             const regularTotal = combo.regularPrice ?? autoRegularTotal;
             const savings = Math.max(0, regularTotal - combo.bundlePrice);
-            const countdown =
-              combo.showCountdown && combo.endDate
-                ? getCountdownParts(combo.endDate, nowMs)
-                : null;
 
             return (
               <div
                 key={combo.id}
-                className="group relative bg-[#111115] border border-[#d4af37]/35 hover:border-[#d4af37]/70 rounded-2xl overflow-hidden shadow-[0_0_32px_rgba(212,175,55,0.08)] transition-all duration-300 grid grid-cols-1 sm:grid-cols-12"
+                className="group relative bg-[#111115] border border-[#d4af37]/35 hover:border-[#d4af37]/70 rounded-2xl overflow-hidden shadow-[0_0_32px_rgba(212,175,55,0.08)] transition-colors duration-300 grid grid-cols-1 sm:grid-cols-12"
               >
                 {/* Artwork */}
                 <div className="sm:col-span-5 relative min-h-[210px] bg-gradient-to-br from-[#191610] via-[#131318] to-[#09090B] flex items-center justify-center p-5 border-b sm:border-b-0 sm:border-r border-white/[0.08]">
@@ -217,25 +279,8 @@ export default function FlashDealsSection() {
                     </ul>
                   </div>
 
-                  {countdown && (
-                    <div className="grid grid-cols-4 gap-1.5 max-w-[240px]">
-                      {[
-                        { label: "D", val: countdown.days },
-                        { label: "H", val: countdown.hours },
-                        { label: "M", val: countdown.minutes },
-                        { label: "S", val: countdown.seconds },
-                      ].map((u) => (
-                        <div
-                          key={u.label}
-                          className="py-1.5 px-1 rounded-lg bg-[#09090B] border border-[#d4af37]/25 text-center font-mono text-xs font-black text-[#d4af37]"
-                        >
-                          {u.val}
-                          <span className="text-[9px] text-zinc-500 ml-0.5">
-                            {u.label}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                  {combo.showCountdown && combo.endDate && (
+                    <OfferCountdown expiresAt={combo.endDate} variant="compact" />
                   )}
 
                   {/* Pricing & CTA */}
@@ -275,13 +320,12 @@ export default function FlashDealsSection() {
           } gap-6`}
         >
           {liveOffers.map((offer) => {
-            const countdown = getCountdownParts(offer.endDate, nowMs);
             const isCopied = copiedId === offer.id;
 
             return (
               <div
                 key={offer.id}
-                className="group relative bg-[#111115] border border-[#d4af37]/30 hover:border-[#d4af37]/65 rounded-2xl overflow-hidden shadow-[0_0_32px_rgba(212,175,55,0.08)] transition-all duration-300 grid grid-cols-1 sm:grid-cols-12"
+                className="group relative bg-[#111115] border border-[#d4af37]/30 hover:border-[#d4af37]/65 rounded-2xl overflow-hidden shadow-[0_0_32px_rgba(212,175,55,0.08)] transition-colors duration-300 grid grid-cols-1 sm:grid-cols-12"
               >
                 <div className="sm:col-span-5 relative min-h-[210px] bg-gradient-to-br from-[#191610] via-[#131318] to-[#09090B] flex items-center justify-center p-5 border-b sm:border-b-0 sm:border-r border-white/[0.08] overflow-hidden">
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.16),transparent_68%)] pointer-events-none" />
@@ -319,33 +363,8 @@ export default function FlashDealsSection() {
                     </p>
                   </div>
 
-                  {offer.showCountdown && (
-                    <div className="space-y-1.5">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-[#d4af37]" />
-                        <span>Ends In</span>
-                      </span>
-                      <div className="grid grid-cols-4 gap-2 max-w-xs">
-                        {[
-                          { label: "DAYS", val: countdown.days },
-                          { label: "HRS", val: countdown.hours },
-                          { label: "MIN", val: countdown.minutes },
-                          { label: "SEC", val: countdown.seconds },
-                        ].map((unit) => (
-                          <div
-                            key={unit.label}
-                            className="py-2 px-1.5 rounded-lg bg-[#09090B] border border-[#d4af37]/25 text-center"
-                          >
-                            <span className="block font-mono text-sm sm:text-base font-black text-[#d4af37] leading-none">
-                              {unit.val}
-                            </span>
-                            <span className="block text-[9px] font-mono text-zinc-500 mt-1 tracking-wider">
-                              {unit.label}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                  {offer.showCountdown && offer.endDate && (
+                    <OfferCountdown expiresAt={offer.endDate} variant="full" />
                   )}
 
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">

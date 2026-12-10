@@ -657,9 +657,7 @@ body {
   min-height: 100%;
 }
 
-html.vault-loaded #aurafit-preloader {
-  display: none !important;
-}
+
 
 @keyframes auraPreloadBar {
   0% {

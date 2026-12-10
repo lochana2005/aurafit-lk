@@ -18,40 +18,36 @@ export default function AuraVaultLoader({
   useEffect(() => {
     if (mode !== "splash") return;
 
-    try {
-      if (sessionStorage.getItem("aurafit_vault_loaded") === "1") {
-        document.documentElement.classList.add("vault-loaded");
-        setHidden(true);
-        return;
-      }
-    } catch {
-      // Ignore storage errors
-    }
-
     let cancelled = false;
     let removeTimer: ReturnType<typeof setTimeout> | undefined;
 
     const minDelay = new Promise<void>((resolve) => {
-      setTimeout(resolve, 2000);
+      setTimeout(resolve, 1800);
     });
-    const fontsReady =
-      typeof document !== "undefined" && document.fonts?.ready
-        ? document.fonts.ready.then(() => undefined).catch(() => undefined)
-        : Promise.resolve();
 
-    Promise.all([minDelay, fontsReady]).then(() => {
+    const pageLoaded = new Promise<void>((resolve) => {
+      if (typeof document === "undefined" || document.readyState === "complete") {
+        resolve();
+        return;
+      }
+      const onLoad = () => {
+        window.removeEventListener("load", onLoad);
+        resolve();
+      };
+      window.addEventListener("load", onLoad, { once: true });
+    });
+
+    const maxCap = new Promise<void>((resolve) => {
+      setTimeout(resolve, 3500);
+    });
+
+    Promise.race([Promise.all([minDelay, pageLoaded]), maxCap]).then(() => {
       if (cancelled) return;
       setFading(true);
-      try {
-        sessionStorage.setItem("aurafit_vault_loaded", "1");
-      } catch {
-        // Ignore storage errors
-      }
       removeTimer = setTimeout(() => {
         if (cancelled) return;
-        document.documentElement.classList.add("vault-loaded");
         setHidden(true);
-      }, 500);
+      }, 400);
     });
 
     return () => {
@@ -66,7 +62,7 @@ export default function AuraVaultLoader({
       <div
         id="aurafit-preloader"
         aria-hidden="true"
-        className={`fixed inset-0 z-[9999] w-screen h-dvh bg-[#09090B] flex items-center justify-center overflow-hidden select-none transition-opacity duration-500 ${
+        className={`fixed inset-0 z-[9999] w-screen h-dvh bg-[#09090B] flex items-center justify-center overflow-hidden select-none transition-opacity duration-400 ${
           fading ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >

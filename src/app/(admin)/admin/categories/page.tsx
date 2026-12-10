@@ -21,7 +21,10 @@ import {
 import { useAdmin, AdminCategory } from "@/context/AdminContext";
 import { useToast } from "@/context/ToastContext";
 import { uploadImageFile } from "@/lib/uploadImage";
-import { normalizeTransparentArtwork } from "@/lib/imageNormalize";
+import {
+  downscaleImageFile,
+  normalizeTransparentArtwork,
+} from "@/lib/imageNormalize";
 
 export default function AdminCategoriesPage() {
   const {
@@ -165,7 +168,10 @@ export default function AdminCategoriesPage() {
         });
       }
 
-      const normalizedBlob = await normalizeTransparentArtwork(resultBlob, 400, 0.14);
+      const normalizedBlob = await normalizeTransparentArtwork(resultBlob, {
+        outputSize: 512,
+        paddingRatio: 0.06,
+      });
       const processed = new File([normalizedBlob], "category-nobg.png", {
         type: "image/png",
       });
@@ -277,14 +283,14 @@ export default function AdminCategoriesPage() {
             </span>
 
             <div className="group flex flex-col items-center cursor-pointer select-none py-2">
-              <div className="relative w-32 h-32 flex items-center justify-center overflow-visible">
+              <div className="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center shrink-0 overflow-visible">
                 {/* Metallic Pedestal Disc */}
-                <div className="w-26 h-26 rounded-full relative overflow-hidden bg-gradient-to-b from-[#1C1C22] to-[#111115] border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_10px_25px_rgba(0,0,0,0.8)] transition-all duration-500 ease-out group-hover:border-[#F3DC9B] group-hover:scale-105 group-hover:shadow-[0_16px_40px_rgba(226,194,117,0.42)]">
+                <div className="pointer-events-none absolute inset-0 m-auto w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gradient-to-b from-[#1C1C22] to-[#111115] border border-white/10 transition-transform duration-300 ease-out group-hover:scale-105 group-hover:border-[#F3DC9B]">
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-[#F3DC9B] via-[#E2C275] to-[#B8943E]" />
                   <div className="pointer-events-none absolute -inset-full rotate-45 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                 </div>
                 {/* Studio Floor Contact Shadow */}
-                <div className="pointer-events-none absolute z-[5] bottom-2 w-20 h-3.5 rounded-full bg-black/85 blur-[5px] transition-all duration-500 group-hover:w-16 group-hover:opacity-60 group-hover:bg-black/90" />
+                <div className="pointer-events-none absolute z-[5] bottom-2 left-1/2 -translate-x-1/2 w-20 h-3.5 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.88)_0%,transparent_72%)]" />
                 {/* Hero-Scale 3D Pop-Out Artwork */}
                 <div className="relative z-10 flex items-center justify-center pointer-events-none">
                   {image ? (
@@ -292,7 +298,7 @@ export default function AdminCategoriesPage() {
                     <img
                       src={image}
                       alt={name || "Category preview"}
-                      className="w-28 h-28 object-contain transition-all duration-500 ease-out group-hover:scale-[1.16] group-hover:-translate-y-2.5 drop-shadow-[0_16px_22px_rgba(0,0,0,0.92)]"
+                      className="w-28 h-28 sm:w-32 sm:h-32 max-w-[112px] max-h-[112px] sm:max-w-[128px] sm:max-h-[128px] object-contain transform-gpu transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-2"
                     />
                   ) : (
                     <div className="flex flex-col items-center gap-1 text-zinc-500 group-hover:text-[#09090B]">

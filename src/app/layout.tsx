@@ -51,15 +51,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${plusJakartaSans.variable} ${barlowCondensed.variable} dark h-full antialiased`}
-      suppressHydrationWarning
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem('aurafit_vault_loaded')==='1')document.documentElement.classList.add('vault-loaded');}catch(e){}`,
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col bg-[#141418] text-white selection:bg-[#E2C275] selection:text-black">
         <AuraVaultLoader mode="splash" />
         <ToastProvider>

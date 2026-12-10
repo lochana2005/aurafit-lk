@@ -1,15 +1,78 @@
 "use client";
 
 /**
- * Trims empty transparent margins around a subject (alpha > 15) and redraws it
- * centered inside a uniform `targetSize x targetSize` transparent PNG canvas.
+ * Downscales oversized images proportionally using high-quality canvas smoothing
+ * so AI background removal and uploads stay fast and memory-safe.
+ */
+export async function downscaleImageFile(
+  file: File | Blob,
+  maxDimension = 1200
+): Promise<Blob> {
+  if (typeof window === "undefined") return file;
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("Failed to load image for downscaling"));
+      img.src = objectUrl;
+    });
+
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    if (!srcW || !srcH || (srcW <= maxDimension && srcH <= maxDimension)) {
+      return file;
+    }
+
+    const scale = Math.min(maxDimension / srcW, maxDimension / srcH);
+    const outW = Math.round(srcW * scale);
+    const outH = Math.round(srcH * scale);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, outW, outH);
+
+    const mimeType = file.type === "image/png" ? "image/png" : "image/webp";
+    const resized = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), mimeType, 0.92)
+    );
+    return resized ?? file;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export interface NormalizeArtworkOptions {
+  outputSize?: number;
+  paddingRatio?: number;
+}
+
+/**
+ * Trims empty transparent margins around a subject (alpha > 12) and redraws it
+ * centered inside a uniform `outputSize x outputSize` transparent PNG canvas.
  */
 export async function normalizeTransparentArtwork(
   blob: Blob,
-  targetSize = 400,
-  paddingRatio = 0.05
+  targetSizeOrOptions: number | NormalizeArtworkOptions = 512,
+  legacyPaddingRatio = 0.06
 ): Promise<Blob> {
   if (typeof window === "undefined") return blob;
+
+  const targetSize =
+    typeof targetSizeOrOptions === "number"
+      ? targetSizeOrOptions
+      : targetSizeOrOptions.outputSize ?? 512;
+  const paddingRatio =
+    typeof targetSizeOrOptions === "number"
+      ? legacyPaddingRatio
+      : targetSizeOrOptions.paddingRatio ?? 0.06;
 
   const objectUrl = URL.createObjectURL(blob);
   try {

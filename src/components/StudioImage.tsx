@@ -35,8 +35,11 @@ const KNOWN_AVAILABLE_IMAGES = new Set([
   "/images/products/platinum-creatine.png",
 ]);
 
+const FAILED_IMAGE_URLS = new Set<string>();
+
 function isAssetAvailable(src?: string): boolean {
   if (!src) return false;
+  if (FAILED_IMAGE_URLS.has(src)) return false;
   // External URLs or inline data URIs are handled dynamically
   if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("data:")) {
     return true;
@@ -133,8 +136,13 @@ export default function StudioImage({
         height={fill ? undefined : height}
         sizes={sizes || (fill ? "100vw" : undefined)}
         priority={priority}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
         unoptimized={unoptimized}
-        onError={() => setHasError(true)}
+        onError={() => {
+          if (src) FAILED_IMAGE_URLS.add(src);
+          setHasError(true);
+        }}
         onLoad={() => setIsLoaded(true)}
         className={`transition-opacity duration-300 ${
           isLoaded ? "opacity-100" : "opacity-90"

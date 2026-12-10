@@ -230,7 +230,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               background:
                 "radial-gradient(circle at 50% 52%, rgba(226,194,117,0.45) 0%, rgba(226,194,117,0.16) 40%, transparent 72%)",
             }}
-            className="pointer-events-none absolute inset-0 z-0 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 ease-out"
+            className="pointer-events-none absolute inset-0 z-0 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-110 transition-opacity duration-300 ease-out"
           />
 
           {/* Layer 2 (z-0): Radiating Sunburst Light Rays Behind Tub */}
@@ -244,7 +244,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               WebkitMaskImage:
                 "radial-gradient(circle at 50% 52%, black 18%, transparent 68%)",
             }}
-            className="pointer-events-none absolute -inset-6 z-0 opacity-0 scale-75 rotate-0 group-hover:opacity-90 group-hover:scale-105 group-hover:rotate-12 transition-all duration-700 ease-out"
+            className="pointer-events-none absolute -inset-6 z-0 opacity-0 scale-75 rotate-0 group-hover:opacity-90 group-hover:scale-105 group-hover:rotate-12 transition-transform duration-500 ease-out"
           />
 
           {/* Layer 3 (z-10): Foreground Transparent Supplement Image */}
@@ -256,7 +256,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
               objectFit="contain"
               fallbackLabel={product.name}
-              className="p-3 transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-y-1 drop-shadow-[0_14px_22px_rgba(0,0,0,0.85)]"
+              className="p-3 transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-translate-y-1"
             />
           </div>
 
@@ -285,8 +285,8 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           </div>
 
           {/* Centered Hover Action Pill */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-            <span className="bg-[#09090B]/85 backdrop-blur-md border border-[#E2C275]/60 text-[#E2C275] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full shadow-lg">
+          <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-opacity duration-200">
+            <span className="bg-[#0B0B0E]/95 border border-[#E2C275]/60 text-[#E2C275] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full shadow-lg">
               VIEW SUPPLEMENT →
             </span>
           </div>

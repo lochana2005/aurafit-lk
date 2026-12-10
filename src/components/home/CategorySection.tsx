@@ -235,9 +235,9 @@ export default function CategorySection() {
             className="group flex flex-col items-center text-center cursor-pointer select-none py-2"
           >
             {/* 3D Luxury Vault Stage */}
-            <div className="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center overflow-visible">
+            <div className="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center shrink-0 overflow-visible">
               {/* Layer 1 (z-0): Metallic Pedestal Disc */}
-              <div className="w-26 h-26 sm:w-30 sm:h-30 rounded-full relative overflow-hidden bg-gradient-to-b from-[#1C1C22] to-[#111115] border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_10px_25px_rgba(0,0,0,0.8)] transition-all duration-500 ease-out group-hover:border-[#F3DC9B] group-hover:scale-105 group-hover:shadow-[0_16px_40px_rgba(226,194,117,0.42)]">
+              <div className="pointer-events-none absolute inset-0 m-auto w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gradient-to-b from-[#1C1C22] to-[#111115] border border-white/10 transition-transform duration-300 ease-out group-hover:scale-105 group-hover:border-[#F3DC9B]">
                 {/* Solid Metallic Gold Hover Fill */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-[#F3DC9B] via-[#E2C275] to-[#B8943E]" />
                 {/* Diagonal Specular Sheen Sweep */}
@@ -245,11 +245,11 @@ export default function CategorySection() {
               </div>
 
               {/* Layer 2 (z-[5]): Studio Floor Contact Shadow */}
-              <div className="pointer-events-none absolute z-[5] bottom-2 sm:bottom-2.5 w-20 h-3.5 rounded-full bg-black/85 blur-[5px] transition-all duration-500 group-hover:w-16 group-hover:opacity-60 group-hover:bg-black/90" />
+              <div className="pointer-events-none absolute z-[5] bottom-2 left-1/2 -translate-x-1/2 w-20 h-3.5 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.88)_0%,transparent_72%)]" />
 
               {/* Layer 3 (z-10): Hero-Scale 3D Pop-Out Supplement Artwork */}
               {!cat.image || failedImages[cat.id] ? (
-                <div className="relative z-10 pointer-events-none transition-all duration-500 ease-out group-hover:scale-[1.16] group-hover:-translate-y-2.5">
+                <div className="relative z-10 pointer-events-none transform-gpu transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-2">
                   <SupplementClusterSVG item={cat} />
                 </div>
               ) : (
@@ -257,10 +257,12 @@ export default function CategorySection() {
                 <img
                   src={cat.image}
                   alt={cat.name}
+                  loading="lazy"
+                  decoding="async"
                   onError={() =>
                     setFailedImages((prev) => ({ ...prev, [cat.id]: true }))
                   }
-                  className="relative z-10 w-28 h-28 sm:w-32 sm:h-32 object-contain pointer-events-none transition-all duration-500 ease-out group-hover:scale-[1.16] group-hover:-translate-y-2.5 drop-shadow-[0_16px_22px_rgba(0,0,0,0.92)]"
+                  className="relative z-10 w-28 h-28 sm:w-32 sm:h-32 max-w-[112px] max-h-[112px] sm:max-w-[128px] sm:max-h-[128px] object-contain pointer-events-none transform-gpu transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-2"
                 />
               )}
             </div>
