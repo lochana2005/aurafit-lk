@@ -408,6 +408,25 @@ export default function WhatsAppSettingsPanel() {
           </div>
         )}
 
+        {/* Customer Support Contact WhatsApp Number */}
+        <div className="rounded-xl bg-[#09090B] border border-white/10 p-4">
+          <label className="block text-sm font-medium text-zinc-200 mb-2">
+            Customer Support Contact WhatsApp Number
+          </label>
+          <input
+            type="text"
+            value={form.whatsappSupportNumber}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, whatsappSupportNumber: e.target.value }))
+            }
+            placeholder="+94 7X XXX XXXX"
+            className="w-full h-11 rounded-xl bg-[#111115] border border-white/15 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#E2C275] focus:outline-none transition-colors"
+          />
+          <p className="mt-2 text-xs text-zinc-400">
+            Displayed at the bottom of automated order messages so customers know not to reply to the bot number and where to contact support.
+          </p>
+        </div>
+
         {/* Event Switches */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[

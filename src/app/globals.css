@@ -656,3 +656,16 @@ body {
   background-color: #09090B;
   min-height: 100%;
 }
+
+html.vault-loaded #aurafit-preloader {
+  display: none !important;
+}
+
+@keyframes auraPreloadBar {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}

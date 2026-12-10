@@ -94,13 +94,16 @@ export async function GET() {
       });
     }
 
-    return NextResponse.json({
-      configured: Boolean(
-        existing.whatsappGatewayUrl ||
-          (existing.whatsappPhoneNumberId && existing.whatsappAccessToken)
-      ),
-      setting: serializeSetting(existing),
-    });
+    return NextResponse.json(
+      {
+        configured: Boolean(
+          existing.whatsappGatewayUrl ||
+            (existing.whatsappPhoneNumberId && existing.whatsappAccessToken)
+        ),
+        setting: serializeSetting(existing),
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     console.error("[GET /api/admin/whatsapp]", err);
     return NextResponse.json({ error: "Failed to load WhatsApp settings" }, { status: 500 });

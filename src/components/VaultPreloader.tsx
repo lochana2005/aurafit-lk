@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+export default function VaultPreloader() {
+  const [fading, setFading] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("aurafit_vault_loaded") === "1") {
+        document.documentElement.classList.add("vault-loaded");
+        setHidden(true);
+        return;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const fadeTimer = setTimeout(() => {
+      setFading(true);
+      try {
+        sessionStorage.setItem("aurafit_vault_loaded", "1");
+      } catch {
+        // Ignore storage errors
+      }
+    }, 750);
+
+    const removeTimer = setTimeout(() => {
+      document.documentElement.classList.add("vault-loaded");
+      setHidden(true);
+    }, 1150);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(removeTimer);
+    };
+  }, []);
+
+  if (hidden) return null;
+
+  return (
+    <div
+      id="aurafit-preloader"
+      aria-hidden="true"
+      className={`fixed inset-0 z-[9999] bg-[#09090B] flex flex-col items-center justify-center transition-opacity duration-400 ${
+        fading ? "opacity-0 pointer-events-none" : "opacity-100"
+      }`}
+    >
+      <div className="flex flex-col items-center gap-5 px-6">
+        <div className="font-heading text-3xl sm:text-4xl font-extrabold tracking-[0.22em] select-none">
+          <span className="text-white">AURAFIT</span>
+          <span className="text-[#E2C275]">.LK</span>
+        </div>
+
+        <div className="w-48 h-[2px] bg-white/10 rounded-full overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-[#B8943E] via-[#E2C275] to-[#F3DC9B] animate-[auraPreloadBar_0.75s_ease-out_forwards]" />
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -130,22 +130,50 @@ export function buildAdminNewOrderWhatsApp(params: {
   ].join("\n");
 }
 
+export function appendSupportFooter(
+  message: string,
+  supportNumber?: string | null
+): string {
+  const trimmedSupport = String(supportNumber || "").trim();
+  const displaySupport = trimmedSupport || "+94 77 000 0000";
+
+  return [
+    message.trimEnd(),
+    "",
+    "────────────────────",
+    "⚠️ *Automated Alert — Do Not Reply:* Please do not send replies to this automated number.",
+    `💬 *Need help or have a question?* Message our support team directly on WhatsApp: ${displaySupport}`,
+  ].join("\n");
+}
+
 export async function sendWhatsAppNotification(
   phone: string | null | undefined,
   message: string,
   eventType: WhatsAppEventType
 ): Promise<{ sent: boolean; deepLink: string | null; error?: string }> {
   const cleanPhone = formatSriLankaWhatsApp(phone);
-  const deepLink = cleanPhone ? buildWhatsAppDeepLink(cleanPhone, message) : null;
 
   if (!cleanPhone) {
     return { sent: false, deepLink: null, error: "Invalid or missing phone number" };
   }
 
+  let deepLink: string | null = buildWhatsAppDeepLink(cleanPhone, message);
+
   try {
     const setting = await prisma.whatsAppSetting.findUnique({
       where: { id: DEFAULT_WHATSAPP_ID },
     });
+
+    const isCustomerOrderEvent =
+      eventType === "ORDER_PLACED" ||
+      eventType === "ORDER_DISPATCHED" ||
+      eventType === "ORDER_CANCELLED";
+
+    const finalMessage = isCustomerOrderEvent
+      ? appendSupportFooter(message, setting?.whatsappSupportNumber)
+      : message;
+
+    deepLink = buildWhatsAppDeepLink(cleanPhone, finalMessage);
 
     const apiEnabled = setting?.whatsappApiEnabled ?? false;
     const provider = setting?.whatsappProvider || "gateway";
@@ -186,10 +214,10 @@ export async function sendWhatsAppNotification(
       }
 
       const payload = isGreenApi
-        ? { chatId: `${cleanPhone}@c.us`, message }
+        ? { chatId: `${cleanPhone}@c.us`, message: finalMessage }
         : isUltraMsg
-        ? { token: gatewayToken, to: `+${cleanPhone}`, body: message }
-        : { phone: cleanPhone, message, eventType };
+        ? { token: gatewayToken, to: `+${cleanPhone}`, body: finalMessage }
+        : { phone: cleanPhone, message: finalMessage, eventType };
 
       const res = await fetch(gatewayUrl, {
         method: "POST",
@@ -228,32 +256,87 @@ export async function sendWhatsAppNotification(
       };
     }
 
-    const res = await fetch(
-      `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: cleanPhone,
-          type: "text",
-          text: { preview_url: true, body: message },
-        }),
-      }
-    );
+    const templateName = setting?.whatsappTemplateName?.trim() || "hello_world";
+    const graphUrl = `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`;
+    const metaHeaders = {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    };
 
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      const errMsg =
-        errData?.error?.message || `Meta Graph API returned ${res.status}`;
+    const res = await fetch(graphUrl, {
+      method: "POST",
+      headers: metaHeaders,
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: cleanPhone,
+        type: "text",
+        text: { preview_url: true, body: finalMessage },
+      }),
+    });
+
+    if (res.ok) {
+      console.info(`[WhatsApp] Sent via Meta Cloud API (${eventType}) to ${cleanPhone}`);
+      return { sent: true, deepLink };
+    }
+
+    const errData = await res.json().catch(() => ({}));
+    const errCode = errData?.error?.code;
+    const errMsg =
+      errData?.error?.message || `Meta Graph API returned ${res.status}`;
+    const isWindowError =
+      errCode === 131047 ||
+      /24.?hour|window|re-?engagement|template/i.test(errMsg);
+
+    if (!isWindowError && !setting?.whatsappTemplateName?.trim()) {
       console.warn(`[WhatsApp] Meta API failed:`, errMsg);
       return { sent: false, deepLink, error: errMsg };
     }
 
-    console.info(`[WhatsApp] Sent via Meta Cloud API (${eventType}) to ${cleanPhone}`);
+    const sanitizedMessage = finalMessage
+      .replace(/[\r\n\t]+/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim()
+      .slice(0, 1024);
+
+    const templatePayload =
+      templateName === "hello_world"
+        ? {
+            name: "hello_world",
+            language: { code: "en_US" },
+          }
+        : {
+            name: templateName,
+            language: { code: "en" },
+            components: [
+              {
+                type: "body",
+                parameters: [{ type: "text", text: sanitizedMessage }],
+              },
+            ],
+          };
+
+    const tplRes = await fetch(graphUrl, {
+      method: "POST",
+      headers: metaHeaders,
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: cleanPhone,
+        type: "template",
+        template: templatePayload,
+      }),
+    });
+
+    if (!tplRes.ok) {
+      const tplErrData = await tplRes.json().catch(() => ({}));
+      const tplErrMsg =
+        tplErrData?.error?.message || `Meta Template API returned ${tplRes.status}`;
+      console.warn(`[WhatsApp] Meta Template API failed:`, tplErrMsg);
+      return { sent: false, deepLink, error: tplErrMsg };
+    }
+
+    console.info(
+      `[WhatsApp] Sent via Meta Template "${templateName}" (${eventType}) to ${cleanPhone}`
+    );
     return { sent: true, deepLink };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "WhatsApp API request failed";

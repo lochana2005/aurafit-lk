@@ -3,7 +3,7 @@ import { Plus_Jakarta_Sans, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import ToastContainer from "@/components/ui/ToastContainer";
 import RouteProgressBar from "@/components/ui/RouteProgressBar";
-import AuraVaultLoader from "@/components/ui/AuraVaultLoader";
+import VaultPreloader from "@/components/VaultPreloader";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -51,15 +51,23 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${plusJakartaSans.variable} ${barlowCondensed.variable} dark h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem('aurafit_vault_loaded')==='1')document.documentElement.classList.add('vault-loaded');}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-[#141418] text-white selection:bg-[#E2C275] selection:text-black">
+        <VaultPreloader />
         <ToastProvider>
           <AuthProvider>
             <WatchlistProvider>
               <CartProvider>
                 <AdminProvider>
                   <RouteProgressBar />
-                  <AuraVaultLoader mode="splash" />
                   {children}
                   <ToastContainer />
                 </AdminProvider>
