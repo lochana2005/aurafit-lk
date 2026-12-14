@@ -93,13 +93,15 @@ export function renderLironFitEmail({
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light only" />
+  <meta name="supported-color-schemes" content="light only" />
   <title>${escapeHtml(title)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#050507;font-family:${fontStack};color:#F4F4F5;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#050507;padding:44px 16px;">
+<body style="margin:0;padding:0;background-color:#050507;background-image:linear-gradient(#050507,#050507);font-family:${fontStack};color:#F4F4F5;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#050507;background-image:linear-gradient(#050507,#050507);padding:44px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background-color:#111115;border:1px solid rgba(255,255,255,0.09);border-top:3px solid #E2C275;border-radius:20px;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background-color:#111115;background-image:linear-gradient(#111115,#111115);border:1px solid rgba(255,255,255,0.09);border-top:3px solid #E2C275;border-radius:20px;overflow:hidden;">
           <tr>
             <td style="padding:48px 42px;">
               <!-- Signature Wordmark Header -->
@@ -107,7 +109,7 @@ export function renderLironFitEmail({
                 <tr>
                   <td align="center" style="padding-bottom:32px;">
                     <div style="text-align:center; padding-bottom: 14px;">
-                      <a href="${siteUrl}" style="text-decoration:none !important;border:0;display:inline-block;">
+                      <a href="${siteUrl}" style="text-decoration:none !important;border:0;background-color:#0B0B0D;background-image:linear-gradient(#0B0B0D,#0B0B0D);border-radius:12px;padding:14px 20px;display:inline-block;">
                         <img src="cid:lironfit-logo" alt="LironFit LK — Nutrition & Supplements" style="height: 56px; width: auto; max-width: 240px; display: inline-block; border: 0;" />
                       </a>
                     </div>
