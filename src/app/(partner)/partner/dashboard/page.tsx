@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo, useCallback, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -299,7 +299,7 @@ function PartnerDashboardInner() {
             clientName: o.customerName,
             supplementsOrdered: (o.items || [])
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              .map((it: any) => `${it.productName} × ${it.quantity}`)
+              .map((it: any) => `${it.productName} Ã— ${it.quantity}`)
               .join(" + "),
             orderTotalLkr: o.totalAmount,
             orderStatus:
@@ -337,9 +337,9 @@ function PartnerDashboardInner() {
     return () => { alive = false; };
   }, [demoParam]);
 
-  const referralUrl = `https://aurafit.lk/?ref=${profile.promoCode}`;
+  const referralUrl = `https://lironfit.lk/?ref=${profile.promoCode}`;
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Train with me! Use my official AuraFit.lk code ${profile.promoCode} for ${profile.discountLabel} on 100% authentic USA/UK supplements: ${referralUrl}`
+    `Train with me! Use my official LironFit.lk code ${profile.promoCode} for ${profile.discountLabel} on 100% authentic USA/UK supplements: ${referralUrl}`
   )}`;
 
   const formatRate = useCallback(
@@ -394,9 +394,9 @@ function PartnerDashboardInner() {
       date: o.date,
       ref: o.orderId,
       type: "ORDER COMMISSION",
-      description: `Order #${o.orderId} • ${o.clientName} (${
+      description: `Order #${o.orderId} â€¢ ${o.clientName} (${
         profile.isLevelSystemEnabled
-          ? `LV ${profile.currentLevel} • ${profile.activeCashbackRate}%`
+          ? `LV ${profile.currentLevel} â€¢ ${profile.activeCashbackRate}%`
           : formatRate(profile.activeCashbackRate)
       })`,
       status: o.cashbackStatus,
@@ -409,7 +409,7 @@ function PartnerDashboardInner() {
       date: p.date,
       ref: p.payoutRef,
       type: "BANK PAYOUT",
-      description: `Bank Transfer to ${profile.bankDetails.bankName} •••• ${last4}`,
+      description: `Bank Transfer to ${profile.bankDetails.bankName} â€¢â€¢â€¢â€¢ ${last4}`,
       status: p.status === "PAID" ? "Paid Out" : "Requested",
       amountSigned: -p.amountLkr,
     }));
@@ -474,7 +474,7 @@ function PartnerDashboardInner() {
     setTicketTopic("Promo Code Change Request");
     setTicketSubject("Promo Code Customization Request");
     setTicketMessage(
-      `Hi AuraFit Admin, I would like to request a promo code customization for my current code (${profile.promoCode}). Desired code: `
+      `Hi LironFit Admin, I would like to request a promo code customization for my current code (${profile.promoCode}). Desired code: `
     );
     setActiveTab("PARTNER SUPPORT");
   };
@@ -503,7 +503,7 @@ function PartnerDashboardInner() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `aurafit-statement-${profile.promoCode.toLowerCase()}.csv`;
+    a.download = `lironfit-statement-${profile.promoCode.toLowerCase()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     showToast({
@@ -529,7 +529,7 @@ function PartnerDashboardInner() {
         body: JSON.stringify({
           partnerId: profile.id,
           amount: amt,
-          referenceNo: `${profile.bankDetails.bankName} · ${profile.bankDetails.accountNumber}`,
+          referenceNo: `${profile.bankDetails.bankName} Â· ${profile.bankDetails.accountNumber}`,
           statusCode: "PENDING",
           note: "Partner portal withdrawal request",
         }),
@@ -547,7 +547,7 @@ function PartnerDashboardInner() {
       payoutRef,
       date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
       amountLkr: amt,
-      bankTransferRef: `${profile.bankDetails.bankName} · ${profile.bankDetails.accountNumber}`,
+      bankTransferRef: `${profile.bankDetails.bankName} Â· ${profile.bankDetails.accountNumber}`,
       status: "PENDING APPROVAL",
     };
 
@@ -561,7 +561,7 @@ function PartnerDashboardInner() {
     showToast({
       type: "gold",
       title: "Payout Request Submitted",
-      subtitle: `${formatLKR(amt, false)} saved to MySQL for AuraFit Admin approval.`,
+      subtitle: `${formatLKR(amt, false)} saved to MySQL for LironFit Admin approval.`,
     });
   };
 
@@ -590,7 +590,7 @@ function PartnerDashboardInner() {
     setTicketMessage("");
     showToast({
       type: "gold",
-      title: "Ticket Sent to AuraFit Admin",
+      title: "Ticket Sent to LironFit Admin",
       subtitle: `Reference ${created.ticketId} synced with Admin Inquiries.`,
     });
   };
@@ -680,7 +680,7 @@ function PartnerDashboardInner() {
       <div className="shrink-0 p-5 border-b border-white/[0.08] space-y-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline font-heading tracking-wider">
-            <span className="text-lg font-black text-white">AURAFIT</span>
+            <span className="text-lg font-black text-white">LIRONFIT</span>
             <span className="text-lg font-black text-[#d4af37] ml-0.5">.LK</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -821,7 +821,7 @@ function PartnerDashboardInner() {
             </button>
 
             <div className="flex lg:hidden items-baseline font-heading tracking-wider shrink-0">
-              <span className="text-base font-black text-white">AURAFIT</span>
+              <span className="text-base font-black text-white">LIRONFIT</span>
               <span className="text-base font-black text-[#d4af37] ml-0.5">
                 .LK
               </span>
@@ -854,7 +854,7 @@ function PartnerDashboardInner() {
                 setPayoutAmount(String(profile.pendingPayableLkr));
                 setShowPayoutModal(true);
               }}
-              className="px-3 sm:px-3.5 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold disabled:opacity-35 cursor-pointer inline-flex items-center gap-1.5"
+              className="px-3 sm:px-3.5 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-lironfit-gold disabled:opacity-35 cursor-pointer inline-flex items-center gap-1.5"
             >
               <Banknote className="w-3.5 h-3.5" />
               <span className="sm:hidden">Payout</span>
@@ -874,7 +874,7 @@ function PartnerDashboardInner() {
               {/* Hero VIP Promo Code & Share Card */}
               <section className="rounded-2xl border border-[#d4af37]/40 bg-gradient-to-r from-[#14120d] via-[#111116] to-[#0e0e12] p-4 sm:p-6 shadow-xl">
                 <div className="flex flex-col lg:flex-row lg:items-center gap-5 sm:gap-6">
-                  {/* Left Side — Oversized Promo Code Display */}
+                  {/* Left Side â€” Oversized Promo Code Display */}
                   <div className="flex-1 min-w-0 space-y-3">
                     <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
                       <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -902,7 +902,7 @@ function PartnerDashboardInner() {
                     </div>
                   </div>
 
-                  {/* Right Side — Share Kit & Quick Tools */}
+                  {/* Right Side â€” Share Kit & Quick Tools */}
                   <div className="flex-1 min-w-0 space-y-3 lg:border-l lg:border-white/[0.08] lg:pl-6">
                     <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                       Direct Referral Link &amp; Gym Share Kit
@@ -925,7 +925,7 @@ function PartnerDashboardInner() {
                       <button
                         type="button"
                         onClick={handleCopyCode}
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {copiedCode ? (
                           <Check className="w-3.5 h-3.5" />
@@ -948,7 +948,7 @@ function PartnerDashboardInner() {
                       <button
                         type="button"
                         onClick={handleCopyUrl}
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-lironfit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {copiedLink ? (
                           <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -971,7 +971,7 @@ function PartnerDashboardInner() {
                 </div>
               </section>
 
-              {/* Row 1 — Code Usage & Conversion Metrics */}
+              {/* Row 1 â€” Code Usage & Conversion Metrics */}
               <section className="space-y-2.5">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Code Usage &amp; Client Conversion Analytics
@@ -1040,7 +1040,7 @@ function PartnerDashboardInner() {
                 </div>
               </section>
 
-              {/* Row 2 — Financial Balances */}
+              {/* Row 2 â€” Financial Balances */}
               <section className="space-y-2.5">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Financial Balances &amp; Payouts
@@ -1064,7 +1064,7 @@ function PartnerDashboardInner() {
                           setPayoutAmount(String(profile.pendingPayableLkr));
                           setShowPayoutModal(true);
                         }}
-                        className="px-2 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold uppercase tracking-wider btn-aurafit-gold disabled:opacity-35 cursor-pointer shrink-0"
+                        className="px-2 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold uppercase tracking-wider btn-lironfit-gold disabled:opacity-35 cursor-pointer shrink-0"
                       >
                         PAYOUT
                       </button>
@@ -1119,7 +1119,7 @@ function PartnerDashboardInner() {
                         VIP SALES MILESTONE TRACKER
                       </span>
                       <span className="px-2 py-0.5 rounded bg-[#d4af37]/15 text-[#d4af37] font-mono text-[10px] font-bold">
-                        LV {profile.currentLevel} •{" "}
+                        LV {profile.currentLevel} â€¢{" "}
                         {formatRate(profile.activeCashbackRate)}
                       </span>
                     </div>
@@ -1129,7 +1129,7 @@ function PartnerDashboardInner() {
                         <strong className="text-[#d4af37]">
                           {formatLKR(remainingLkr, false)}
                         </strong>{" "}
-                        more to unlock LV {nextTier.level} •{" "}
+                        more to unlock LV {nextTier.level} â€¢{" "}
                         {formatRate(nextTier.cashbackValue)}
                       </span>
                     )}
@@ -1161,7 +1161,7 @@ function PartnerDashboardInner() {
                           }`}
                         >
                           <span className="font-black">LV {tier.level}</span>
-                          <span>•</span>
+                          <span>â€¢</span>
                           <span>{formatRate(tier.cashbackValue)}</span>
                           <span className="opacity-75">
                             ({formatLKR(tier.salesTargetLkr, false)}+)
@@ -1200,7 +1200,7 @@ function PartnerDashboardInner() {
                           <span className="font-mono font-bold text-white">
                             {ord.orderId}
                           </span>
-                          <span className="text-zinc-500">•</span>
+                          <span className="text-zinc-500">â€¢</span>
                           <span className="font-semibold text-zinc-200 truncate">
                             {ord.clientName}
                           </span>
@@ -1292,7 +1292,7 @@ function PartnerDashboardInner() {
                         onChange={(e) => setCustomFrom(e.target.value)}
                         className="px-2 py-1 rounded bg-[#16161C] border border-white/10 text-[10px] font-mono text-white [color-scheme:dark]"
                       />
-                      <span className="text-zinc-500 text-[10px]">→</span>
+                      <span className="text-zinc-500 text-[10px]">â†’</span>
                       <input
                         type="date"
                         value={customTo}
@@ -1307,7 +1307,7 @@ function PartnerDashboardInner() {
                   <button
                     type="button"
                     onClick={handleExportStatementCsv}
-                    className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase btn-aurafit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase btn-lironfit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-[#d4af37]" />
                     <span>EXPORT CSV</span>
@@ -1315,7 +1315,7 @@ function PartnerDashboardInner() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase btn-lironfit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>PRINT STATEMENT</span>
@@ -1383,10 +1383,10 @@ function PartnerDashboardInner() {
                 <div id="printable-statement" className="min-w-[820px]">
                   <div className="hidden print:block pb-4 mb-4 border-b-2 border-black">
                     <h2 className="text-xl font-black">
-                      AURAFIT.LK — COACH EARNINGS &amp; PAYOUT STATEMENT
+                      LIRONFIT.LK â€” COACH EARNINGS &amp; PAYOUT STATEMENT
                     </h2>
                     <p className="text-xs">
-                      Coach: {profile.name} ({profile.promoCode}) · Period:{" "}
+                      Coach: {profile.name} ({profile.promoCode}) Â· Period:{" "}
                       {datePreset}
                     </p>
                     <p className="text-xs font-bold mt-1">
@@ -1601,7 +1601,7 @@ function PartnerDashboardInner() {
               >
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#d4af37]">
                   <LifeBuoy className="w-4 h-4" />
-                  <span>Contact AuraFit Admin</span>
+                  <span>Contact LironFit Admin</span>
                 </div>
 
                 <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap gap-2 pb-1 md:pb-0">
@@ -1644,14 +1644,14 @@ function PartnerDashboardInner() {
                     required
                     value={ticketMessage}
                     onChange={(e) => setTicketMessage(e.target.value)}
-                    placeholder="Write your message to AuraFit Admin..."
+                    placeholder="Write your message to LironFit Admin..."
                     className="w-full px-3 py-2.5 rounded-lg bg-[#16161C] border border-white/10 text-xs text-white focus:outline-none focus:border-[#d4af37] resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full min-h-[44px] py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px] py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>SEND TO ADMIN</span>
@@ -1667,7 +1667,7 @@ function PartnerDashboardInner() {
                 {partnerTickets.length === 0 ? (
                   <p className="text-xs text-zinc-500 p-5 rounded-2xl bg-[#0e0e12] border border-white/[0.08]">
                     No support tickets yet. Send a message on the left to reach
-                    AuraFit Admin.
+                    LironFit Admin.
                   </p>
                 ) : (
                   partnerTickets.map((tkt) => {
@@ -1726,7 +1726,7 @@ function PartnerDashboardInner() {
                             {tkt.adminReply && (
                               <div className="p-3 rounded-lg bg-[#d4af37]/10 border border-[#d4af37]/30">
                                 <span className="text-[10px] font-bold uppercase text-[#d4af37] block">
-                                  AuraFit Admin Reply
+                                  LironFit Admin Reply
                                 </span>
                                 <p className="text-zinc-200 mt-0.5">
                                   {tkt.adminReply}
@@ -1775,7 +1775,7 @@ function PartnerDashboardInner() {
                                     [tkt.id]: "",
                                   }));
                                 }}
-                                className="px-3.5 min-h-[40px] rounded-lg btn-aurafit-dark text-[11px] font-bold uppercase cursor-pointer shrink-0"
+                                className="px-3.5 min-h-[40px] rounded-lg btn-lironfit-dark text-[11px] font-bold uppercase cursor-pointer shrink-0"
                               >
                                 Send
                               </button>
@@ -1874,7 +1874,7 @@ function PartnerDashboardInner() {
 
                 <button
                   type="submit"
-                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>SAVE BANK &amp; PROFILE</span>
@@ -1901,7 +1901,7 @@ function PartnerDashboardInner() {
                         type={showCurrentPw ? "text" : "password"}
                         value={currentPw}
                         onChange={(e) => setCurrentPw(e.target.value)}
-                        placeholder="••••••••"
+                        placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                         className="w-full min-h-[44px] px-3.5 py-2.5 pr-11 rounded-lg bg-[#16161C] border border-white/10 text-white focus:outline-none focus:border-[#d4af37]"
                       />
                       <button
@@ -2002,7 +2002,7 @@ function PartnerDashboardInner() {
 
                 <button
                   type="submit"
-                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
                 >
                   UPDATE PASSWORD
                 </button>
@@ -2063,7 +2063,7 @@ function PartnerDashboardInner() {
 
             <div className="p-5 rounded-2xl bg-gradient-to-b from-[#17140D] to-[#09090B] border border-[#d4af37]/40 space-y-3">
               <div className="text-xs font-black tracking-widest uppercase text-white font-heading">
-                AURAFIT<span className="text-[#d4af37]">.LK</span>
+                LIRONFIT<span className="text-[#d4af37]">.LK</span>
               </div>
               <div className="text-[11px] text-zinc-300">
                 Scan to Shop Official Supplements with{" "}
@@ -2082,7 +2082,7 @@ function PartnerDashboardInner() {
                   {profile.promoCode}
                 </div>
                 <div className="text-[10px] text-zinc-400 mt-1">
-                  {profile.gymName} • {profile.name}
+                  {profile.gymName} â€¢ {profile.name}
                 </div>
               </div>
             </div>
@@ -2091,7 +2091,7 @@ function PartnerDashboardInner() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="flex-1 min-h-[44px] py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl text-xs font-bold uppercase btn-lironfit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print Standee</span>
@@ -2099,7 +2099,7 @@ function PartnerDashboardInner() {
               <button
                 type="button"
                 onClick={() => setShowQrModal(false)}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-lironfit-dark cursor-pointer"
               >
                 Close
               </button>
@@ -2167,13 +2167,13 @@ function PartnerDashboardInner() {
               <button
                 type="button"
                 onClick={() => setShowPayoutModal(false)}
-                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold uppercase btn-lironfit-dark cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-gold cursor-pointer"
+                className="min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold uppercase btn-lironfit-gold cursor-pointer"
               >
                 Submit Request
               </button>

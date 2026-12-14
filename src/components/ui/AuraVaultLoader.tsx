@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,7 +10,7 @@ interface AuraVaultLoaderProps {
 
 export default function AuraVaultLoader({
   mode = "fullscreen",
-  label = "INITIALIZING AURAFIT VAULT...",
+  label = "INITIALIZING LIRONFIT VAULT...",
 }: AuraVaultLoaderProps) {
   const [fading, setFading] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -60,7 +60,7 @@ export default function AuraVaultLoader({
     if (hidden) return null;
     return (
       <div
-        id="aurafit-preloader"
+        id="lironfit-preloader"
         aria-hidden="true"
         className={`fixed inset-0 z-[9999] w-screen h-dvh bg-[#09090B] flex items-center justify-center overflow-hidden select-none transition-opacity duration-400 ${
           fading ? "opacity-0 pointer-events-none" : "opacity-100"

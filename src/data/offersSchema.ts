@@ -1,4 +1,4 @@
-export type OfferDiscountType = "percentage" | "fixed_lkr" | "bundle";
+﻿export type OfferDiscountType = "percentage" | "fixed_lkr" | "bundle";
 export type OfferTargetScope = "entire_store" | "category" | "product";
 export type OfferComputedStatus = "LIVE" | "SCHEDULED" | "EXPIRED" | "PAUSED";
 
@@ -32,13 +32,13 @@ export const SEED_COMBOS: ComboPack[] = [
     id: "combo_lean_muscle",
     name: "LEAN MUSCLE STACK",
     tagline:
-      "Gold Standard 100% Isolate + Micronized Creatine Monohydrate + AuraFit Shaker Bottle.",
+      "Gold Standard 100% Isolate + Micronized Creatine Monohydrate + LironFit Shaker Bottle.",
     artworkImage: "/images/products/gold-standard-isolate.png",
     productIds: ["prod_1", "prod_3"],
     customItems: [
       {
         id: "citem_shaker_1",
-        name: "AuraFit Shaker Bottle 700ml",
+        name: "LironFit Shaker Bottle 700ml",
         costLkr: 850,
         retailValueLkr: 2500,
         badgeType: "FREE GIFT",
@@ -117,7 +117,7 @@ export const SEED_OFFERS: TimedOffer[] = [
     id: "offer_bundle_pre",
     headline: "PRE-WORKOUT + CREATINE POWER STACK",
     subtitle:
-      "Claim a complimentary AuraFit Shaker & Micronized Creatine sample with any Pre-Workout.",
+      "Claim a complimentary LironFit Shaker & Micronized Creatine sample with any Pre-Workout.",
     badgeText: "FREE SHAKER + CREATINE",
     discountType: "bundle",
     discountValue: 0,

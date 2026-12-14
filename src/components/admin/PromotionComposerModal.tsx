@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useRef } from "react";
 import {
@@ -70,7 +70,7 @@ export default function PromotionComposerModal({
       "FLASH DROP: 20% OFF Gold Standard Whey Isolate!"
   );
   const [tagline, setTagline] = useState(
-    initialCampaign?.tagline || "AURAFIT VAULT EXCLUSIVE · 48 HOURS ONLY"
+    initialCampaign?.tagline || "LIRONFIT VAULT EXCLUSIVE Â· 48 HOURS ONLY"
   );
   const [badgeText, setBadgeText] = useState(
     initialCampaign?.badgeText || "20% OFF"
@@ -113,8 +113,8 @@ export default function PromotionComposerModal({
       const id = val.replace("offer:", "");
       const found = offers.find((o) => o.id === id);
       if (found) {
-        setSubject(`${found.badgeText} — ${found.headline}`);
-        setTagline("AURAFIT.LK TIMED FLASH DEAL");
+        setSubject(`${found.badgeText} â€” ${found.headline}`);
+        setTagline("LIRONFIT.LK TIMED FLASH DEAL");
         setBadgeText(found.badgeText);
         setMessageBody(found.subtitle);
         setPromoCode(found.promoCode || "");
@@ -190,7 +190,7 @@ export default function PromotionComposerModal({
       recipientCount: targetCount,
       sentDate:
         status === "SENT"
-          ? "Nov 29, 2026 • Just Now"
+          ? "Nov 29, 2026 â€¢ Just Now"
           : status === "DRAFT"
           ? "Draft"
           : "Scheduled",
@@ -445,7 +445,7 @@ export default function PromotionComposerModal({
                   <div className="text-zinc-400">
                     From:{" "}
                     <span className="text-zinc-200 font-semibold">
-                      AuraFit.lk Vault &lt;offers@aurafit.lk&gt;
+                      LironFit.lk Vault &lt;offers@lironfit.lk&gt;
                     </span>
                   </div>
                   <div className="text-zinc-400 truncate">
@@ -459,10 +459,10 @@ export default function PromotionComposerModal({
                   {/* Brand Header */}
                   <div>
                     <div className="font-heading text-2xl font-black tracking-wider text-white">
-                      AURAFIT<span className="text-[#d4af37]">.LK</span>
+                      LIRONFIT<span className="text-[#d4af37]">.LK</span>
                     </div>
                     <p className="text-[9px] font-mono uppercase tracking-widest text-[#d4af37] mt-0.5">
-                      {tagline || "AURAFIT VAULT EXCLUSIVE"}
+                      {tagline || "LIRONFIT VAULT EXCLUSIVE"}
                     </p>
                   </div>
 
@@ -508,8 +508,8 @@ export default function PromotionComposerModal({
 
                   {/* CTA */}
                   <div>
-                    <span className="w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2">
-                      <span>CLAIM OFFER ON AURAFIT.LK</span>
+                    <span className="w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2">
+                      <span>CLAIM OFFER ON LIRONFIT.LK</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -521,7 +521,7 @@ export default function PromotionComposerModal({
                       <span>100% Authentic USA/UK Direct Imports</span>
                     </div>
                     <p>
-                      Colombo 03 Flagship Vault ·{" "}
+                      Colombo 03 Flagship Vault Â·{" "}
                       <span className="underline">Unsubscribe</span>
                     </p>
                   </div>
@@ -536,7 +536,7 @@ export default function PromotionComposerModal({
           <button
             type="button"
             onClick={() => handleSendBlast("DRAFT")}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark cursor-pointer"
+            className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark cursor-pointer"
           >
             Save Draft
           </button>
@@ -545,7 +545,7 @@ export default function PromotionComposerModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark cursor-pointer"
             >
               Cancel
             </button>
@@ -553,7 +553,7 @@ export default function PromotionComposerModal({
               type="button"
               disabled={isSending}
               onClick={() => handleSendBlast("SENT")}
-              className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               {isSending ? (
                 <>

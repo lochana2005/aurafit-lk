@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -78,16 +78,16 @@ export default function ProductTabs({ product }: ProductTabsProps) {
       id: "rev-1",
       name: "Dinuk Perera",
       location: "Colombo 07",
-      date: "Verified Buyer • 3 days ago",
+      date: "Verified Buyer â€¢ 3 days ago",
       rating: 5,
       comment:
-        "Scanned the QR batch hologram immediately after unboxing—verified 100% authentic against the manufacturer's lab test! Mixability is flawless with water. Best price in Sri Lanka.",
+        "Scanned the QR batch hologram immediately after unboxingâ€”verified 100% authentic against the manufacturer's lab test! Mixability is flawless with water. Best price in Sri Lanka.",
     },
     {
       id: "rev-2",
       name: "Kavinda Jayasuriya",
       location: "Kandy",
-      date: "Verified Buyer • 1 week ago",
+      date: "Verified Buyer â€¢ 1 week ago",
       rating: 5,
       comment:
         "PromptX courier delivered to Kandy in less than 36 hours. Seal was factory-tight and tamper-proof. High quality protein without any digestive bloating.",
@@ -96,10 +96,10 @@ export default function ProductTabs({ product }: ProductTabsProps) {
       id: "rev-3",
       name: "Shehan Fernando",
       location: "Galle",
-      date: "Verified Buyer • 2 weeks ago",
+      date: "Verified Buyer â€¢ 2 weeks ago",
       rating: 5,
       comment:
-        "Paid with Koko 3 installments which made it super affordable. Results speak for themselves—genuine imported supplement store you can trust.",
+        "Paid with Koko 3 installments which made it super affordable. Results speak for themselvesâ€”genuine imported supplement store you can trust.",
     },
   ];
 
@@ -146,7 +146,7 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                 Engineered for Peak Athletic Performance
               </h3>
               <p className="text-xs sm:text-sm leading-relaxed text-zinc-300">
-                AuraFit.lk is the certified direct importer of {product.brand} in Sri Lanka. Each container is manufactured in GMP-certified and Informed-Choice registered facilities, rigorously checked for prohibited substances, and tested to ensure purity, potency, and label accuracy.
+                LironFit.lk is the certified direct importer of {product.brand} in Sri Lanka. Each container is manufactured in GMP-certified and Informed-Choice registered facilities, rigorously checked for prohibited substances, and tested to ensure purity, potency, and label accuracy.
               </p>
 
               {/* Bulleted Benefits */}
@@ -176,7 +176,7 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                 <div className="space-y-3 text-xs text-zinc-300">
                   <div className="p-3 rounded-xl bg-[#141418] border border-white/6">
                     <strong className="text-white block mb-0.5">Post-Workout Window:</strong>
-                    <span>Mix 1 serving with 250–300ml cold water within 30 minutes of finishing resistance training.</span>
+                    <span>Mix 1 serving with 250â€“300ml cold water within 30 minutes of finishing resistance training.</span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-[#141418] border border-white/6">
@@ -242,13 +242,13 @@ export default function ProductTabs({ product }: ProductTabsProps) {
           <div className="max-w-4xl space-y-8">
             <div>
               <span className="text-[10px] font-black uppercase tracking-widest text-[#E2C275] font-heading">
-                AuraFit Anti-Counterfeit Protocol
+                LironFit Anti-Counterfeit Protocol
               </span>
               <h3 className="text-xl sm:text-2xl font-bold uppercase tracking-wider text-white font-heading mt-0.5">
                 Scan &amp; Verify Your Batch Code in 3 Steps
               </h3>
               <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl leading-relaxed">
-                Counterfeits are rampant in the local market. AuraFit.lk protects athletes with tamper-evident holographic QR seals attached at customs clearance.
+                Counterfeits are rampant in the local market. LironFit.lk protects athletes with tamper-evident holographic QR seals attached at customs clearance.
               </p>
             </div>
 
@@ -261,7 +261,7 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                   Locate Hologram Seal
                 </h4>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Find the metallic holographic AuraFit security seal affixed across the lid and container body neck.
+                  Find the metallic holographic LironFit security seal affixed across the lid and container body neck.
                 </p>
               </div>
 

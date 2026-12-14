@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default function VerificationTrackingHub() {
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
       {/* Top 2-Column Interactive Tools Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left Card — Instant QR Batch Verifier */}
+        {/* Left Card â€” Instant QR Batch Verifier */}
         <div className="bg-[#111115] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E2C275]">
@@ -39,7 +39,7 @@ export default function VerificationTrackingHub() {
             </h3>
 
             <p className="text-sm text-zinc-300 leading-relaxed">
-              Every AuraFit container carries a holographic QR seal linked to official manufacturer lab certificates.
+              Every LironFit container carries a holographic QR seal linked to official manufacturer lab certificates.
             </p>
           </div>
 
@@ -54,7 +54,7 @@ export default function VerificationTrackingHub() {
               />
               <button
                 type="submit"
-                className="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                className="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2 shrink-0 cursor-pointer"
               >
                 <QrCode className="w-4 h-4" />
                 <span>VERIFY AUTHENTICITY</span>
@@ -74,12 +74,12 @@ export default function VerificationTrackingHub() {
           </form>
         </div>
 
-        {/* Right Card — Live Order Tracker */}
+        {/* Right Card â€” Live Order Tracker */}
         <div className="bg-[#111115] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
               <Truck className="w-4 h-4 text-[#38BDF8]" />
-              <span>24–48H ISLANDWIDE EXPRESS</span>
+              <span>24â€“48H ISLANDWIDE EXPRESS</span>
             </div>
 
             <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">
@@ -87,7 +87,7 @@ export default function VerificationTrackingHub() {
             </h3>
 
             <p className="text-sm text-zinc-300 leading-relaxed">
-              Enter your AuraFit Order Reference or Courier Waybill number to check real-time dispatch progress.
+              Enter your LironFit Order Reference or Courier Waybill number to check real-time dispatch progress.
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export default function VerificationTrackingHub() {
               />
               <button
                 type="submit"
-                className="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-dark flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                className="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-dark flex items-center justify-center gap-2 shrink-0 cursor-pointer"
               >
                 <Truck className="w-4 h-4 text-[#38BDF8]" />
                 <span>TRACK SHIPMENT</span>
@@ -137,7 +137,7 @@ export default function VerificationTrackingHub() {
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16161C] border border-white/10">
               <Clock className="w-3.5 h-3.5 text-[#E2C275]" />
-              <span>Daily 9:00 AM – 8:30 PM</span>
+              <span>Daily 9:00 AM â€“ 8:30 PM</span>
             </span>
             <a
               href="tel:+94771234567"
@@ -152,7 +152,7 @@ export default function VerificationTrackingHub() {
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto shrink-0">
           <Link
             href="/contact"
-            className="flex-1 sm:flex-none px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2"
+            className="flex-1 sm:flex-none px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2"
           >
             <span>CONTACT SUPPORT</span>
             <ArrowRight className="w-4 h-4 stroke-[2.3]" />
@@ -160,7 +160,7 @@ export default function VerificationTrackingHub() {
 
           <Link
             href="/about"
-            className="flex-1 sm:flex-none px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center justify-center gap-2"
+            className="flex-1 sm:flex-none px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-dark inline-flex items-center justify-center gap-2"
           >
             <span>OUR STORY</span>
           </Link>

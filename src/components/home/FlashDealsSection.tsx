@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -299,7 +299,7 @@ export default function FlashDealsSection() {
                     <button
                       type="button"
                       onClick={() => handleAddComboToCart(combo)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>ADD STACK TO CART</span>
@@ -350,7 +350,7 @@ export default function FlashDealsSection() {
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       LIVE OFFER
                       {offer.targetScope === "category" && offer.targetCategory
-                        ? ` · ${offer.targetCategory.toUpperCase()}`
+                        ? ` Â· ${offer.targetCategory.toUpperCase()}`
                         : ""}
                     </span>
 
@@ -387,7 +387,7 @@ export default function FlashDealsSection() {
 
                     <Link
                       href={getOfferHref(offer)}
-                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold"
                     >
                       <span>CLAIM OFFER</span>
                       <ArrowRight className="w-3.5 h-3.5" />

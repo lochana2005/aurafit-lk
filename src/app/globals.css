@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme {
   --font-sans: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -158,7 +158,7 @@ body {
 /* =========================================================================
    60FPS GPU-ACCELERATED INFINITE BRAND MARQUEE
    ========================================================================= */
-@keyframes aurafit-marquee {
+@keyframes lironfit-marquee {
   0% {
     transform: translate3d(0%, 0, 0);
   }
@@ -167,14 +167,14 @@ body {
   }
 }
 
-.animate-aurafit-marquee {
+.animate-lironfit-marquee {
   display: flex;
   width: max-content;
-  animation: aurafit-marquee 28s linear infinite !important;
+  animation: lironfit-marquee 28s linear infinite !important;
   will-change: transform;
 }
 
-.animate-aurafit-marquee:hover {
+.animate-lironfit-marquee:hover {
   animation-play-state: paused !important;
 }
 
@@ -260,14 +260,14 @@ body::-webkit-scrollbar-corner,
 /* =========================================================================
    DUAL-THUMB PRICE RANGE SLIDER (BRUSHED CHAMPAGNE GOLD)
    ========================================================================= */
-.aurafit-range-input {
+.lironfit-range-input {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   pointer-events: none;
 }
 
-.aurafit-range-input::-webkit-slider-thumb {
+.lironfit-range-input::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   pointer-events: auto;
@@ -281,12 +281,12 @@ body::-webkit-scrollbar-corner,
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.aurafit-range-input::-webkit-slider-thumb:hover {
+.lironfit-range-input::-webkit-slider-thumb:hover {
   transform: scale(1.12);
   box-shadow: 0 0 0 2px rgba(226, 194, 117, 0.8), 0 4px 10px rgba(226, 194, 117, 0.25);
 }
 
-.aurafit-range-input::-moz-range-thumb {
+.lironfit-range-input::-moz-range-thumb {
   pointer-events: auto;
   width: 16px;
   height: 16px;
@@ -301,7 +301,7 @@ body::-webkit-scrollbar-corner,
 /* =========================================================================
    SPECULAR GOLD GLINT & AURA BUTTON HOVER SYSTEM
    ========================================================================= */
-@keyframes aurafit-gold-glint {
+@keyframes lironfit-gold-glint {
   0% {
     transform: translateX(-150%) skewX(-22deg);
     opacity: 0;
@@ -318,7 +318,7 @@ body::-webkit-scrollbar-corner,
   }
 }
 
-@keyframes aurafit-ring-ripple {
+@keyframes lironfit-ring-ripple {
   0% {
     transform: scale(0.95);
     opacity: 0.9;
@@ -330,7 +330,7 @@ body::-webkit-scrollbar-corner,
 }
 
 /* 1. Primary Solid Champagne Gold Buttons */
-.btn-aurafit-gold {
+.btn-lironfit-gold {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -342,7 +342,7 @@ body::-webkit-scrollbar-corner,
               filter 0.28s ease;
 }
 
-.btn-aurafit-gold::before {
+.btn-lironfit-gold::before {
   content: "";
   position: absolute;
   top: -20%;
@@ -355,7 +355,7 @@ body::-webkit-scrollbar-corner,
   z-index: 1;
 }
 
-.btn-aurafit-gold:hover {
+.btn-lironfit-gold:hover {
   transform: translateY(-1.5px);
   filter: brightness(1.06);
   box-shadow:
@@ -364,16 +364,16 @@ body::-webkit-scrollbar-corner,
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
-.btn-aurafit-gold:hover::before {
-  animation: aurafit-gold-glint 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.btn-lironfit-gold:hover::before {
+  animation: lironfit-gold-glint 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.btn-aurafit-gold:active {
+.btn-lironfit-gold:active {
   transform: translateY(0) scale(0.98);
 }
 
 /* 2. Secondary Dark / Matte Charcoal Buttons (ADD TO CART, VERIFY BATCH, BUILD STACK, SHOP NOW, Pills) */
-.btn-aurafit-dark {
+.btn-lironfit-dark {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -387,7 +387,7 @@ body::-webkit-scrollbar-corner,
               box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btn-aurafit-dark::before {
+.btn-lironfit-dark::before {
   content: "";
   position: absolute;
   top: -20%;
@@ -400,7 +400,7 @@ body::-webkit-scrollbar-corner,
   z-index: 1;
 }
 
-.btn-aurafit-dark:hover {
+.btn-lironfit-dark:hover {
   transform: translateY(-1.5px);
   background-color: #1C1B22;
   border-color: rgba(226, 194, 117, 0.72);
@@ -410,16 +410,16 @@ body::-webkit-scrollbar-corner,
     0 8px 22px -4px rgba(226, 194, 117, 0.26);
 }
 
-.btn-aurafit-dark:hover::before {
-  animation: aurafit-gold-glint 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.btn-lironfit-dark:hover::before {
+  animation: lironfit-gold-glint 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.btn-aurafit-dark:active {
+.btn-lironfit-dark:active {
   transform: translateY(0) scale(0.98);
 }
 
 /* 3. Circular Gold & Dark Icon Buttons (Cart, Profile, Back-to-Top, Floating Support) */
-.btn-aurafit-gold-circle {
+.btn-lironfit-gold-circle {
   position: relative;
   background: linear-gradient(135deg, #EAD086 0%, #D4AF37 55%, #B99125 100%);
   color: #09090B;
@@ -428,8 +428,8 @@ body::-webkit-scrollbar-corner,
               box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btn-aurafit-gold-circle::after,
-.btn-aurafit-dark-circle::after {
+.btn-lironfit-gold-circle::after,
+.btn-lironfit-dark-circle::after {
   content: "";
   position: absolute;
   inset: -2px;
@@ -439,19 +439,19 @@ body::-webkit-scrollbar-corner,
   pointer-events: none;
 }
 
-.btn-aurafit-gold-circle:hover {
+.btn-lironfit-gold-circle:hover {
   transform: translateY(-1.5px) scale(1.04);
   box-shadow:
     0 0 0 1.5px rgba(245, 220, 147, 0.7),
     0 0 22px rgba(226, 194, 117, 0.6);
 }
 
-.btn-aurafit-gold-circle:hover::after,
-.btn-aurafit-dark-circle:hover::after {
-  animation: aurafit-ring-ripple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.btn-lironfit-gold-circle:hover::after,
+.btn-lironfit-dark-circle:hover::after {
+  animation: lironfit-ring-ripple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.btn-aurafit-dark-circle {
+.btn-lironfit-dark-circle {
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.14);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -459,7 +459,7 @@ body::-webkit-scrollbar-corner,
               box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btn-aurafit-dark-circle:hover {
+.btn-lironfit-dark-circle:hover {
   transform: translateY(-1.5px) scale(1.04);
   border-color: #E2C275;
   box-shadow: 0 0 18px rgba(226, 194, 117, 0.35);
@@ -471,7 +471,7 @@ body::-webkit-scrollbar-corner,
   a[class*="rounded-full"],
   a[class*="rounded-xl"],
   a[class*="rounded-lg"]
-):not(.btn-aurafit-gold-circle):not(.btn-aurafit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"]) {
+):not(.btn-lironfit-gold-circle):not(.btn-lironfit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"]) {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -486,7 +486,7 @@ body::-webkit-scrollbar-corner,
   a[class*="rounded-full"],
   a[class*="rounded-xl"],
   a[class*="rounded-lg"]
-):not(.btn-aurafit-gold-circle):not(.btn-aurafit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"])::before {
+):not(.btn-lironfit-gold-circle):not(.btn-lironfit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"])::before {
   content: "";
   position: absolute;
   top: -25%;
@@ -509,7 +509,7 @@ body::-webkit-scrollbar-corner,
   a[class*="rounded-full"],
   a[class*="rounded-xl"],
   a[class*="rounded-lg"]
-):not(.btn-aurafit-gold-circle):not(.btn-aurafit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"]):hover {
+):not(.btn-lironfit-gold-circle):not(.btn-lironfit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"]):hover {
   transform: translateY(-1.5px) !important;
   border-color: rgba(226, 194, 117, 0.75) !important;
   box-shadow:
@@ -522,8 +522,8 @@ body::-webkit-scrollbar-corner,
   a[class*="rounded-full"],
   a[class*="rounded-xl"],
   a[class*="rounded-lg"]
-):not(.btn-aurafit-gold-circle):not(.btn-aurafit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"]):hover::before {
-  animation: aurafit-gold-glint 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+):not(.btn-lironfit-gold-circle):not(.btn-lironfit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"]):hover::before {
+  animation: lironfit-gold-glint 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
 
 :is(
@@ -531,11 +531,11 @@ body::-webkit-scrollbar-corner,
   a[class*="rounded-full"],
   a[class*="rounded-xl"],
   a[class*="rounded-lg"]
-):not(.btn-aurafit-gold-circle):not(.btn-aurafit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"]):active {
+):not(.btn-lironfit-gold-circle):not(.btn-lironfit-dark-circle):not([data-no-glint]):not([class*="w-1.5"]):not([class*="w-2"]):not([class*="w-2.5"]):active {
   transform: translateY(0) scale(0.98) !important;
 }
 
-@keyframes aurafit-toast-shrink {
+@keyframes lironfit-toast-shrink {
   from {
     transform: scaleX(1);
   }
@@ -551,11 +551,11 @@ body::-webkit-scrollbar-corner,
   body * {
     visibility: hidden !important;
   }
-  #aurafit-print-label,
-  #aurafit-print-label * {
+  #lironfit-print-label,
+  #lironfit-print-label * {
     visibility: visible !important;
   }
-  #aurafit-print-label {
+  #lironfit-print-label {
     position: fixed !important;
     left: 0 !important;
     top: 0 !important;

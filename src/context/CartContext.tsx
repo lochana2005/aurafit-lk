@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { Product } from "@/data/mockProducts";
@@ -27,7 +27,7 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_KEY = "aurafit_cart_v1";
+const LOCAL_STORAGE_KEY = "lironfit_cart_v1";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
@@ -91,7 +91,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       type: "gold",
       title: "Added to Supplement Vault",
       subtitle: detail ? `${product.name} (${detail})` : product.name,
-      actionLabel: "VIEW CART →",
+      actionLabel: "VIEW CART â†’",
       onAction: () => setIsCartOpen(true),
     });
   };

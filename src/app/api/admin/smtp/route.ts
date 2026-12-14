@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "@/lib/auth";
 import { DEFAULT_SMTP_ID } from "@/lib/mailer";
 
-const MASKED_PASSWORD = "••••••••";
+const MASKED_PASSWORD = "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢";
 
 function serializeSmtpSetting(setting: {
   id: string;
@@ -54,7 +54,7 @@ export async function GET() {
           username: "",
           password: "",
           hasPassword: false,
-          fromName: "AuraFit.lk Concierge",
+          fromName: "LironFit.lk Concierge",
           fromEmail: "",
           isActive: true,
           updatedAt: null,
@@ -108,7 +108,7 @@ async function handleUpsertSmtp(request: Request) {
     const fromName =
       typeof body.fromName === "string" && body.fromName.trim()
         ? body.fromName.trim()
-        : "AuraFit.lk Concierge";
+        : "LironFit.lk Concierge";
     const fromEmail =
       typeof body.fromEmail === "string" ? body.fromEmail.trim() : "";
     const isActive =

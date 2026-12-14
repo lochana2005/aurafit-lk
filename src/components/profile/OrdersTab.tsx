@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -144,7 +144,7 @@ export default function OrdersTab() {
                     name: it.productName,
                     flavor: rawFlavor || "Standard",
                     weight: rawWeight,
-                    variant: parts.join(" • "),
+                    variant: parts.join(" â€¢ "),
                     quantity: it.quantity,
                     price: it.unitPrice,
                     batchCode: it.batchCode || undefined,
@@ -195,7 +195,7 @@ export default function OrdersTab() {
       type: "gold",
       title: "Order Items Added to Cart",
       subtitle: `Items from order ${order.id} are ready in your cart.`,
-      actionLabel: "VIEW CART →",
+      actionLabel: "VIEW CART â†’",
       onAction: () => openCart(),
     });
   };
@@ -338,7 +338,7 @@ export default function OrdersTab() {
                     <button
                       type="button"
                       onClick={() => handleReorder(order)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>REORDER STACK</span>
@@ -346,7 +346,7 @@ export default function OrdersTab() {
 
                     <Link
                       href={`/track-order?id=${order.id}`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark"
                     >
                       <Truck className="w-3.5 h-3.5 text-[#38BDF8]" />
                       <span>TRACK SHIPMENT</span>
@@ -446,9 +446,9 @@ export default function OrdersTab() {
                           </p>
                           <div className="flex items-center gap-2 flex-wrap text-[11px] text-zinc-400">
                             <span>{item.variant}</span>
-                            <span>•</span>
+                            <span>â€¢</span>
                             <span className="font-mono text-zinc-300">
-                              Qty: {item.quantity} × Rs.{" "}
+                              Qty: {item.quantity} Ã— Rs.{" "}
                               {item.price.toLocaleString()}
                             </span>
                           </div>
@@ -615,14 +615,14 @@ export default function OrdersTab() {
               <button
                 type="button"
                 onClick={() => handleReorder(selectedOrder)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>REORDER ALL ITEMS</span>
               </button>
               <Link
                 href={`/track-order?id=${selectedOrder.id}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark"
               >
                 <Truck className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>TRACK SHIPMENT</span>

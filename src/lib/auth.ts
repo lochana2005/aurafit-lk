@@ -1,13 +1,13 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import { cookies } from "next/headers";
 
-export const SESSION_COOKIE_NAME = "aurafit_session";
+export const SESSION_COOKIE_NAME = "lironfit_session";
 
 function getSessionSecret(): string {
   return (
     process.env.AUTH_SECRET ||
     process.env.SESSION_SECRET ||
-    "aurafit-lk-vault-secret-2026-persistent"
+    "lironfit-lk-vault-secret-2026-persistent"
   );
 }
 

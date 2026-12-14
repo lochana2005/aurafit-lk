@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -57,7 +57,7 @@ export default function HeroSection() {
             <div className="mt-7 flex flex-wrap sm:flex-nowrap items-center gap-3.5">
               <Link
                 href={currentHeroSlide.ctaLink}
-                className="px-6 py-3.5 rounded-full text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center gap-2 shrink-0"
+                className="px-6 py-3.5 rounded-full text-sm font-bold uppercase tracking-wider btn-lironfit-gold flex items-center gap-2 shrink-0"
               >
                 <span>{currentHeroSlide.ctaText}</span>
                 <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -65,7 +65,7 @@ export default function HeroSection() {
 
               <Link
                 href="/verify"
-                className="px-5 py-3.5 rounded-full text-sm font-bold uppercase tracking-wider text-sky-100 btn-aurafit-dark border-sky-400/30 shrink-0"
+                className="px-5 py-3.5 rounded-full text-sm font-bold uppercase tracking-wider text-sky-100 btn-lironfit-dark border-sky-400/30 shrink-0"
               >
                 Verify Batch
               </Link>
@@ -132,7 +132,7 @@ export default function HeroSection() {
             <div className="space-y-2.5 pt-1.5">
               <Link
                 href="/verify"
-                className="w-full py-3 px-4 rounded-xl text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-xl text-sm font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2"
               >
                 <QrCode className="w-4 h-4 stroke-[2.3]" />
                 <span>Verify Batch Code</span>
@@ -140,7 +140,7 @@ export default function HeroSection() {
 
               <Link
                 href="/ai-coach"
-                className="w-full py-3 px-4 rounded-xl text-sm font-bold uppercase tracking-wider text-sky-200 btn-aurafit-dark border-sky-400/30 flex items-center justify-center gap-2 text-center"
+                className="w-full py-3 px-4 rounded-xl text-sm font-bold uppercase tracking-wider text-sky-200 btn-lironfit-dark border-sky-400/30 flex items-center justify-center gap-2 text-center"
               >
                 <Sparkles className="w-3.5 h-3.5 text-sky-300" />
                 <span>Build Stack with AI</span>
@@ -191,7 +191,7 @@ export default function HeroSection() {
           </div>
           <div>
             <h4 className="text-base font-bold tracking-wide uppercase font-heading text-white">
-              24–48h Delivery
+              24â€“48h Delivery
             </h4>
             <p className="text-xs sm:text-sm text-zinc-300 leading-snug">
               Islandwide express courier

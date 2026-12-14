@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -34,7 +34,7 @@ const INITIAL_CAMPAIGNS: EmailCampaign[] = [
   {
     id: "cmp_1",
     subject: "FLASH DROP: 20% OFF Gold Standard Whey Isolate!",
-    tagline: "AURAFIT VAULT EXCLUSIVE · 48 HOURS ONLY",
+    tagline: "LIRONFIT VAULT EXCLUSIVE Â· 48 HOURS ONLY",
     badgeText: "20% OFF",
     messageBody:
       "Fuel your lean muscle gains with 100% USA-imported Whey Isolate. Use FLASH20 at checkout before the countdown hits zero.",
@@ -43,7 +43,7 @@ const INITIAL_CAMPAIGNS: EmailCampaign[] = [
     linkedOfferLabel: "FLASH20",
     audienceSegment: "All Customers",
     recipientCount: 142,
-    sentDate: "Nov 28, 2026 • 08:30 PM",
+    sentDate: "Nov 28, 2026 â€¢ 08:30 PM",
     openRatePercent: 68,
     clicksCount: 34,
     status: "SENT",
@@ -54,20 +54,20 @@ const INITIAL_CAMPAIGNS: EmailCampaign[] = [
     tagline: "FOR OUR REPEAT ATHLETES",
     badgeText: "COMBO STACK",
     messageBody:
-      "Save Rs. 8,000 on our Whey Isolate + Creatine bundle plus get a complimentary AuraFit Shaker Bottle 700ml.",
+      "Save Rs. 8,000 on our Whey Isolate + Creatine bundle plus get a complimentary LironFit Shaker Bottle 700ml.",
     promoCode: "COACH10",
     bannerImage: "/images/products/creatine-monohydrate.png",
     linkedOfferLabel: "LEAN MUSCLE STACK",
     audienceSegment: "VIP / Repeat Buyers",
     recipientCount: 58,
-    sentDate: "Nov 25, 2026 • 10:15 AM",
+    sentDate: "Nov 25, 2026 â€¢ 10:15 AM",
     openRatePercent: 74,
     clicksCount: 22,
     status: "SENT",
   },
   {
     id: "cmp_3",
-    subject: "December Mass Gainer Blitz — Save Rs. 4,500",
+    subject: "December Mass Gainer Blitz â€” Save Rs. 4,500",
     tagline: "UPCOMING VAULT LAUNCH",
     badgeText: "SAVE Rs. 4,500",
     messageBody:
@@ -77,7 +77,7 @@ const INITIAL_CAMPAIGNS: EmailCampaign[] = [
     linkedOfferLabel: "MASS4500",
     audienceSegment: "All Customers",
     recipientCount: 142,
-    sentDate: "Dec 05, 2026 • 09:00 AM",
+    sentDate: "Dec 05, 2026 â€¢ 09:00 AM",
     openRatePercent: 0,
     clicksCount: 0,
     status: "SCHEDULED",
@@ -206,7 +206,7 @@ export default function AdminPromotionsPage() {
                 type="button"
                 onClick={() => setTab(t)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer ${
-                  tab === t ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                  tab === t ? "btn-lironfit-gold" : "btn-lironfit-dark"
                 }`}
               >
                 <span>{t}</span>
@@ -240,7 +240,7 @@ export default function AdminPromotionsPage() {
               onClick={() =>
                 setComposerState({ open: true, duplicateFrom: null })
               }
-              className="px-4 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-4 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>CREATE EMAIL PROMOTION</span>
@@ -308,10 +308,10 @@ export default function AdminPromotionsPage() {
                     <div className="font-mono text-[11px] pr-3">
                       {cmp.status === "SENT" ? (
                         <span className="text-emerald-300">
-                          {cmp.openRatePercent}% open · {cmp.clicksCount} clicks
+                          {cmp.openRatePercent}% open Â· {cmp.clicksCount} clicks
                         </span>
                       ) : (
-                        <span className="text-zinc-500">—</span>
+                        <span className="text-zinc-500">â€”</span>
                       )}
                     </div>
 
@@ -374,7 +374,7 @@ export default function AdminPromotionsPage() {
           <div className="w-full max-w-md bg-[#09090B] border border-[#d4af37]/40 rounded-2xl overflow-hidden shadow-2xl">
             <div className="px-4 py-3 bg-[#131318] border-b border-white/10 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-[#d4af37]">
-                Email Preview · {previewCampaign.status}
+                Email Preview Â· {previewCampaign.status}
               </span>
               <button
                 type="button"
@@ -386,7 +386,7 @@ export default function AdminPromotionsPage() {
             </div>
             <div className="p-5 space-y-4 text-center">
               <div className="font-heading text-2xl font-black text-white">
-                AURAFIT<span className="text-[#d4af37]">.LK</span>
+                LIRONFIT<span className="text-[#d4af37]">.LK</span>
               </div>
               <div className="relative h-32 rounded-xl bg-[#131318] border border-white/10 flex items-center justify-center">
                 {previewCampaign.bannerImage ? (

@@ -18,7 +18,7 @@ import { ChatSession, ChatMessage } from "@/components/ai-coach/types";
 import { MOCK_PRODUCTS } from "@/data/mockProducts";
 
 
-const STORAGE_KEY = "aurafit_ai_chats";
+const STORAGE_KEY = "lironfit_ai_chats";
 
 // Helper: Curated Master Stacks based on Goal & Budget
 function resolveStack(config: AthleteConfig): {
@@ -179,7 +179,7 @@ const SEEDED_CHATS: ChatSession[] = [
         id: "msg_seed_1_a",
         role: "assistant",
         content:
-          "Creatine Monohydrate works by intracellular phosphocreatine saturation rather than acute stimulation, meaning daily consistency is far more critical than exact timing.\n\nKey Clinical Protocols:\n• Daily Dosing: 5 grams (1 level scoop) daily. An aggressive loading phase (20g/day) is optional—5g daily achieves complete intramuscular saturation in 3 weeks with zero digestive distress.\n• Optimal Timing: Post-workout alongside carbohydrates or a protein shake. The post-training insulin spike enhances sodium-dependent creatine transporter (CreaT1) uptake into muscle cells.\n• Hydration: Aim for 3.5–4.0 liters of water daily in Sri Lanka's tropical climate to maintain cellular hydration.",
+          "Creatine Monohydrate works by intracellular phosphocreatine saturation rather than acute stimulation, meaning daily consistency is far more critical than exact timing.\n\nKey Clinical Protocols:\nâ€¢ Daily Dosing: 5 grams (1 level scoop) daily. An aggressive loading phase (20g/day) is optionalâ€”5g daily achieves complete intramuscular saturation in 3 weeks with zero digestive distress.\nâ€¢ Optimal Timing: Post-workout alongside carbohydrates or a protein shake. The post-training insulin spike enhances sodium-dependent creatine transporter (CreaT1) uptake into muscle cells.\nâ€¢ Hydration: Aim for 3.5â€“4.0 liters of water daily in Sri Lanka's tropical climate to maintain cellular hydration.",
         timestamp: "10:15 AM",
         recommendedProducts: [MOCK_PRODUCTS[4]],
       },
@@ -202,7 +202,7 @@ const SEEDED_CHATS: ChatSession[] = [
         id: "msg_seed_2_a",
         role: "assistant",
         content:
-          "For serious hypertrophy, you need a daily caloric surplus of ~350–500 kcal combined with 1.8g to 2.2g of protein per kg of bodyweight.\n\nRecommended Strategy:\n• Primary Fuel: Critical Mass Gainer (50g protein + complex carbohydrates post-workout)\n• Cellular Volumization: 5g Micronized Creatine daily to supercharge ATP stores and muscle fullness.\n\nI have formulated your custom Hypertrophy Power Stack below with direct import batch verification:",
+          "For serious hypertrophy, you need a daily caloric surplus of ~350â€“500 kcal combined with 1.8g to 2.2g of protein per kg of bodyweight.\n\nRecommended Strategy:\nâ€¢ Primary Fuel: Critical Mass Gainer (50g protein + complex carbohydrates post-workout)\nâ€¢ Cellular Volumization: 5g Micronized Creatine daily to supercharge ATP stores and muscle fullness.\n\nI have formulated your custom Hypertrophy Power Stack below with direct import batch verification:",
         timestamp: "Yesterday",
         recommendedStack: {
           title: "Hypertrophy Power",
@@ -250,7 +250,7 @@ function generateAIResponse(userText: string) {
   if (text.includes("bulk") || text.includes("mass") || text.includes("45,000")) {
     return {
       reply:
-        "For serious hypertrophy, you need a daily caloric surplus of ~350–500 kcal combined with 1.8g to 2.2g of protein per kg of bodyweight.\n\nRecommended Strategy:\n• Primary Fuel: Critical Mass Gainer (50g protein + complex carbs post-workout)\n• Cellular Volumization: 5g Micronized Creatine daily to supercharge ATP stores and muscle fullness.\n\nHere are our top direct-import options in Sri Lanka:",
+        "For serious hypertrophy, you need a daily caloric surplus of ~350â€“500 kcal combined with 1.8g to 2.2g of protein per kg of bodyweight.\n\nRecommended Strategy:\nâ€¢ Primary Fuel: Critical Mass Gainer (50g protein + complex carbs post-workout)\nâ€¢ Cellular Volumization: 5g Micronized Creatine daily to supercharge ATP stores and muscle fullness.\n\nHere are our top direct-import options in Sri Lanka:",
       products: [MOCK_PRODUCTS[2], MOCK_PRODUCTS[4]],
     };
   }
@@ -258,7 +258,7 @@ function generateAIResponse(userText: string) {
   if (text.includes("creatine") || text.includes("when")) {
     return {
       reply:
-        "Creatine Monohydrate works by saturation, meaning consistency is far more critical than exact timing.\n\nBest Practices:\n• Dosage: 5 grams daily (1 level scoop). Full muscle saturation occurs in 3 weeks at 5g/day without any gastrointestinal distress.\n• Optimal Window: Post-workout with water or mixed into your protein shake. Carbohydrates and protein trigger an insulin response that enhances cellular creatine uptake.",
+        "Creatine Monohydrate works by saturation, meaning consistency is far more critical than exact timing.\n\nBest Practices:\nâ€¢ Dosage: 5 grams daily (1 level scoop). Full muscle saturation occurs in 3 weeks at 5g/day without any gastrointestinal distress.\nâ€¢ Optimal Window: Post-workout with water or mixed into your protein shake. Carbohydrates and protein trigger an insulin response that enhances cellular creatine uptake.",
       products: [MOCK_PRODUCTS[4]],
     };
   }
@@ -266,7 +266,7 @@ function generateAIResponse(userText: string) {
   if (text.includes("vs") || text.includes("difference") || text.includes("isolate")) {
     return {
       reply:
-        "Key Differences:\n• 100% Whey Isolate: 25g pure protein, only ~120 calories, under 1g carbohydrates. Engineered for lean muscle preservation, cutting phases, and rapid post-workout digestion.\n• Mass Gainer: 50g protein, 100g+ complex carbs, and 650+ calories. Engineered for hardgainers struggling to meet daily calorie targets through food alone.\n\nChoose Isolate if your priority is lean definition; choose Mass Gainer if you are trying to break through a weight plateau.",
+        "Key Differences:\nâ€¢ 100% Whey Isolate: 25g pure protein, only ~120 calories, under 1g carbohydrates. Engineered for lean muscle preservation, cutting phases, and rapid post-workout digestion.\nâ€¢ Mass Gainer: 50g protein, 100g+ complex carbs, and 650+ calories. Engineered for hardgainers struggling to meet daily calorie targets through food alone.\n\nChoose Isolate if your priority is lean definition; choose Mass Gainer if you are trying to break through a weight plateau.",
       products: [MOCK_PRODUCTS[0], MOCK_PRODUCTS[2]],
     };
   }
@@ -279,7 +279,7 @@ function generateAIResponse(userText: string) {
   ) {
     return {
       reply:
-        "If training after 6:00 PM, be mindful of caffeine half-life (typically 5 to 7 hours).\n\nRecommendations:\n• Take 20–30 minutes before your first working set with 250ml cold water.\n• For evening workouts, start with half a scoop to gauge sleep impact while still enjoying clinical beta-alanine tingles and L-Citrulline nitric oxide pumps.\n\nBoth formulas below are factory-sealed with QR laboratory batch tracking:",
+        "If training after 6:00 PM, be mindful of caffeine half-life (typically 5 to 7 hours).\n\nRecommendations:\nâ€¢ Take 20â€“30 minutes before your first working set with 250ml cold water.\nâ€¢ For evening workouts, start with half a scoop to gauge sleep impact while still enjoying clinical beta-alanine tingles and L-Citrulline nitric oxide pumps.\n\nBoth formulas below are factory-sealed with QR laboratory batch tracking:",
       products: [MOCK_PRODUCTS[6], MOCK_PRODUCTS[7]],
     };
   }
@@ -292,7 +292,7 @@ function generateAIResponse(userText: string) {
   ) {
     return {
       reply:
-        "Muscle repair requires both essential amino acids (EAAs/BCAAs) and deep restorative hydration.\n\nRecommendations:\n• Intra-Workout: Sip 1 scoop of BCAAs with cold water to attenuate muscle protein breakdown (proteolysis) during demanding training.\n• Post-Workout: 1 scoop of Whey Isolate within 45 minutes to spike protein synthesis.\n• Daily Micronutrients: High-potency vitamins and minerals to restore zinc and magnesium depleted through heavy sweat in Sri Lanka.",
+        "Muscle repair requires both essential amino acids (EAAs/BCAAs) and deep restorative hydration.\n\nRecommendations:\nâ€¢ Intra-Workout: Sip 1 scoop of BCAAs with cold water to attenuate muscle protein breakdown (proteolysis) during demanding training.\nâ€¢ Post-Workout: 1 scoop of Whey Isolate within 45 minutes to spike protein synthesis.\nâ€¢ Daily Micronutrients: High-potency vitamins and minerals to restore zinc and magnesium depleted through heavy sweat in Sri Lanka.",
       products: [MOCK_PRODUCTS[9], MOCK_PRODUCTS[10]],
     };
   }
@@ -300,14 +300,14 @@ function generateAIResponse(userText: string) {
   if (text.includes("diagnostic scan") || text.includes("biometric") || text.includes("goal:")) {
     return {
       reply:
-        "I have analyzed your athlete biometrics against our laboratory-verified catalog.\n\nTargeted Protocol:\n• Target 1.6g–2.2g of protein per kg of bodyweight paced across 3–4 meals.\n• Your primary stack below pairs rapid-digesting protein with ATP creatine regeneration to maximize protein synthesis within 45 minutes of training.",
+        "I have analyzed your athlete biometrics against our laboratory-verified catalog.\n\nTargeted Protocol:\nâ€¢ Target 1.6gâ€“2.2g of protein per kg of bodyweight paced across 3â€“4 meals.\nâ€¢ Your primary stack below pairs rapid-digesting protein with ATP creatine regeneration to maximize protein synthesis within 45 minutes of training.",
       products: [MOCK_PRODUCTS[0], MOCK_PRODUCTS[4]],
     };
   }
 
   return {
     reply:
-      "Great question! Optimal supplementation is built upon three pillars: consistent protein pacing every 3–4 hours, proven strength enhancers like Creatine Monohydrate, and adequate electrolyte recovery in tropical climates like Sri Lanka.\n\nHere are our highest-rated imported supplements suited for your athletic goals:",
+      "Great question! Optimal supplementation is built upon three pillars: consistent protein pacing every 3â€“4 hours, proven strength enhancers like Creatine Monohydrate, and adequate electrolyte recovery in tropical climates like Sri Lanka.\n\nHere are our highest-rated imported supplements suited for your athletic goals:",
     products: [MOCK_PRODUCTS[0], MOCK_PRODUCTS[4]],
   };
 }
@@ -663,7 +663,7 @@ function AICoachContent() {
               <div className="relative w-80 max-w-[85vw] bg-[#111115] border-r border-white/10 h-full flex flex-col shadow-2xl z-10 animate-in slide-in-from-left duration-200">
                 <div className="p-3.5 border-b border-white/8 flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-white font-heading">
-                    AuraFit Workspace
+                    LironFit Workspace
                   </span>
                   <button
                     type="button"

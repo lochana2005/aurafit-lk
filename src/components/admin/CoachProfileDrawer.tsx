@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import {
@@ -154,7 +154,7 @@ export default function CoachProfileDrawer({
               type="button"
               disabled={pendingBalance <= 0}
               onClick={onRecordPayout}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
             >
               <Banknote className="w-4 h-4" />
               <span>Record Payout</span>
@@ -305,7 +305,7 @@ export default function CoachProfileDrawer({
                   <div>
                     <p className="font-mono font-bold text-white">{o.id}</p>
                     <p className="text-[11px] text-zinc-400">
-                      {o.customerName} • {o.date}
+                      {o.customerName} â€¢ {o.date}
                     </p>
                   </div>
                   <div className="text-right font-mono">

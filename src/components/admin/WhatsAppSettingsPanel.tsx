@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -521,7 +521,7 @@ export default function WhatsAppSettingsPanel() {
                   handleAddAdminEmail();
                 }
               }}
-              placeholder="admin@aurafit.lk"
+              placeholder="admin@lironfit.lk"
               className="flex-1 h-11 bg-[#09090B] border border-white/12 focus:border-[#E2C275] rounded-xl px-4 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
             <button

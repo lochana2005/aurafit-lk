@@ -1,4 +1,4 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     const folder =
       typeof folderRaw === "string" && folderRaw.trim()
         ? folderRaw.trim()
-        : "aurafit";
+        : "lironfit";
 
     if (!(file instanceof File)) {
       return NextResponse.json(

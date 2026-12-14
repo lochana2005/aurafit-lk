@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -35,7 +35,7 @@ const INITIAL_SMTP_STATE: SmtpFormState = {
   username: "",
   password: "",
   hasPassword: false,
-  fromName: "AuraFit.lk Concierge",
+  fromName: "LironFit.lk Concierge",
   fromEmail: "",
   isActive: true,
   updatedAt: null,
@@ -64,7 +64,7 @@ export default function SmtpSettingsPanel() {
         if (!active) return;
         if (res.status === 403) {
           const msg =
-            "Admin session expired. Please sign in at /login with admin@aurafit.lk";
+            "Admin session expired. Please sign in at /login with admin@lironfit.lk";
           setFeedback({ type: "error", text: msg });
           showToast({
             type: "error",
@@ -82,7 +82,7 @@ export default function SmtpSettingsPanel() {
             username: data.setting.username ?? "",
             password: data.setting.password ?? "",
             hasPassword: Boolean(data.setting.hasPassword),
-            fromName: data.setting.fromName ?? "AuraFit.lk Concierge",
+            fromName: data.setting.fromName ?? "LironFit.lk Concierge",
             fromEmail: data.setting.fromEmail ?? "",
             isActive:
               typeof data.setting.isActive === "boolean"
@@ -139,7 +139,7 @@ export default function SmtpSettingsPanel() {
       if (!res.ok) {
         const msg =
           res.status === 403
-            ? "Admin session expired. Please sign in at /login with admin@aurafit.lk"
+            ? "Admin session expired. Please sign in at /login with admin@lironfit.lk"
             : data.error || "Failed to save SMTP settings.";
         setFeedback({ type: "error", text: msg });
         showToast({ type: "error", title: "SMTP Save Failed", subtitle: msg });
@@ -149,7 +149,7 @@ export default function SmtpSettingsPanel() {
       setConfigured(true);
       setForm((prev) => ({
         ...prev,
-        password: data.setting?.password ?? "••••••••",
+        password: data.setting?.password ?? "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢",
         hasPassword: true,
         updatedAt: data.setting?.updatedAt ?? new Date().toISOString(),
       }));
@@ -195,7 +195,7 @@ export default function SmtpSettingsPanel() {
       if (!res.ok) {
         const msg =
           res.status === 403
-            ? "Admin session expired. Please sign in at /login with admin@aurafit.lk"
+            ? "Admin session expired. Please sign in at /login with admin@lironfit.lk"
             : data.error || "Failed to deliver test email.";
         setFeedback({ type: "error", text: msg });
         showToast({ type: "error", title: "Test Email Failed", subtitle: msg });
@@ -391,7 +391,7 @@ export default function SmtpSettingsPanel() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, username: e.target.value }))
               }
-              placeholder="e.g. concierge@aurafit.lk"
+              placeholder="e.g. concierge@lironfit.lk"
               className="w-full bg-[#16161C] border border-white/10 focus:border-[#E2C275] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           </div>
@@ -428,7 +428,7 @@ export default function SmtpSettingsPanel() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, fromName: e.target.value }))
               }
-              placeholder="AuraFit.lk Concierge"
+              placeholder="LironFit.lk Concierge"
               className="w-full bg-[#16161C] border border-white/10 focus:border-[#E2C275] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           </div>
@@ -444,7 +444,7 @@ export default function SmtpSettingsPanel() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, fromEmail: e.target.value }))
               }
-              placeholder="no-reply@aurafit.lk"
+              placeholder="no-reply@lironfit.lk"
               className="w-full bg-[#16161C] border border-white/10 focus:border-[#E2C275] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           </div>
@@ -485,7 +485,7 @@ export default function SmtpSettingsPanel() {
               Send Test Email
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Verifies your saved MySQL SMTP relay by dispatching a luxury AuraFit.lk diagnostic message. Save any edits above before testing.
+              Verifies your saved MySQL SMTP relay by dispatching a luxury LironFit.lk diagnostic message. Save any edits above before testing.
             </p>
           </div>
         </div>

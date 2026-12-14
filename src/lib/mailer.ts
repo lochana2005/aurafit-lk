@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+﻿import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
 
 export const DEFAULT_SMTP_ID = "SMTP-DEFAULT";
@@ -16,7 +16,7 @@ export interface SendMailOptions {
   text?: string;
 }
 
-export interface AuraFitEmailParams {
+export interface LironFitEmailParams {
   eyebrow: string;
   title: string;
   recipientName?: string;
@@ -39,7 +39,7 @@ function escapeHtml(value: string): string {
 function getSiteUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "https://aurafit.lk"
+    "https://lironfit.lk"
   );
 }
 
@@ -69,9 +69,9 @@ export function formatDeviceLabel(userAgent?: string): string {
 }
 
 /**
- * Master Luxury Email Layout for all AuraFit.lk transactional emails.
+ * Master Luxury Email Layout for all LironFit.lk transactional emails.
  */
-export function renderAuraFitEmail({
+export function renderLironFitEmail({
   eyebrow,
   title,
   recipientName,
@@ -80,7 +80,7 @@ export function renderAuraFitEmail({
   ctaLabel,
   ctaUrl,
   footnote,
-}: AuraFitEmailParams): string {
+}: LironFitEmailParams): string {
   const siteUrl = getSiteUrl();
   const fontStack =
     "'Plus Jakarta Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -105,7 +105,7 @@ export function renderAuraFitEmail({
                   <td align="center" style="padding-bottom:32px;">
                     <div>
                       <a href="${siteUrl}" style="text-decoration:none !important;border:0;display:inline-block;">
-                        <span style="font-family:'Plus Jakarta Sans','Montserrat','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;font-weight:900;letter-spacing:2.5px;color:#FFFFFF !important;text-decoration:none !important;">AURAFIT</span><span style="font-family:'Plus Jakarta Sans','Montserrat','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;font-weight:900;letter-spacing:2.5px;color:#E2C275 !important;text-decoration:none !important;">.LK</span>
+                        <span style="font-family:'Plus Jakarta Sans','Montserrat','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;font-weight:900;letter-spacing:2.5px;color:#FFFFFF !important;text-decoration:none !important;">LIRONFIT</span><span style="font-family:'Plus Jakarta Sans','Montserrat','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;font-weight:900;letter-spacing:2.5px;color:#E2C275 !important;text-decoration:none !important;">.LK</span>
                       </a>
                     </div>
                     <div style="margin-top:12px;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#E2C275;">
@@ -165,13 +165,13 @@ export function renderAuraFitEmail({
                   <td align="center">
                     <div style="margin-bottom:12px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">
                       <a href="${siteUrl}/shop" style="color:#E2C275 !important;text-decoration:none !important;">SHOP VAULT</a>
-                      <span style="color:#52525B;padding:0 8px;">•</span>
+                      <span style="color:#52525B;padding:0 8px;">â€¢</span>
                       <a href="${siteUrl}/verify" style="color:#E2C275 !important;text-decoration:none !important;">VERIFY BATCH</a>
-                      <span style="color:#52525B;padding:0 8px;">•</span>
+                      <span style="color:#52525B;padding:0 8px;">â€¢</span>
                       <a href="${siteUrl}/track-order" style="color:#E2C275 !important;text-decoration:none !important;">TRACK ORDER</a>
                     </div>
                     <p style="margin:0;font-size:11px;line-height:1.65;color:#71717A;">
-                      100% Online Store • Islandwide Express Delivery across Sri Lanka • 100% Batch-Verified Authentic Nutrition
+                      100% Online Store â€¢ Islandwide Express Delivery across Sri Lanka â€¢ 100% Batch-Verified Authentic Nutrition
                     </p>
                   </td>
                 </tr>
@@ -228,7 +228,7 @@ export async function getConfiguredMailer() {
     },
   });
 
-  const fromName = setting.fromName.trim() || "AuraFit.lk Concierge";
+  const fromName = setting.fromName.trim() || "LironFit.lk Concierge";
   const from = `"${fromName.replace(/"/g, "")}" <${setting.fromEmail.trim()}>`;
 
   return {
@@ -261,12 +261,12 @@ export function buildOtpEmailTemplate({
   code,
   expiryMinutes = 10,
 }: OtpEmailTemplateParams): string {
-  return renderAuraFitEmail({
+  return renderLironFitEmail({
     eyebrow: "SECURITY VERIFICATION CODE",
-    title: "AuraFit.lk Security Verification Code",
+    title: "LironFit.lk Security Verification Code",
     recipientName: userName.trim() || "Valued Member",
     introText:
-      "We received a request to reset your AuraFit.lk account password. Enter the 6-digit verification code below to authorize your new password.",
+      "We received a request to reset your LironFit.lk account password. Enter the 6-digit verification code below to authorize your new password.",
     bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B0B0E;border:1px solid rgba(226,194,117,0.45);border-radius:14px;">
       <tr>
         <td align="center" style="padding:24px 20px;">
@@ -297,11 +297,11 @@ export function buildTestEmailTemplate(recipientEmail: string): string {
     timeStyle: "short",
   });
 
-  return renderAuraFitEmail({
-    eyebrow: "SYSTEM DIAGNOSTIC • SMTP RELAY",
-    title: "AuraFit.lk SMTP Verification",
+  return renderLironFitEmail({
+    eyebrow: "SYSTEM DIAGNOSTIC â€¢ SMTP RELAY",
+    title: "LironFit.lk SMTP Verification",
     introText:
-      "Your AuraFit.lk MySQL-backed SMTP relay is configured and delivering emails properly.",
+      "Your LironFit.lk MySQL-backed SMTP relay is configured and delivering emails properly.",
     bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B0B0E;border:1px solid rgba(255,255,255,0.07);border-radius:14px;">
       <tr>
         <td style="padding:20px 22px;">
@@ -329,12 +329,12 @@ export async function sendWelcomeEmail(params: {
 }) {
   try {
     const siteUrl = getSiteUrl();
-    const html = renderAuraFitEmail({
+    const html = renderLironFitEmail({
       eyebrow: "WELCOME TO THE VAULT",
-      title: "Welcome to AuraFit.lk",
+      title: "Welcome to LironFit.lk",
       recipientName: params.name,
       introText:
-        "Your AuraFit.lk Vault membership is now active. Enjoy direct importer pricing, QR batch-verified supplements, and express islandwide delivery.",
+        "Your LironFit.lk Vault membership is now active. Enjoy direct importer pricing, QR batch-verified supplements, and express islandwide delivery.",
       bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B0B0E;border:1px solid rgba(255,255,255,0.07);border-radius:14px;">
         <tr>
           <td style="padding:20px 22px;">
@@ -357,9 +357,9 @@ export async function sendWelcomeEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: "Welcome to the AuraFit.lk Vault",
+      subject: "Welcome to the LironFit.lk Vault",
       html,
-      text: `Welcome to AuraFit.lk, ${params.name}! Your Vault Member ID is ${params.memberId}. Explore the store at ${siteUrl}/shop`,
+      text: `Welcome to LironFit.lk, ${params.name}! Your Vault Member ID is ${params.memberId}. Explore the store at ${siteUrl}/shop`,
     });
   } catch (err) {
     console.warn("[sendWelcomeEmail] Skipped/failed:", err);
@@ -380,12 +380,12 @@ export async function sendLoginAlertEmail(params: {
       timeStyle: "short",
     });
 
-    const html = renderAuraFitEmail({
+    const html = renderLironFitEmail({
       eyebrow: "VAULT SECURITY ALERT",
       title: "New Vault Sign-In Detected",
       recipientName: params.name,
       introText:
-        "A new sign-in to your AuraFit.lk Vault account was detected. Here are the session details:",
+        "A new sign-in to your LironFit.lk Vault account was detected. Here are the session details:",
       bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B0B0E;border:1px solid rgba(255,255,255,0.07);border-radius:14px;">
         <tr>
           <td style="padding:20px 22px;">
@@ -410,9 +410,9 @@ export async function sendLoginAlertEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: "AuraFit.lk — New Vault Sign-In Detected",
+      subject: "LironFit.lk â€” New Vault Sign-In Detected",
       html,
-      text: `New AuraFit.lk sign-in detected for ${params.name} on ${deviceLabel} at ${timestamp} (Asia/Colombo). Reset password if needed: ${siteUrl}/forgot-password`,
+      text: `New LironFit.lk sign-in detected for ${params.name} on ${deviceLabel} at ${timestamp} (Asia/Colombo). Reset password if needed: ${siteUrl}/forgot-password`,
     });
   } catch (err) {
     console.warn("[sendLoginAlertEmail] Skipped/failed:", err);
@@ -434,13 +434,13 @@ export async function sendOrderConfirmationEmail(params: {
       .map(
         (it) =>
           `<tr>
-            <td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;color:#F4F4F5;">${escapeHtml(it.productName)} × ${it.quantity}</td>
+            <td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;color:#F4F4F5;">${escapeHtml(it.productName)} Ã— ${it.quantity}</td>
             <td align="right" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;font-family:monospace;color:#E2C275;">Rs. ${(it.unitPrice * it.quantity).toLocaleString()}</td>
           </tr>`
       )
       .join("");
 
-    const html = renderAuraFitEmail({
+    const html = renderLironFitEmail({
       eyebrow: "ORDER CONFIRMED",
       title: `Order ${params.orderNumber} Confirmed`,
       recipientName: params.name,
@@ -469,7 +469,7 @@ export async function sendOrderConfirmationEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: `AuraFit.lk — Order ${params.orderNumber} Confirmed`,
+      subject: `LironFit.lk â€” Order ${params.orderNumber} Confirmed`,
       html,
       text: `Order ${params.orderNumber} confirmed! Total: Rs. ${params.totalAmount.toLocaleString()}. Track your order at ${siteUrl}/track-order?order=${params.orderNumber}`,
     });
@@ -508,7 +508,7 @@ export async function sendOrderStatusEmail(params: {
     } else if (code.includes("DELIV")) {
       activeStep = 4;
       stageMessage =
-        "Your AuraFit.lk supplement stack has been delivered. Train hard!";
+        "Your LironFit.lk supplement stack has been delivered. Train hard!";
     }
 
     const stages = [
@@ -535,9 +535,9 @@ export async function sendOrderStatusEmail(params: {
       params.courierName ||
       (activeStep >= 3 ? "Islandwide Express Courier" : undefined);
 
-    const html = renderAuraFitEmail({
-      eyebrow: `ORDER UPDATE • ${params.statusLabel.toUpperCase()}`,
-      title: `Order ${params.orderNumber} — ${params.statusLabel}`,
+    const html = renderLironFitEmail({
+      eyebrow: `ORDER UPDATE â€¢ ${params.statusLabel.toUpperCase()}`,
+      title: `Order ${params.orderNumber} â€” ${params.statusLabel}`,
       recipientName: params.name,
       introText: stageMessage,
       bodyHtml: `${progressBarHtml}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B0B0E;border:1px solid rgba(255,255,255,0.07);border-radius:14px;">
@@ -578,7 +578,7 @@ export async function sendOrderStatusEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: `AuraFit.lk — Order ${params.orderNumber}: ${params.statusLabel}`,
+      subject: `LironFit.lk â€” Order ${params.orderNumber}: ${params.statusLabel}`,
       html,
       text: `Order ${params.orderNumber} update: ${params.statusLabel}. ${stageMessage} Track at ${siteUrl}/track-order?order=${params.orderNumber}`,
     });
@@ -597,7 +597,7 @@ export async function sendOrderCancelledEmail(params: {
 }) {
   try {
     const siteUrl = getSiteUrl();
-    const html = renderAuraFitEmail({
+    const html = renderLironFitEmail({
       eyebrow: "ORDER CANCELLED",
       title: `Order ${params.orderNumber} Cancelled`,
       recipientName: params.customerName,
@@ -644,9 +644,9 @@ export async function sendOrderCancelledEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: `AuraFit.lk — Order ${params.orderNumber} Cancelled`,
+      subject: `LironFit.lk â€” Order ${params.orderNumber} Cancelled`,
       html,
-      text: `Your AuraFit.lk order ${params.orderNumber} has been cancelled.${params.cancelReason ? ` Reason: ${params.cancelReason}` : ""} Visit ${siteUrl}/shop`,
+      text: `Your LironFit.lk order ${params.orderNumber} has been cancelled.${params.cancelReason ? ` Reason: ${params.cancelReason}` : ""} Visit ${siteUrl}/shop`,
     });
   } catch (err) {
     console.warn("[sendOrderCancelledEmail] Skipped/failed:", err);
@@ -666,10 +666,10 @@ export async function sendAdminNewOrderEmail(params: {
 }) {
   try {
     const siteUrl = getSiteUrl();
-    const html = renderAuraFitEmail({
-      eyebrow: "NEW ORDER ALERT • ADMIN VAULT",
+    const html = renderLironFitEmail({
+      eyebrow: "NEW ORDER ALERT â€¢ ADMIN VAULT",
       title: `New Order ${params.orderNumber}`,
-      introText: `A new order (${params.orderNumber}) has been placed on AuraFit.lk.`,
+      introText: `A new order (${params.orderNumber}) has been placed on LironFit.lk.`,
       bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B0B0E;border:1px solid rgba(255,255,255,0.07);border-radius:14px;">
         <tr>
           <td style="padding:20px 22px;">
@@ -705,7 +705,7 @@ export async function sendAdminNewOrderEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: `[AuraFit.lk] New Order ${params.orderNumber} — Rs. ${params.totalLkr.toLocaleString()}`,
+      subject: `[LironFit.lk] New Order ${params.orderNumber} â€” Rs. ${params.totalLkr.toLocaleString()}`,
       html,
       text: `New Order ${params.orderNumber} from ${params.customerName} (${params.customerPhone}). Total: Rs. ${params.totalLkr.toLocaleString()}. View at ${siteUrl}/admin/orders`,
     });

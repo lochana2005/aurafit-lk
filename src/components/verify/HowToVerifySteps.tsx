@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { Sparkles, QrCode, FileText } from "lucide-react";
@@ -8,7 +8,7 @@ const STEPS = [
     step: "01",
     title: "Locate the Hologram",
     description:
-      "Find the tamper-evident metallic AuraFit.lk security seal placed over the lid and neck seam of every genuine imported tub.",
+      "Find the tamper-evident metallic LironFit.lk security seal placed over the lid and neck seam of every genuine imported tub.",
     icon: Sparkles,
     badgeColor: "text-sky-400 border-sky-400/30 bg-sky-950/40",
   },

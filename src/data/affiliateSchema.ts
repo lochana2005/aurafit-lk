@@ -1,4 +1,4 @@
-export type DiscountValueType = "percentage" | "fixed_lkr";
+﻿export type DiscountValueType = "percentage" | "fixed_lkr";
 
 export interface CommissionTier {
   level: number;
@@ -54,11 +54,11 @@ export interface PromoValidationResult {
 
 export const SEED_COACHES: CoachAffiliate[] = [
   {
-    id: "coach_aurafit_vip",
-    name: "AuraFit VIP Club",
+    id: "coach_lironfit_vip",
+    name: "LironFit VIP Club",
     contactInfo: "+94 11 234 5678",
-    email: "vip@aurafit.lk",
-    gymOrNotes: "Official AuraFit Flagship Member Code",
+    email: "vip@lironfit.lk",
+    gymOrNotes: "Official LironFit Flagship Member Code",
     isActive: true,
     isLevelSystemEnabled: false,
     currentLevel: 1,
@@ -71,7 +71,7 @@ export const SEED_COACHES: CoachAffiliate[] = [
     name: "Coach Kasun Wijesinghe",
     contactInfo: "+94 77 512 8840",
     email: "kasun.coach@gmail.com",
-    gymOrNotes: "IronWorks Colombo 03 — Head Strength Coach",
+    gymOrNotes: "IronWorks Colombo 03 â€” Head Strength Coach",
     isActive: true,
     isLevelSystemEnabled: true,
     currentLevel: 1,
@@ -102,7 +102,7 @@ export const SEED_PROMO_CODES: PromoCode[] = [
   {
     id: "promo_aura10",
     code: "AURA10",
-    coachId: "coach_aurafit_vip",
+    coachId: "coach_lironfit_vip",
     discountType: "percentage",
     discountValue: 10,
     cashbackType: "percentage",

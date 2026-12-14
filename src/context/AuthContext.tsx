@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 
@@ -38,7 +38,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_KEY = "aurafit_auth_v1";
+const LOCAL_STORAGE_KEY = "lironfit_auth_v1";
 
 function calculateInitials(name: string): string {
   const parts = name.trim().split(" ");
@@ -111,10 +111,10 @@ function clearCachedUserData() {
   if (typeof window === "undefined") return;
   try {
     localStorage.removeItem(LOCAL_STORAGE_KEY);
-    localStorage.removeItem("aurafit_watchlist");
-    localStorage.removeItem("aurafit_saved_stacks");
-    localStorage.removeItem("aurafit_addresses");
-    localStorage.removeItem("aurafit_verified_batches");
+    localStorage.removeItem("lironfit_watchlist");
+    localStorage.removeItem("lironfit_saved_stacks");
+    localStorage.removeItem("lironfit_addresses");
+    localStorage.removeItem("lironfit_verified_batches");
   } catch {
     // ignore
   }
@@ -150,7 +150,7 @@ function clearCachedUserData() {
   };
 
   const loginWithGoogle = async (): Promise<boolean> => {
-    return login("athlete@aurafit.lk", "Athlete@2026");
+    return login("athlete@lironfit.lk", "Athlete@2026");
   };
 
   const register = async (data: RegisterData): Promise<boolean> => {

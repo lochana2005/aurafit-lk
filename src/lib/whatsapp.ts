@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+﻿import { prisma } from "@/lib/prisma";
 
 export const DEFAULT_WHATSAPP_ID = "WHATSAPP-DEFAULT";
 
@@ -12,7 +12,7 @@ export type WhatsAppEventType =
 function getSiteUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "https://aurafit.lk"
+    "https://lironfit.lk"
   );
 }
 
@@ -48,7 +48,7 @@ export function buildOrderPlacedWhatsApp(params: {
     `${siteUrl}/track-order?order=${encodeURIComponent(params.orderNumber)}`;
 
   return [
-    `*AURAFIT.LK — ORDER CONFIRMED*`,
+    `*LIRONFIT.LK â€” ORDER CONFIRMED*`,
     ``,
     `Hello ${params.customerName},`,
     `Thank you for your order *${params.orderNumber}*!`,
@@ -74,7 +74,7 @@ export function buildOrderDispatchedWhatsApp(params: {
     `${siteUrl}/track-order?order=${encodeURIComponent(params.orderNumber)}`;
 
   return [
-    `*AURAFIT.LK — ORDER DISPATCHED*`,
+    `*LIRONFIT.LK â€” ORDER DISPATCHED*`,
     ``,
     `Hello ${params.customerName},`,
     `Your order *${params.orderNumber}* is on the way via Islandwide Express Delivery!`,
@@ -93,7 +93,7 @@ export function buildOrderCancelledWhatsApp(params: {
 }): string {
   const siteUrl = getSiteUrl();
   return [
-    `*AURAFIT.LK — ORDER CANCELLED*`,
+    `*LIRONFIT.LK â€” ORDER CANCELLED*`,
     ``,
     `Hello ${params.customerName},`,
     `Your order *${params.orderNumber}* has been cancelled.`,
@@ -118,7 +118,7 @@ export function buildAdminNewOrderWhatsApp(params: {
   const siteUrl = getSiteUrl();
   const adminUrl = params.adminOrdersUrl || `${siteUrl}/admin/orders`;
   return [
-    `*AURAFIT.LK — NEW ORDER ALERT*`,
+    `*LIRONFIT.LK â€” NEW ORDER ALERT*`,
     ``,
     `*Order:* ${params.orderNumber}`,
     `*Customer:* ${params.customerName} (${params.customerPhone})`,
@@ -140,9 +140,9 @@ export function appendSupportFooter(
   return [
     message.trimEnd(),
     "",
-    "────────────────────",
-    "⚠️ *Automated Alert — Do Not Reply:* Please do not send replies to this automated number.",
-    `💬 *Need help or have a question?* Message our support team directly on WhatsApp: ${displaySupport}`,
+    "â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€",
+    "âš ï¸ *Automated Alert â€” Do Not Reply:* Please do not send replies to this automated number.",
+    `ðŸ’¬ *Need help or have a question?* Message our support team directly on WhatsApp: ${displaySupport}`,
   ].join("\n");
 }
 

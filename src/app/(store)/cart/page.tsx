@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -55,7 +55,7 @@ export default function CartPage() {
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-xl">
-              Every item in your cart is protected by AuraFit&apos;s 100% authenticity
+              Every item in your cart is protected by LironFit&apos;s 100% authenticity
               guarantee and customs laboratory batch verification.
             </p>
           </div>
@@ -176,7 +176,7 @@ export default function CartPage() {
                   </div>
                   <div>
                     <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white font-heading">
-                      AuraFit Authenticity Guarantee Attached
+                      LironFit Authenticity Guarantee Attached
                     </h4>
                     <p className="text-[11px] text-zinc-400">
                       Every tub in this shipment includes a holographic security sticker

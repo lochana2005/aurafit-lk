@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -43,7 +43,7 @@ function formatOrderTimestamp(order: AdminOrder): string {
     hour: "2-digit",
     minute: "2-digit",
   });
-  return `${order.date} • ${timeStr}`;
+  return `${order.date} â€¢ ${timeStr}`;
 }
 
 interface EnrichedOrderFinancials {
@@ -254,7 +254,7 @@ export default function AdminPaymentsProfitPage() {
     <div className="-m-4 sm:-m-6 lg:-m-8 h-[calc(100vh-4rem)] flex flex-col overflow-hidden px-4 sm:px-6 py-4 gap-4 bg-[#09090B]">
       {/* Fixed Financial Command Deck */}
       <div className="shrink-0 rounded-xl border border-white/[0.08] bg-[#0e0e12] overflow-hidden">
-        {/* Top Row — 4-Column Profit KPI Strip */}
+        {/* Top Row â€” 4-Column Profit KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
           {/* 1. Gross Sales Revenue */}
           <div className="px-5 py-3.5 border-t-2 border-t-[#d4af37]/80 lg:border-t-0 lg:border-l-2 lg:border-l-[#d4af37]/80">
@@ -309,7 +309,7 @@ export default function AdminPaymentsProfitPage() {
           </div>
         </div>
 
-        {/* Bottom Row — Date & Time Range + Payment Method Filter */}
+        {/* Bottom Row â€” Date & Time Range + Payment Method Filter */}
         <div className="px-4 py-3 bg-[#131318] border-t border-white/[0.08] space-y-2.5">
           {/* Date & Time Range Presets */}
           <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -392,7 +392,7 @@ export default function AdminPaymentsProfitPage() {
                     setDatePreset("CUSTOM RANGE");
                   }
                 }}
-                className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-aurafit-gold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-lironfit-gold cursor-pointer"
               >
                 Apply
               </button>
@@ -403,7 +403,7 @@ export default function AdminPaymentsProfitPage() {
                   setDatePreset("ALL TIME");
                   setShowCustomPicker(false);
                 }}
-                className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-aurafit-dark cursor-pointer"
+                className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-lironfit-dark cursor-pointer"
               >
                 Reset
               </button>
@@ -420,19 +420,19 @@ export default function AdminPaymentsProfitPage() {
                 },
                 {
                   key: "CARD",
-                  label: `CARD · ${formatLKR(totals.cardTotal, false)}`,
+                  label: `CARD Â· ${formatLKR(totals.cardTotal, false)}`,
                 },
                 {
                   key: "KOKO 3X",
-                  label: `KOKO 3X · ${formatLKR(totals.kokoTotal, false)}`,
+                  label: `KOKO 3X Â· ${formatLKR(totals.kokoTotal, false)}`,
                 },
                 {
                   key: "BANK TRANSFER",
-                  label: `BANK TRANSFER · ${formatLKR(totals.bankTotal, false)}`,
+                  label: `BANK TRANSFER Â· ${formatLKR(totals.bankTotal, false)}`,
                 },
                 {
                   key: "COD",
-                  label: `COD · ${formatLKR(totals.codCollected, false)} / ${formatLKR(totals.codPending, false)} PEND`,
+                  label: `COD Â· ${formatLKR(totals.codCollected, false)} / ${formatLKR(totals.codPending, false)} PEND`,
                 },
               ] as { key: PaymentFilter; label: string }[]
             ).map((pill) => (
@@ -442,8 +442,8 @@ export default function AdminPaymentsProfitPage() {
                 onClick={() => setChannelFilter(pill.key)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
                   channelFilter === pill.key
-                    ? "btn-aurafit-gold"
-                    : "btn-aurafit-dark"
+                    ? "btn-lironfit-gold"
+                    : "btn-lironfit-dark"
                 }`}
               >
                 {pill.label}
@@ -578,7 +578,7 @@ export default function AdminPaymentsProfitPage() {
                   {selectedEntry.order.id}
                 </h2>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  {selectedEntry.order.customerName} • {selectedEntry.order.date}
+                  {selectedEntry.order.customerName} â€¢ {selectedEntry.order.date}
                 </p>
               </div>
               <button
@@ -654,10 +654,10 @@ export default function AdminPaymentsProfitPage() {
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-white truncate">
-                        {item.name} × {item.quantity}
+                        {item.name} Ã— {item.quantity}
                       </p>
                       <p className="text-[11px] font-mono text-zinc-400 mt-0.5">
-                        Cost: {formatLKR(item.lineCost, false)} • Sell:{" "}
+                        Cost: {formatLKR(item.lineCost, false)} â€¢ Sell:{" "}
                         {formatLKR(item.lineSell, false)}
                       </p>
                     </div>

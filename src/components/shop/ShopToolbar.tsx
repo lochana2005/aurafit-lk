@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { SlidersHorizontal, LayoutGrid, List, ChevronDown } from "lucide-react";
@@ -41,7 +41,7 @@ export default function ShopToolbar({
           type="button"
           onClick={onToggleSidebar}
           aria-expanded={isSidebarOpen}
-          className={`hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold cursor-pointer font-sans btn-aurafit-dark ${
+          className={`hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold cursor-pointer font-sans btn-lironfit-dark ${
             isSidebarOpen
               ? "border-[#E2C275]/55 text-[#E2C275]"
               : ""
@@ -112,7 +112,7 @@ export default function ShopToolbar({
           <span>Showing 0 results</span>
         ) : (
           <span>
-            Showing <strong className="text-white font-semibold">1–{visibleCount}</strong> of{" "}
+            Showing <strong className="text-white font-semibold">1â€“{visibleCount}</strong> of{" "}
             <strong className="text-white font-semibold">{totalCount}</strong> results
           </span>
         )}

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
@@ -61,7 +61,7 @@ function LoginContent() {
       if (ok) {
         router.push(safeRedirect);
       } else {
-        setError("Invalid email or password. Try athlete@aurafit.lk / Athlete@2026.");
+        setError("Invalid email or password. Try athlete@lironfit.lk / Athlete@2026.");
         setIsSubmitting(false);
       }
     } catch {
@@ -88,7 +88,7 @@ function LoginContent() {
   };
 
   const autofillDemo = () => {
-    setEmail("athlete@aurafit.lk");
+    setEmail("athlete@lironfit.lk");
     setPassword("Athlete@2026");
     setError(null);
   };
@@ -103,7 +103,7 @@ function LoginContent() {
         <div className="text-center space-y-2 mb-8">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1A1710] border border-[#E2C275]/30 text-[11px] font-bold text-[#E2C275] tracking-widest uppercase font-heading">
             <Sparkles className="w-3 h-3 text-[#E2C275]" />
-            <span>AuraFit Vault Access</span>
+            <span>LironFit Vault Access</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white font-heading">
@@ -132,7 +132,7 @@ function LoginContent() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="e.g. athlete@aurafit.lk"
+              placeholder="e.g. athlete@lironfit.lk"
               className="w-full bg-[#0E0E12] border border-white/12 focus:border-[#E2C275] rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
             />
           </div>

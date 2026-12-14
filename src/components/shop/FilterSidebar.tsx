@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { RotateCcw, ShieldCheck, Check, Minus, Plus, X } from "lucide-react";
@@ -206,7 +206,7 @@ export default function FilterSidebar({
                   const val = Math.min(Number(e.target.value), draftMax - PRICE_STEP);
                   setDraftMin(val);
                 }}
-                className="aurafit-range-input absolute inset-x-0 w-full z-20"
+                className="lironfit-range-input absolute inset-x-0 w-full z-20"
               />
               {/* Max Slider Input */}
               <input
@@ -220,7 +220,7 @@ export default function FilterSidebar({
                   const val = Math.max(Number(e.target.value), draftMin + PRICE_STEP);
                   setDraftMax(val);
                 }}
-                className="aurafit-range-input absolute inset-x-0 w-full z-30"
+                className="lironfit-range-input absolute inset-x-0 w-full z-30"
               />
             </div>
 
@@ -231,7 +231,7 @@ export default function FilterSidebar({
                 <strong className="text-white font-semibold">
                   Rs. {draftMin.toLocaleString("en-LK")}
                 </strong>{" "}
-                —{" "}
+                â€”{" "}
                 <strong className="text-white font-semibold">
                   Rs. {draftMax.toLocaleString("en-LK")}
                 </strong>
@@ -545,7 +545,7 @@ export default function FilterSidebar({
                 <button
                   type="button"
                   onClick={onCloseMobile}
-                  className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold text-center cursor-pointer"
+                  className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold text-center cursor-pointer"
                 >
                   Apply Filters
                 </button>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -32,12 +32,12 @@ export default function Footer() {
             ROW 1: TOP BRAND & CONTACT BAR
             ========================================================================= */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 sm:pb-10 border-b border-white/10">
-          {/* Left: Typographic AURAFIT.LK logo */}
+          {/* Left: Typographic LIRONFIT.LK logo */}
           <Link
             href="/"
             className="inline-flex items-baseline tracking-widest font-heading transition-opacity hover:opacity-90 shrink-0"
           >
-            <span className="text-2xl sm:text-3xl font-black text-white">AURAFIT</span>
+            <span className="text-2xl sm:text-3xl font-black text-white">LIRONFIT</span>
             <span className="text-2xl sm:text-3xl font-black text-[#E2C275] ml-0.5">.LK</span>
           </Link>
 
@@ -51,11 +51,11 @@ export default function Footer() {
               <span className="font-semibold">+94 77 123 4567</span>
             </a>
             <a
-              href="mailto:support@aurafit.lk"
+              href="mailto:support@lironfit.lk"
               className="flex items-center gap-2 hover:text-[#E2C275] transition-colors"
             >
               <Mail className="w-4 h-4 text-[#E2C275] stroke-[2.2]" />
-              <span className="font-semibold">support@aurafit.lk</span>
+              <span className="font-semibold">support@lironfit.lk</span>
             </a>
           </div>
 
@@ -161,7 +161,7 @@ export default function Footer() {
               <ul className="space-y-2.5 text-xs">
                 <li>
                   <Link href="/about" className="text-zinc-300 hover:text-[#E2C275] transition-colors">
-                    About AuraFit.lk
+                    About LironFit.lk
                   </Link>
                 </li>
                 <li>
@@ -239,7 +239,7 @@ export default function Footer() {
             {subscribed ? (
               <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm flex items-center justify-center gap-2 text-center max-w-md mx-auto w-full">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                <span>Thank you for subscribing to AuraFit VIP alerts!</span>
+                <span>Thank you for subscribing to LironFit VIP alerts!</span>
               </div>
             ) : (
               <form onSubmit={handleSubscribe} className="space-y-3 max-w-md mx-auto w-full">
@@ -253,7 +253,7 @@ export default function Footer() {
                 />
                 <button
                   type="submit"
-                  className="w-full py-3 px-6 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold text-center flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 px-6 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold text-center flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Subscribe</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -268,8 +268,8 @@ export default function Footer() {
             ========================================================================= */}
         <div className="pt-8 mt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
           <div className="flex flex-wrap items-center gap-3">
-            <span>Copyright &copy; 2026 AuraFit.lk. All rights reserved.</span>
-            <span className="text-zinc-700 hidden sm:inline">•</span>
+            <span>Copyright &copy; 2026 LironFit.lk. All rights reserved.</span>
+            <span className="text-zinc-700 hidden sm:inline">â€¢</span>
             <Link
               href="/partner/login"
               className="text-zinc-400 hover:text-[#E2C275] transition-colors font-semibold"
@@ -311,7 +311,7 @@ export default function Footer() {
             ========================================================================= */}
         <div className="pt-6 mt-6 border-t border-white/10">
           <p className="text-xs text-zinc-500 leading-relaxed max-w-5xl">
-            <strong className="text-zinc-400">Disclaimer:</strong> Statements made on AuraFit.lk have not been evaluated by the FDA or local food and health authorities. Dietary supplements are not intended to diagnose, treat, cure, or prevent any disease. Always consult with a qualified healthcare professional before beginning any diet, exercise, or supplementation program. 100% genuine imported products guaranteed with manufacturer batch laboratory certificates.
+            <strong className="text-zinc-400">Disclaimer:</strong> Statements made on LironFit.lk have not been evaluated by the FDA or local food and health authorities. Dietary supplements are not intended to diagnose, treat, cure, or prevent any disease. Always consult with a qualified healthcare professional before beginning any diet, exercise, or supplementation program. 100% genuine imported products guaranteed with manufacturer batch laboratory certificates.
           </p>
         </div>
       </div>

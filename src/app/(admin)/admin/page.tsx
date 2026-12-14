@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -99,7 +99,7 @@ export default function AdminOverviewPage() {
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-black uppercase tracking-wider text-[#E2C275] font-heading">
-                  NEW INCOMING ORDERS (AWAITING DISPATCH) · {newIncomingOrders.length}
+                  NEW INCOMING ORDERS (AWAITING DISPATCH) Â· {newIncomingOrders.length}
                 </h3>
                 <p className="text-xs text-zinc-300">
                   Live checkout orders waiting for QR hologram sealing &amp; courier assignment
@@ -132,10 +132,10 @@ export default function AdminOverviewPage() {
                     </span>
                   </div>
                   <div className="text-sm font-bold text-white truncate mt-0.5">
-                    {order.customerName} · {order.city}
+                    {order.customerName} Â· {order.city}
                   </div>
                   <div className="text-xs text-zinc-400 truncate">
-                    {order.itemsSummary} · {formatLKR(order.total, false)}
+                    {order.itemsSummary} Â· {formatLKR(order.total, false)}
                   </div>
                 </div>
 
@@ -146,7 +146,7 @@ export default function AdminOverviewPage() {
                       status: "Packed & QR Sealed",
                     })
                   }
-                  className="px-3.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>ACCEPT &amp; PACK ORDER</span>
@@ -197,7 +197,7 @@ export default function AdminOverviewPage() {
               href="/admin/payments-profit"
               className="text-[#E2C275] hover:underline"
             >
-              Ledger →
+              Ledger â†’
             </Link>
           </div>
         </div>
@@ -233,7 +233,7 @@ export default function AdminOverviewPage() {
           </div>
           <div className="text-xs text-zinc-400 pt-1 border-t border-white/[0.06]">
             <Link href="/admin/inventory" className="text-[#E2C275] hover:underline">
-              Open Inventory &amp; Stock Audit →
+              Open Inventory &amp; Stock Audit â†’
             </Link>
           </div>
         </div>

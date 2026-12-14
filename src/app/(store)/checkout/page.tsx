@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -445,9 +445,9 @@ export default function CheckoutPage() {
       status: "Order Placed",
       courier: "PromptX Courier",
       waybillNumber: "",
-      estimatedArrival: "Within 24–48 Hours",
+      estimatedArrival: "Within 24â€“48 Hours",
       itemsSummary: items
-        .map((i) => `${i.product.name} × ${i.quantity}`)
+        .map((i) => `${i.product.name} Ã— ${i.quantity}`)
         .join(" + "),
       items: items.map((i) => ({
         name: i.product.name,
@@ -479,9 +479,9 @@ export default function CheckoutPage() {
     recordOrder(adminOrderRecord);
 
     try {
-      const existing = localStorage.getItem("aurafit_orders");
+      const existing = localStorage.getItem("lironfit_orders");
       const parsed = existing ? JSON.parse(existing) : [];
-      localStorage.setItem("aurafit_orders", JSON.stringify([adminOrderRecord, ...parsed]));
+      localStorage.setItem("lironfit_orders", JSON.stringify([adminOrderRecord, ...parsed]));
     } catch {
       // fallback
     }
@@ -492,7 +492,7 @@ export default function CheckoutPage() {
     showToast({
       type: "success",
       title: "Order Confirmed!",
-      subtitle: `Reference ${orderRef} is queued for 24–48H express dispatch.`,
+      subtitle: `Reference ${orderRef} is queued for 24â€“48H express dispatch.`,
     });
 
     // Scroll to top to see confirmation
@@ -585,7 +585,7 @@ export default function CheckoutPage() {
                       LOGIN FIRST
                     </h2>
                     <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
-                      Sign in to your AuraFit Vault to complete your order and auto-load your saved delivery address.
+                      Sign in to your LironFit Vault to complete your order and auto-load your saved delivery address.
                     </p>
                     <div className="mt-6 flex flex-col gap-3">
                       <Link
@@ -624,11 +624,11 @@ export default function CheckoutPage() {
                         <span className="font-semibold text-white">
                           Ordering as {formData.fullName || user.name}
                         </span>
-                        <span className="text-zinc-500">•</span>
+                        <span className="text-zinc-500">â€¢</span>
                         <span className="text-zinc-400">{formData.email || user.email}</span>
                         {formData.phone && (
                           <>
-                            <span className="text-zinc-500">•</span>
+                            <span className="text-zinc-500">â€¢</span>
                             <span className="text-zinc-400">+94 {formData.phone}</span>
                           </>
                         )}

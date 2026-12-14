@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
@@ -255,7 +255,7 @@ export default function AdminOffersPage() {
                 type="button"
                 onClick={() => setTab(t)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer ${
-                  tab === t ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                  tab === t ? "btn-lironfit-gold" : "btn-lironfit-dark"
                 }`}
               >
                 <span>{t}</span>
@@ -287,7 +287,7 @@ export default function AdminOffersPage() {
             <button
               type="button"
               onClick={() => setComboModal({ open: true, editing: null })}
-              className="px-3.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-aurafit-dark border border-[#d4af37]/40 text-[#d4af37] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-3.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-lironfit-dark border border-[#d4af37]/40 text-[#d4af37] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>CREATE COMBO PACK</span>
@@ -296,7 +296,7 @@ export default function AdminOffersPage() {
             <button
               type="button"
               onClick={() => setOfferModal({ open: true, editing: null })}
-              className="px-3.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-3.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>CREATE OFFER</span>

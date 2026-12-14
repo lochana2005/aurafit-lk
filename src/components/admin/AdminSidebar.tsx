@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
@@ -168,7 +168,7 @@ export default function AdminSidebar({
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-baseline font-heading tracking-wider">
-              <span className="text-xl font-black text-white">AURAFIT</span>
+              <span className="text-xl font-black text-white">LIRONFIT</span>
               <span className="text-xl font-black text-[#E2C275] ml-0.5">
                 .LK
               </span>
@@ -277,7 +277,7 @@ export default function AdminSidebar({
       <div className="shrink-0 p-4 border-t border-white/[0.08] space-y-2.5 bg-[#0E0E12]">
         <Link
           href="/"
-          className="w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold btn-aurafit-dark flex items-center justify-center gap-2"
+          className="w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold btn-lironfit-dark flex items-center justify-center gap-2"
         >
           <ExternalLink className="w-3.5 h-3.5 text-[#E2C275]" />
           <span>View Storefront</span>

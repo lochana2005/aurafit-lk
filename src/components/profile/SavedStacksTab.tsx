@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -19,7 +19,7 @@ export interface SavedAiStack {
   createdAt: string;
 }
 
-export const SAVED_STACKS_KEY = "aurafit_saved_stacks";
+export const SAVED_STACKS_KEY = "lironfit_saved_stacks";
 
 export const SEEDED_SAVED_STACKS: SavedAiStack[] = [];
 
@@ -83,7 +83,7 @@ export default function SavedStacksTab({
       type: "cyan",
       title: "AI Stack Added to Cart",
       subtitle: `${stack.name} (${stack.items.length} items) added to your cart.`,
-      actionLabel: "VIEW CART →",
+      actionLabel: "VIEW CART â†’",
       onAction: () => openCart(),
     });
   };
@@ -119,7 +119,7 @@ export default function SavedStacksTab({
 
         <Link
           href="/ai-coach"
-          className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center gap-2 self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark inline-flex items-center gap-2 self-start sm:self-auto"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#38BDF8]" />
           <span>Build New AI Stack</span>
@@ -140,7 +140,7 @@ export default function SavedStacksTab({
           </p>
           <Link
             href="/ai-coach"
-            className="mt-6 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2"
+            className="mt-6 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2"
           >
             <span>Launch AI Stack Coach</span>
             <ArrowRight className="w-4 h-4" />
@@ -205,10 +205,10 @@ export default function SavedStacksTab({
                     </div>
                     <div className="text-right">
                       <span className="text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded">
-                        KOKO 3×
+                        KOKO 3Ã—
                       </span>
                       <div className="text-xs text-zinc-300 mt-0.5">
-                        3 × {formatLKR(kokoInstallment, false)} ({formatLKR(kokoTotal, false)})
+                        3 Ã— {formatLKR(kokoInstallment, false)} ({formatLKR(kokoTotal, false)})
                       </div>
                     </div>
                   </div>
@@ -217,7 +217,7 @@ export default function SavedStacksTab({
                     <button
                       type="button"
                       onClick={() => handleAddStackToCart(stack)}
-                      className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <ShoppingCart className="w-3.5 h-3.5" />
                       <span>ADD FULL STACK TO CART</span>
@@ -227,7 +227,7 @@ export default function SavedStacksTab({
                       type="button"
                       data-no-glint
                       onClick={() => handleDeleteStack(stack.id, stack.name)}
-                      className="py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5 text-zinc-400" />
                       <span>DELETE STACK</span>

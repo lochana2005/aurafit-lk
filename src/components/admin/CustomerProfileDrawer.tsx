@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import {
@@ -85,7 +85,7 @@ export default function CustomerProfileDrawer({
     /[^0-9]/g,
     ""
   )}?text=${encodeURIComponent(
-    `Hello ${customer.name}, reaching out from AuraFit.lk!`
+    `Hello ${customer.name}, reaching out from LironFit.lk!`
   )}`;
 
   return (
@@ -240,7 +240,7 @@ export default function CustomerProfileDrawer({
             <button
               type="button"
               onClick={handleSaveNote}
-              className="px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-1 cursor-pointer"
+              className="px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-1 cursor-pointer"
             >
               <Check className="w-3 h-3 stroke-[2.5]" />
               <span>{noteSaved ? "Saved" : "Save Note"}</span>

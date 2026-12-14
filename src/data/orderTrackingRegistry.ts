@@ -1,4 +1,4 @@
-import { Product, MOCK_PRODUCTS } from "./mockProducts";
+﻿import { Product, MOCK_PRODUCTS } from "./mockProducts";
 
 export type OrderDeliveryStatus =
   | "Order Confirmed"
@@ -50,29 +50,29 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     orderId: "AF-2026-8492",
     customerName: "Kasun Jayasundara",
     phone: "+94 77 123 4567",
-    email: "kasun.j@aurafit.lk",
+    email: "kasun.j@lironfit.lk",
     deliveryAddress: "42/B, Flower Road, Colombo 07",
     city: "Colombo 07",
     district: "Colombo",
     status: "Out for Delivery",
     currentStepIndex: 3,
-    courierPartner: "AuraFit Express · PromptX Courier",
+    courierPartner: "LironFit Express Â· PromptX Courier",
     waybillNumber: "PX-9948210LK",
-    estimatedDelivery: "Today, 2:00 PM – 5:00 PM",
+    estimatedDelivery: "Today, 2:00 PM â€“ 5:00 PM",
     paymentMethod: "KOKO Pay (3 Monthly Installments)",
     paymentStatus: "KOKO Active",
     total: 35425,
     items: [
       {
         product: MOCK_PRODUCTS[0], // ON Gold Standard Isolate
-        flavorOrVariant: "Double Rich Chocolate • 5 lbs",
+        flavorOrVariant: "Double Rich Chocolate â€¢ 5 lbs",
         quantity: 1,
         price: 32500,
         batchNumber: "LOT# 094821-EXP28",
       },
       {
         product: MOCK_PRODUCTS[4], // Applied Nutrition Creatine
-        flavorOrVariant: "Unflavored Micronized • 250g",
+        flavorOrVariant: "Unflavored Micronized â€¢ 250g",
         quantity: 1,
         price: 2925,
         batchNumber: "LOT# 440118-EXP28",
@@ -81,7 +81,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     timeline: [
       {
         id: "ev_1",
-        timestamp: "1:15 PM · Today",
+        timestamp: "1:15 PM Â· Today",
         location: "Colombo 07 Delivery Station",
         title: "Local Delivery Rider Dispatched",
         description:
@@ -91,7 +91,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_2",
-        timestamp: "10:45 AM · Today",
+        timestamp: "10:45 AM Â· Today",
         location: "Colombo 03 Central Sorting Hub",
         title: "Package Processed at Regional Facility",
         description:
@@ -100,7 +100,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_3",
-        timestamp: "7:30 AM · Today",
+        timestamp: "7:30 AM Â· Today",
         location: "Peliyagoda Central Logistics Hub",
         title: "Dispatched from Main Logistics Facility",
         description:
@@ -109,8 +109,8 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_4",
-        timestamp: "4:30 PM · Yesterday",
-        location: "AuraFit Importer Vault, Colombo 03",
+        timestamp: "4:30 PM Â· Yesterday",
+        location: "LironFit Importer Vault, Colombo 03",
         title: "QR Hologram Sealed & Quality Inspected",
         description:
           "Batch Lot #094821 and #440118 verified against Sri Lanka customs release certificates. Tamper-evident holographic security seals applied.",
@@ -118,8 +118,8 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_5",
-        timestamp: "2:15 PM · Yesterday",
-        location: "AuraFit Online System",
+        timestamp: "2:15 PM Â· Yesterday",
+        location: "LironFit Online System",
         title: "Order Placed & Payment Confirmed",
         description:
           "Order validated through KOKO Pay installment gateway (Auth Ref: KOKO-SL-884102).",
@@ -131,7 +131,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     orderId: "AF-2026-7910",
     customerName: "Dr. Dinesh Perera",
     phone: "+94 71 456 7890",
-    email: "dinesh.p@aurafit.lk",
+    email: "dinesh.p@lironfit.lk",
     deliveryAddress: "18, Peradeniya Road, Kandy",
     city: "Kandy",
     district: "Kandy",
@@ -146,7 +146,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     items: [
       {
         product: MOCK_PRODUCTS[1], // Dymatize ISO100
-        flavorOrVariant: "Gourmet Chocolate • 5 lbs",
+        flavorOrVariant: "Gourmet Chocolate â€¢ 5 lbs",
         quantity: 1,
         price: 28500,
         batchNumber: "LOT# 011928-EXP28",
@@ -155,7 +155,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     timeline: [
       {
         id: "ev_201",
-        timestamp: "8:15 AM · Today",
+        timestamp: "8:15 AM Â· Today",
         location: "Central Expressway Transit Route",
         title: "In Transit to Kandy Regional Center",
         description:
@@ -165,7 +165,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_202",
-        timestamp: "6:00 AM · Today",
+        timestamp: "6:00 AM Â· Today",
         location: "Peliyagoda Main Logistics Facility",
         title: "Outstation Manifest Bagged",
         description:
@@ -174,8 +174,8 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_203",
-        timestamp: "6:30 PM · Yesterday",
-        location: "AuraFit Importer Vault, Colombo 03",
+        timestamp: "6:30 PM Â· Yesterday",
+        location: "LironFit Importer Vault, Colombo 03",
         title: "Tamper-Evident QR Hologram Sealed",
         description:
           "Batch Lot #011928 confirmed genuine direct import from BellRing Brands, USA.",
@@ -183,8 +183,8 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_204",
-        timestamp: "3:45 PM · Yesterday",
-        location: "AuraFit Online System",
+        timestamp: "3:45 PM Â· Yesterday",
+        location: "LironFit Online System",
         title: "Order Received & Verified",
         description:
           "Online card payment cleared via 3D Secure 2.0 authentication.",
@@ -196,13 +196,13 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     orderId: "AF-2026-6304",
     customerName: "Sachintha Silva",
     phone: "+94 76 998 8776",
-    email: "sachintha.s@aurafit.lk",
+    email: "sachintha.s@lironfit.lk",
     deliveryAddress: "77/4, Galle Road, Mount Lavinia",
     city: "Mount Lavinia",
     district: "Colombo",
     status: "Delivered",
     currentStepIndex: 4,
-    courierPartner: "AuraFit Express · PromptX Courier",
+    courierPartner: "LironFit Express Â· PromptX Courier",
     waybillNumber: "PX-7734190LK",
     estimatedDelivery: "Delivered on Nov 22, 2026",
     paymentMethod: "Cash on Delivery (COD)",
@@ -211,14 +211,14 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     items: [
       {
         product: MOCK_PRODUCTS[2], // Critical Mass
-        flavorOrVariant: "Vanilla Ice Cream • 6 kg",
+        flavorOrVariant: "Vanilla Ice Cream â€¢ 6 kg",
         quantity: 1,
         price: 29500,
         batchNumber: "LOT# 519022-EXP27",
       },
       {
         product: MOCK_PRODUCTS[7], // Applied Nutrition ABE
-        flavorOrVariant: "Energy Flavour • 315g",
+        flavorOrVariant: "Energy Flavour â€¢ 315g",
         quantity: 1,
         price: 13000,
         batchNumber: "LOT# 889210-EXP27",
@@ -227,7 +227,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     timeline: [
       {
         id: "ev_301",
-        timestamp: "3:45 PM · Nov 22, 2026",
+        timestamp: "3:45 PM Â· Nov 22, 2026",
         location: "Mount Lavinia, Galle Road",
         title: "Delivered & Signed by Customer",
         description:
@@ -237,7 +237,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_302",
-        timestamp: "1:20 PM · Nov 22, 2026",
+        timestamp: "1:20 PM Â· Nov 22, 2026",
         location: "Mount Lavinia Hub",
         title: "Out for Final Delivery",
         description: "Courier rider departed for customer destination.",
@@ -245,7 +245,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_303",
-        timestamp: "9:30 AM · Nov 22, 2026",
+        timestamp: "9:30 AM Â· Nov 22, 2026",
         location: "Dehiwala / Mount Lavinia Station",
         title: "Arrived at Destination Hub",
         description: "Received from central warehouse van.",
@@ -253,16 +253,16 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
       },
       {
         id: "ev_304",
-        timestamp: "4:00 PM · Nov 21, 2026",
-        location: "AuraFit Vault, Colombo 03",
+        timestamp: "4:00 PM Â· Nov 21, 2026",
+        location: "LironFit Vault, Colombo 03",
         title: "Hologram Sealed & Dispatched",
         description: "Order packaged in double-reinforced tamper box.",
         isCompleted: true,
       },
       {
         id: "ev_305",
-        timestamp: "11:00 AM · Nov 21, 2026",
-        location: "AuraFit Online System",
+        timestamp: "11:00 AM Â· Nov 21, 2026",
+        location: "LironFit Online System",
         title: "Order Confirmed",
         description: "COD order verified via SMS dispatch notification.",
         isCompleted: true,
@@ -282,7 +282,7 @@ export function lookupTrackedOrder(orderId: string): TrackedOrderRecord | null {
   // 2. Check localStorage for dynamically placed checkout orders
   if (typeof window !== "undefined") {
     try {
-      const saved = localStorage.getItem("aurafit_orders");
+      const saved = localStorage.getItem("lironfit_orders");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
@@ -299,9 +299,9 @@ export function lookupTrackedOrder(orderId: string): TrackedOrderRecord | null {
               district: found.district,
               status: "QR Hologram Sealed",
               currentStepIndex: 2,
-              courierPartner: "AuraFit Express · PromptX Logistics",
+              courierPartner: "LironFit Express Â· PromptX Logistics",
               waybillNumber: `PX-${found.orderId.replace(/[^0-9]/g, "").padEnd(7, "0")}LK`,
-              estimatedDelivery: "Tomorrow, 10:00 AM – 3:00 PM",
+              estimatedDelivery: "Tomorrow, 10:00 AM â€“ 3:00 PM",
               paymentMethod: found.isKoko
                 ? "KOKO Pay (3 Monthly Installments)"
                 : found.paymentMethod === "card"
@@ -321,7 +321,7 @@ export function lookupTrackedOrder(orderId: string): TrackedOrderRecord | null {
                 {
                   id: "dyn_1",
                   timestamp: "Just now",
-                  location: "AuraFit Importer Vault, Colombo 03",
+                  location: "LironFit Importer Vault, Colombo 03",
                   title: "QR Hologram Sealed & Staged for Dispatch",
                   description:
                     "Security seal attached and verified against customs clearance logs. Ready for morning courier pickup.",
@@ -331,7 +331,7 @@ export function lookupTrackedOrder(orderId: string): TrackedOrderRecord | null {
                 {
                   id: "dyn_2",
                   timestamp: "10 mins ago",
-                  location: "AuraFit Online System",
+                  location: "LironFit Online System",
                   title: "Order Placed & Verified",
                   description: `Order successfully registered for express delivery to ${found.city}, ${found.district}.`,
                   isCompleted: true,

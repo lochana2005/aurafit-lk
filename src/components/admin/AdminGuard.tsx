@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 export default function AdminGuard({ children }: { children: React.ReactNode }) {
   const { isHydrated, isAdminAuthenticated, adminLogin, adminQuickLogin } =
     useAdmin();
-  const [email, setEmail] = useState("admin@aurafit.lk");
+  const [email, setEmail] = useState("admin@lironfit.lk");
   const [pin, setPin] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
@@ -54,7 +54,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div className="text-[11px] font-bold uppercase tracking-widest text-[#E2C275]">
-            AURAFIT.LK COMMAND CENTER
+            LIRONFIT.LK COMMAND CENTER
           </div>
           <h1 className="text-3xl font-black uppercase tracking-wide font-heading text-white">
             ADMIN VAULT LOGIN
@@ -94,7 +94,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
           <button
             type="submit"
             disabled={isAuthenticating}
-            className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             <Lock className="w-4 h-4" />
             <span>{isAuthenticating ? "Unlocking..." : "Unlock Admin Vault"}</span>
@@ -106,7 +106,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
             type="button"
             disabled={isAuthenticating}
             onClick={handleQuickLogin}
-            className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark text-[#38BDF8] border-sky-400/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark text-[#38BDF8] border-sky-400/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             <Sparkles className="w-4 h-4 text-[#38BDF8]" />
             <span>Demo Admin Quick Login</span>

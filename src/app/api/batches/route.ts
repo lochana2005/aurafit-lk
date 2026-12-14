@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getGeneralStatusByCode } from "@/lib/statusHelpers";
 import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
         lotNumber: body.lotNumber || `LOT# ${Math.floor(100000 + Math.random() * 899999)}-EXP28`,
         manufacturer: body.manufacturer || "Authorized Direct Manufacturer",
         countryOfOrigin: body.countryOfOrigin || "United States of America",
-        clearanceDetails: body.clearanceDetails || "Sri Lanka Customs · Colombo Port · Verified",
+        clearanceDetails: body.clearanceDetails || "Sri Lanka Customs Â· Colombo Port Â· Verified",
         mfgDate: body.mfgDate || "October 2026",
         expiryDate: body.expiryDate || "December 2028",
         certificateRef: body.certificateRef || `COA-${code}`,
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
         proteinAssay: body.proteinAssay || "99.8% of label claim",
         heavyMetalsStatus: "PASS",
         microbialStatus: "PASS",
-        labName: "AuraFit QA Bio-Analytical Lab",
+        labName: "LironFit QA Bio-Analytical Lab",
         analystSignature: "Dr. H. M. Wickramasinghe, Lead Biochemist",
         testDate: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
         statusId: activeStatus.id,

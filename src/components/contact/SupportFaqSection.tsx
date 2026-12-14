@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { ChevronDown, HelpCircle, Truck, CreditCard, ShieldCheck, RotateCcw, MapPin, ThermometerSnowflake } from "lucide-react";
@@ -15,7 +15,7 @@ const FAQS: FAQItem[] = [
     id: "delivery",
     question: "How long does islandwide delivery take?",
     answer:
-      "Orders placed before 2:00 PM on weekdays are dispatched the same day. Deliveries within Colombo (01–15) and immediate Western Province suburbs arrive within 24 hours. For all outstation regions (Kandy, Galle, Kurunegala, Matara, Jaffna, etc.), express courier transit takes 24–48 hours. Live tracking is available via /track-order.",
+      "Orders placed before 2:00 PM on weekdays are dispatched the same day. Deliveries within Colombo (01â€“15) and immediate Western Province suburbs arrive within 24 hours. For all outstation regions (Kandy, Galle, Kurunegala, Matara, Jaffna, etc.), express courier transit takes 24â€“48 hours. Live tracking is available via /track-order.",
     icon: <Truck className="w-4 h-4 text-[#E2C275]" />,
   },
   {
@@ -29,7 +29,7 @@ const FAQS: FAQItem[] = [
     id: "batch-fail",
     question: "What if my QR batch code fails verification?",
     answer:
-      "Every genuine AuraFit supplement tub carries an anti-counterfeit holographic seal linked to our direct import customs registry. If your scan or serial input fails on /verify, please do not break the seal. Call our hotline immediately (+94 77 123 4567) or submit a ticket above under 'QR Batch Verification' for an immediate 24h replacement.",
+      "Every genuine LironFit supplement tub carries an anti-counterfeit holographic seal linked to our direct import customs registry. If your scan or serial input fails on /verify, please do not break the seal. Call our hotline immediately (+94 77 123 4567) or submit a ticket above under 'QR Batch Verification' for an immediate 24h replacement.",
     icon: <ShieldCheck className="w-4 h-4 text-sky-400" />,
   },
   {
@@ -43,14 +43,14 @@ const FAQS: FAQItem[] = [
     id: "pickup",
     question: "Can I pick up my order in Colombo in person?",
     answer:
-      "Yes! Select 'In-Store Pickup' during checkout. Your order will be prepared and staged at our Colombo 03 Flagship Vault (No. 42, Galle Road, Colombo 03) within 2 hours. Walk-in customers also receive a complimentary AuraFit shaker bottle and live batch verification on-site.",
+      "Yes! Select 'In-Store Pickup' during checkout. Your order will be prepared and staged at our Colombo 03 Flagship Vault (No. 42, Galle Road, Colombo 03) within 2 hours. Walk-in customers also receive a complimentary LironFit shaker bottle and live batch verification on-site.",
     icon: <MapPin className="w-4 h-4 text-rose-400" />,
   },
   {
     id: "storage",
     question: "How are supplements stored in Sri Lanka's tropical climate?",
     answer:
-      "Proteins, creatines, and pre-workouts are sensitive to Sri Lankan heat and humidity. AuraFit operates an air-conditioned, climate-controlled warehousing facility in Colombo regulated at 21°C and below 55% relative humidity to ensure your powder remains 100% clump-free and potent.",
+      "Proteins, creatines, and pre-workouts are sensitive to Sri Lankan heat and humidity. LironFit operates an air-conditioned, climate-controlled warehousing facility in Colombo regulated at 21Â°C and below 55% relative humidity to ensure your powder remains 100% clump-free and potent.",
     icon: <ThermometerSnowflake className="w-4 h-4 text-cyan-300" />,
   },
 ];

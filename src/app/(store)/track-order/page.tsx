@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -30,7 +30,7 @@ function mapApiOrderToTracked(o: any): TrackedOrderRecord {
 
   return {
     orderId: o.orderNumber,
-    customerName: o.customerName || "AuraFit Customer",
+    customerName: o.customerName || "LironFit Customer",
     phone: o.customerPhone || "+94 77 000 0000",
     email: o.customerEmail || "",
     deliveryAddress: o.deliveryAddress || "",
@@ -40,7 +40,7 @@ function mapApiOrderToTracked(o: any): TrackedOrderRecord {
     currentStepIndex: stepIdx,
     courierPartner: o.courierName || "PromptX Courier",
     waybillNumber: o.waybillNumber || "Pending Assignment",
-    estimatedDelivery: o.estimatedArrival || "Within 24–48 Hours",
+    estimatedDelivery: o.estimatedArrival || "Within 24â€“48 Hours",
     paymentMethod:
       o.paymentMethod === "KOKO_3X"
         ? "KOKO 3x"
@@ -61,7 +61,7 @@ function mapApiOrderToTracked(o: any): TrackedOrderRecord {
             id: it.product.id,
             slug: it.product.slug,
             name: it.productName || it.product.name,
-            brand: it.product.brand?.name || "AuraFit",
+            brand: it.product.brand?.name || "LironFit",
             category: it.product.category?.name || "Whey Protein",
             goal: it.product.trainingGoal || "Muscle Gain",
             price: it.unitPrice,
@@ -93,7 +93,7 @@ function mapApiOrderToTracked(o: any): TrackedOrderRecord {
             }),
             location: h.location || "Colombo 03 Flagship Vault",
             title: h.toStatus?.label || "Status Updated",
-            description: h.note || "Shipment status updated in AuraFit dispatch vault.",
+            description: h.note || "Shipment status updated in LironFit dispatch vault.",
             isCompleted: true,
             isCurrent: idx === historyRows.length - 1,
           }))
@@ -103,7 +103,7 @@ function mapApiOrderToTracked(o: any): TrackedOrderRecord {
               timestamp: new Date(o.createdAt).toLocaleDateString(),
               location: "Colombo 03 Flagship Vault",
               title: "Order Confirmed & Queued",
-              description: "Order registered in AuraFit dispatch system.",
+              description: "Order registered in LironFit dispatch system.",
               isCompleted: true,
               isCurrent: true,
             },
@@ -191,7 +191,7 @@ function TrackOrderContent() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/8 text-xs text-zinc-400">
         <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#111115] border border-white/6">
           <Truck className="w-4 h-4 text-sky-400 shrink-0" />
-          <span>Islandwide 24–48h Delivery via PromptX &amp; Domex</span>
+          <span>Islandwide 24â€“48h Delivery via PromptX &amp; Domex</span>
         </div>
         <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#111115] border border-white/6">
           <ShieldCheck className="w-4 h-4 text-[#E2C275] shrink-0" />

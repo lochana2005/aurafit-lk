@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   createSessionToken,
@@ -21,10 +21,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Admin PIN quick login compatibility (admin@gmail.com + 2026 or admin@aurafit.lk + Admin@2026)
+    // Admin PIN quick login compatibility (admin@gmail.com + 2026 or admin@lironfit.lk + Admin@2026)
     const lookupEmail =
       mode === "admin" && email === "admin@gmail.com"
-        ? "admin@aurafit.lk"
+        ? "admin@lironfit.lk"
         : email;
 
     const user = await prisma.user.findUnique({

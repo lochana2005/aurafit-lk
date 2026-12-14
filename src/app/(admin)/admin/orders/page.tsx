@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
@@ -183,11 +183,11 @@ function AdminOrdersCockpitContent() {
   };
 
   const getNextStepLabel = (status: AdminOrderStatus): string | null => {
-    if (status === "Order Placed") return "1. ACCEPT & MARK PACKED →";
-    if (status === "Packed & QR Sealed") return "2. DISPATCH TO COURIER →";
+    if (status === "Order Placed") return "1. ACCEPT & MARK PACKED â†’";
+    if (status === "Packed & QR Sealed") return "2. DISPATCH TO COURIER â†’";
     if (status === "In Transit" || status === "Handed to Courier")
-      return "3. MARK OUT FOR DELIVERY →";
-    if (status === "Out for Delivery") return "4. CONFIRM DELIVERED ✓";
+      return "3. MARK OUT FOR DELIVERY â†’";
+    if (status === "Out for Delivery") return "4. CONFIRM DELIVERED âœ“";
     return null;
   };
 
@@ -211,7 +211,7 @@ function AdminOrdersCockpitContent() {
               type="button"
               onClick={() => setTab(t)}
               className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer ${
-                tab === t ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                tab === t ? "btn-lironfit-gold" : "btn-lironfit-dark"
               }`}
             >
               <span>{t}</span>
@@ -242,7 +242,7 @@ function AdminOrdersCockpitContent() {
 
       {/* Split-Pane Body */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-6 overflow-hidden">
-        {/* Left Column — Order Queue */}
+        {/* Left Column â€” Order Queue */}
         <div
           data-lenis-prevent
           className="lg:col-span-4 h-full overflow-y-auto pr-2 space-y-3 scrollbar-thin"
@@ -314,8 +314,8 @@ function AdminOrdersCockpitContent() {
                       }`}
                     >
                       {isCod
-                        ? `COD · Collect ${formatLKR(order.total, false)}`
-                        : `PAID · ${order.paymentMethod} (${formatLKR(order.total, false)})`}
+                        ? `COD Â· Collect ${formatLKR(order.total, false)}`
+                        : `PAID Â· ${order.paymentMethod} (${formatLKR(order.total, false)})`}
                     </span>
 
                     {order.notes && (
@@ -331,7 +331,7 @@ function AdminOrdersCockpitContent() {
           )}
         </div>
 
-        {/* Right Column — 3-Part Structured Order Workspace */}
+        {/* Right Column â€” 3-Part Structured Order Workspace */}
         <div className="lg:col-span-8 h-full flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0e0e12]">
           {!activeOrder ? (
             <div className="flex-1 flex items-center justify-center p-12 text-center text-zinc-400 text-sm">
@@ -352,7 +352,7 @@ function AdminOrdersCockpitContent() {
                       </span>
                     </div>
                     <p className="text-xs text-zinc-400 mt-0.5">
-                      Placed on {activeOrder.date} · {activeOrder.paymentMethod}
+                      Placed on {activeOrder.date} Â· {activeOrder.paymentMethod}
                     </p>
                   </div>
 
@@ -361,7 +361,7 @@ function AdminOrdersCockpitContent() {
                       <button
                         type="button"
                         onClick={handleAdvanceStep}
-                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
                       >
                         {getNextStepLabel(activeOrder.status)}
                       </button>
@@ -445,7 +445,7 @@ function AdminOrdersCockpitContent() {
 
                     <a
                       href={`https://wa.me/${activeOrder.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                        `Hello ${activeOrder.customerName}, your AuraFit.lk order ${activeOrder.id} update:`
+                        `Hello ${activeOrder.customerName}, your LironFit.lk order ${activeOrder.id} update:`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -603,7 +603,7 @@ function AdminOrdersCockpitContent() {
 
                         <div className="text-right shrink-0 space-y-0.5">
                           <span className="inline-block px-2 py-0.5 rounded bg-[#E2C275]/15 text-[#E2C275] font-mono text-xs font-black">
-                            × {item.quantity}
+                            Ã— {item.quantity}
                           </span>
                           <div className="text-xs font-bold text-white">
                             {formatLKR(item.price * item.quantity, false)}
@@ -630,7 +630,7 @@ function AdminOrdersCockpitContent() {
                         }
                       >
                         {activeOrder.paymentMethod === "COD"
-                          ? `COD — COLLECT ${formatLKR(activeOrder.total, false)}`
+                          ? `COD â€” COLLECT ${formatLKR(activeOrder.total, false)}`
                           : `PREPAID (${activeOrder.paymentMethod})`}
                       </strong>
                     </span>
@@ -659,7 +659,7 @@ function AdminOrdersCockpitContent() {
                             >
                               {h.toLabel}
                             </span>
-                            {h.note && <span className="text-zinc-400 truncate">· {h.note}</span>}
+                            {h.note && <span className="text-zinc-400 truncate">Â· {h.note}</span>}
                           </div>
                           <span className="text-[10px] font-mono text-zinc-500 shrink-0">
                             {h.createdAt}
@@ -723,7 +723,7 @@ function AdminOrdersCockpitContent() {
                             ),
                           })
                         }
-                        className="px-3 py-2.5 rounded-xl text-xs font-bold btn-aurafit-dark inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                        className="px-3 py-2.5 rounded-xl text-xs font-bold btn-lironfit-dark inline-flex items-center gap-1 shrink-0 cursor-pointer"
                       >
                         <Wand2 className="w-3.5 h-3.5 text-[#E2C275]" />
                         <span>AUTO</span>
@@ -737,7 +737,7 @@ function AdminOrdersCockpitContent() {
                     href={`/track-order?id=${activeOrder.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center justify-center gap-2"
+                    className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark inline-flex items-center justify-center gap-2"
                   >
                     <span>Preview Customer Tracking</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#38BDF8]" />
@@ -746,7 +746,7 @@ function AdminOrdersCockpitContent() {
                   <button
                     type="button"
                     onClick={() => setShowPrintModal(true)}
-                    className="px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Printer className="w-4 h-4" />
                     <span>PRINT WAYBILL / PACKING SLIP</span>

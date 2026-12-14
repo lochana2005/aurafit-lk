@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -169,7 +169,7 @@ export default function AdminSettingsClient() {
               type="button"
               onClick={() => setActiveTab(t)}
               className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
-                activeTab === t ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                activeTab === t ? "btn-lironfit-gold" : "btn-lironfit-dark"
               }`}
             >
               {t}
@@ -181,7 +181,7 @@ export default function AdminSettingsClient() {
           <button
             type="button"
             onClick={handleSaveAll}
-            className="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 cursor-pointer"
+            className="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2 cursor-pointer"
           >
           {savedRecently ? (
             <>
@@ -218,7 +218,7 @@ export default function AdminSettingsClient() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-semibold text-zinc-300">
-                    Colombo City (1–24)
+                    Colombo City (1â€“24)
                   </label>
                   <input
                     type="number"
@@ -448,7 +448,7 @@ export default function AdminSettingsClient() {
                   <button
                     type="button"
                     onClick={handleAddCustomFee}
-                    className="sm:col-span-1 py-2 rounded-lg btn-aurafit-gold flex items-center justify-center cursor-pointer"
+                    className="sm:col-span-1 py-2 rounded-lg btn-lironfit-gold flex items-center justify-center cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -468,7 +468,7 @@ export default function AdminSettingsClient() {
                           {fee.feeType === "fixed_lkr"
                             ? formatLKR(fee.value, false)
                             : `${fee.value}%`}{" "}
-                          · {fee.appliesTo}
+                          Â· {fee.appliesTo}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -530,7 +530,7 @@ export default function AdminSettingsClient() {
               <button
                 type="button"
                 onClick={() => openCourierModal(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>ADD COURIER SERVICE</span>
@@ -556,7 +556,7 @@ export default function AdminSettingsClient() {
                         )}
                       </div>
                       <p className="text-xs font-mono text-zinc-400 mt-0.5">
-                        {c.hotline} · Base: {formatLKR(c.baseRateLkr, false)}
+                        {c.hotline} Â· Base: {formatLKR(c.baseRateLkr, false)}
                       </p>
                     </div>
 
@@ -598,7 +598,7 @@ export default function AdminSettingsClient() {
                       }
                       className="text-[11px] font-bold text-[#d4af37] hover:underline cursor-pointer"
                     >
-                      {c.isDefault ? "Default Partner ✓" : "Set as Default"}
+                      {c.isDefault ? "Default Partner âœ“" : "Set as Default"}
                     </button>
 
                     <div className="flex items-center gap-2">
@@ -1216,13 +1216,13 @@ export default function AdminSettingsClient() {
               <button
                 type="button"
                 onClick={() => setCourierModal({ open: false, editing: null })}
-                className="px-4 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold uppercase btn-lironfit-dark cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-gold cursor-pointer"
+                className="px-5 py-2 rounded-xl text-xs font-bold uppercase btn-lironfit-gold cursor-pointer"
               >
                 Save Courier
               </button>

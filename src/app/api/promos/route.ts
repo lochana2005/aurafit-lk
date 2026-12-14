@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth";
 import { getGeneralStatusByCode, parseJsonValue } from "@/lib/statusHelpers";
@@ -41,7 +41,7 @@ export async function GET() {
   }
 }
 
-// POST /api/promos — Validate a promo code OR create/save a new Promo + Partner
+// POST /api/promos â€” Validate a promo code OR create/save a new Promo + Partner
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
     if (!partnerId && body.coachName) {
       const email =
         String(body.email || "").trim().toLowerCase() ||
-        `${cleanCode.toLowerCase()}@partner.aurafit.lk`;
+        `${cleanCode.toLowerCase()}@partner.lironfit.lk`;
       const existingPartner = await prisma.partner.findUnique({ where: { email } });
       if (existingPartner) {
         partnerId = existingPartner.id;
@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PATCH /api/promos — Toggle status
+// PATCH /api/promos â€” Toggle status
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();

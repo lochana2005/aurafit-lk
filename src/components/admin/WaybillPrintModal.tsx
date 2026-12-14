@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { X, Printer } from "lucide-react";
@@ -38,7 +38,7 @@ export default function WaybillPrintModal({
               THERMAL / A6 SHIPPING LABEL
             </span>
             <h3 className="text-lg font-bold uppercase tracking-wider text-white font-heading">
-              Waybill &amp; Packing Slip · {order.id}
+              Waybill &amp; Packing Slip Â· {order.id}
             </h3>
           </div>
           <button
@@ -54,17 +54,17 @@ export default function WaybillPrintModal({
 
         {/* Crisp Black-on-White Printable Thermal Label */}
         <div
-          id="aurafit-print-label"
+          id="lironfit-print-label"
           className="bg-white text-black rounded-xl p-5 border-2 border-black space-y-4 font-sans"
         >
           {/* Label Top Header */}
           <div className="flex items-start justify-between gap-4 pb-3 border-b-2 border-black">
             <div>
               <div className="text-2xl font-black tracking-widest font-heading leading-none">
-                AURAFIT.LK
+                LIRONFIT.LK
               </div>
               <div className="text-[11px] font-semibold mt-1">
-                Colombo 03 Flagship Vault · Hotline: +94 77 123 4567
+                Colombo 03 Flagship Vault Â· Hotline: +94 77 123 4567
               </div>
             </div>
             <div className="text-right">
@@ -116,7 +116,7 @@ export default function WaybillPrintModal({
           >
             {isCod
               ? `CASH ON DELIVERY: COLLECT ${formatLKR(order.total, false)}`
-              : `PREPAID (${order.paymentMethod}) — DO NOT COLLECT CASH`}
+              : `PREPAID (${order.paymentMethod}) â€” DO NOT COLLECT CASH`}
           </div>
 
           {/* High-Contrast DELIVER TO Block */}
@@ -156,7 +156,7 @@ export default function WaybillPrintModal({
                     <td className="py-1.5 pr-2 font-bold">{it.name}</td>
                     <td className="py-1.5 pr-2">{it.flavor || "Standard"}</td>
                     <td className="py-1.5 text-right font-mono font-black">
-                      ×{it.quantity}
+                      Ã—{it.quantity}
                     </td>
                   </tr>
                 ))}
@@ -171,14 +171,14 @@ export default function WaybillPrintModal({
             type="button"
             data-no-glint
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold btn-aurafit-dark cursor-pointer"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold btn-lironfit-dark cursor-pointer"
           >
             Close
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 cursor-pointer"
+            className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>PRINT LABEL NOW</span>

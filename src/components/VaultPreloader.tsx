@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 
@@ -8,7 +8,7 @@ export default function VaultPreloader() {
 
   useEffect(() => {
     try {
-      if (sessionStorage.getItem("aurafit_vault_loaded") === "1") {
+      if (sessionStorage.getItem("lironfit_vault_loaded") === "1") {
         document.documentElement.classList.add("vault-loaded");
         setHidden(true);
         return;
@@ -20,7 +20,7 @@ export default function VaultPreloader() {
     const fadeTimer = setTimeout(() => {
       setFading(true);
       try {
-        sessionStorage.setItem("aurafit_vault_loaded", "1");
+        sessionStorage.setItem("lironfit_vault_loaded", "1");
       } catch {
         // Ignore storage errors
       }
@@ -41,7 +41,7 @@ export default function VaultPreloader() {
 
   return (
     <div
-      id="aurafit-preloader"
+      id="lironfit-preloader"
       aria-hidden="true"
       className={`fixed inset-0 z-[9999] bg-[#09090B] flex flex-col items-center justify-center transition-opacity duration-400 ${
         fading ? "opacity-0 pointer-events-none" : "opacity-100"
@@ -49,7 +49,7 @@ export default function VaultPreloader() {
     >
       <div className="flex flex-col items-center gap-5 px-6">
         <div className="font-heading text-3xl sm:text-4xl font-extrabold tracking-[0.22em] select-none">
-          <span className="text-white">AURAFIT</span>
+          <span className="text-white">LIRONFIT</span>
           <span className="text-[#E2C275]">.LK</span>
         </div>
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import {
@@ -424,7 +424,7 @@ export default function OfferFormModal({
                     <div className="flex flex-col items-center gap-1.5 text-[#d4af37]/60">
                       <Package className="w-10 h-10" />
                       <span className="text-[10px] font-mono uppercase">
-                        AuraFit Artwork
+                        LironFit Artwork
                       </span>
                     </div>
                   )}
@@ -478,7 +478,7 @@ export default function OfferFormModal({
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#d4af37]">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     LIVE OFFER
-                    {targetScope === "category" ? ` · ${targetCategory.toUpperCase()}` : ""}
+                    {targetScope === "category" ? ` Â· ${targetCategory.toUpperCase()}` : ""}
                   </span>
 
                   <h3 className="text-lg font-black uppercase tracking-wide text-white font-heading leading-tight">
@@ -519,7 +519,7 @@ export default function OfferFormModal({
                         <Copy className="w-3 h-3" />
                       </span>
                     )}
-                    <span className="flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-1.5">
+                    <span className="flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-1.5">
                       <span>CLAIM OFFER</span>
                       <ArrowRight className="w-3 h-3" />
                     </span>
@@ -535,13 +535,13 @@ export default function OfferFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark cursor-pointer"
+            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 cursor-pointer"
+            className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2 cursor-pointer"
           >
             <Check className="w-4 h-4 stroke-[2.5]" />
             <span>{editingOffer ? "Save Offer" : "Publish Offer"}</span>

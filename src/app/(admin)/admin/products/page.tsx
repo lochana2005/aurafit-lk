@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -42,7 +42,7 @@ function AdminProductsContent() {
   const [search,    setSearch]    = useState("");
   const [catFilter, setCatFilter] = useState("ALL");
 
-  // ── Fetch from MySQL API ──────────────────────────────────────────────────
+  // â”€â”€ Fetch from MySQL API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const fetchProducts = async () => {
     if (products.length === 0) setLoading(true);
     try {
@@ -87,7 +87,7 @@ function AdminProductsContent() {
     return () => { alive = false; };
   }, [getCached, getCacheAgeMs, setCached]);
 
-  // ── Toggle active (soft) ──────────────────────────────────────────────────
+  // â”€â”€ Toggle active (soft) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const toggleActive = async (p: ApiProduct) => {
     const optimistic = products.map((x) => x.id === p.id ? { ...x, isActive: !x.isActive } : x);
     setProducts(optimistic);
@@ -104,7 +104,7 @@ function AdminProductsContent() {
     }
   };
 
-  // ── Soft delete ───────────────────────────────────────────────────────────
+  // â”€â”€ Soft delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const deleteProduct = async (id: string) => {
     if (!confirm("Archive this supplement? It will be hidden from the storefront.")) return;
     setProducts((prev) => prev.filter((p) => p.id !== id));
@@ -115,7 +115,7 @@ function AdminProductsContent() {
     }
   };
 
-  // ── Filter ────────────────────────────────────────────────────────────────
+  // â”€â”€ Filter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const filtered = useMemo(() => {
     return products.filter((p) => {
       if (catFilter !== "ALL" && p.category.name !== catFilter) return false;
@@ -169,7 +169,7 @@ function AdminProductsContent() {
 
         <Link
           href="/admin/products/new"
-          className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 shrink-0"
+          className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2 shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>ADD NEW SUPPLEMENT</span>
@@ -180,11 +180,11 @@ function AdminProductsContent() {
       <div className="bg-[#111115] border border-white/10 rounded-2xl p-5 overflow-x-auto">
         {loading ? (
           <div className="py-16 text-center text-xs text-zinc-500 uppercase tracking-widest animate-pulse">
-            Loading from MySQL…
+            Loading from MySQLâ€¦
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center text-xs text-zinc-500 uppercase tracking-widest">
-            {search || catFilter !== "ALL" ? "No matching supplements" : "No supplements yet — add your first!"}
+            {search || catFilter !== "ALL" ? "No matching supplements" : "No supplements yet â€” add your first!"}
           </div>
         ) : (
           <table className="w-full text-left text-xs sm:text-sm">
@@ -243,7 +243,7 @@ function AdminProductsContent() {
                       </span>
                     </td>
                     <td className="py-3.5 pr-4 text-zinc-300 whitespace-nowrap">
-                      <div className="font-semibold text-[#A78BFA]">3 × {formatLKR(getKokoInstallment(p.cashPrice), false)}</div>
+                      <div className="font-semibold text-[#A78BFA]">3 Ã— {formatLKR(getKokoInstallment(p.cashPrice), false)}</div>
                       <div className="text-[11px] text-zinc-500">Total {formatLKR(getKokoTotal(p.cashPrice), false)}</div>
                     </td>
                     <td className="py-3.5 pr-4 whitespace-nowrap">
@@ -303,7 +303,7 @@ function AdminProductsContent() {
 
 export default function AdminProductsPage() {
   return (
-    <Suspense fallback={<div className="py-12 text-center text-xs text-zinc-500 uppercase tracking-widest">Loading Products Studio…</div>}>
+    <Suspense fallback={<div className="py-12 text-center text-xs text-zinc-500 uppercase tracking-widest">Loading Products Studioâ€¦</div>}>
       <AdminProductsContent />
     </Suspense>
   );

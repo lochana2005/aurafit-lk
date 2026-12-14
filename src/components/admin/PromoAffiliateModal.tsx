@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { X, Check, Plus, Trash2, Trophy, Sparkles } from "lucide-react";
@@ -229,7 +229,7 @@ export default function PromoAffiliateModal({
               type="text"
               value={gymOrNotes}
               onChange={(e) => setGymOrNotes(e.target.value)}
-              placeholder="e.g. IronWorks Colombo 03 — Head Strength Coach"
+              placeholder="e.g. IronWorks Colombo 03 â€” Head Strength Coach"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#16161C] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E2C275]"
             />
           </div>
@@ -453,13 +453,13 @@ export default function PromoAffiliateModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark cursor-pointer"
+              className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2 cursor-pointer"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
               <span>{promo ? "Save Changes" : "Create Coach & Promo"}</span>

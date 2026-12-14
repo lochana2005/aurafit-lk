@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   createSessionToken,
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       });
     } else if (demoKey === "kasun") {
       partner = await prisma.partner.findUnique({
-        where: { email: "coach@aurafit.lk" },
+        where: { email: "coach@lironfit.lk" },
         include: { status: true, promoCodes: { include: { status: true } } },
       });
     } else {

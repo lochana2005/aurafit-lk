@@ -1,4 +1,4 @@
-export type FeeValueType = "fixed_lkr" | "percentage";
+﻿export type FeeValueType = "fixed_lkr" | "percentage";
 export type FeeAppliesTo = "All Orders" | "COD Only" | "Express Only";
 
 export interface CustomFeeCharge {
@@ -139,27 +139,27 @@ export const INITIAL_SETTINGS: AdminSettingsState = {
   ],
   payments: {
     cardEnabled: true,
-    cardMerchantId: "PH-AURAFIT-LK-2026",
+    cardMerchantId: "PH-LIRONFIT-LK-2026",
     kokoEnabled: true,
     kokoFeePercent: 9,
     kokoMinLkr: 5000,
     kokoMaxLkr: 150000,
     bankEnabled: true,
     bankName: "Hatton National Bank (HNB)",
-    bankAccountHolder: "AuraFit Nutrition (Pvt) Ltd",
+    bankAccountHolder: "LironFit Nutrition (Pvt) Ltd",
     bankAccountNumber: "004010558291",
-    bankBranch: "Colombo 03 — Kollupitiya",
+    bankBranch: "Colombo 03 â€” Kollupitiya",
     bankWhatsappSlipNumber: "+94 77 234 5678",
     codEnabled: true,
     codMaxOrderLkr: 55000,
   },
   storeIdentity: {
-    storeName: "AuraFit.lk",
+    storeName: "LironFit.lk",
     hotline: "+94 11 234 5678",
     whatsapp: "+94 77 234 5678",
-    email: "concierge@aurafit.lk",
+    email: "concierge@lironfit.lk",
     announcementText:
-      "FREE ISLANDWIDE DELIVERY OVER RS. 25,000 · 100% QR BATCH VERIFIED IMPORTS",
+      "FREE ISLANDWIDE DELIVERY OVER RS. 25,000 Â· 100% QR BATCH VERIFIED IMPORTS",
     warehouseAddress:
       "No. 42, Galle Road, Colombo 03, Western Province, Sri Lanka",
   },

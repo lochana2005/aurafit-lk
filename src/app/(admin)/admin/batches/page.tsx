@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import { QrCode, Plus, Search, Copy, ShieldCheck, ShieldOff } from "lucide-react";
@@ -68,7 +68,7 @@ export default function AdminBatchesPage() {
         <button
           type="button"
           onClick={() => setShowForm((prev) => !prev)}
-          className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>GENERATE BATCH CODE</span>
@@ -149,13 +149,13 @@ export default function AdminBatchesPage() {
               type="button"
               data-no-glint
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 rounded-xl text-xs font-semibold btn-aurafit-dark cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-semibold btn-lironfit-dark cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+              className="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
             >
               Create &amp; Seal Batch
             </button>
@@ -229,7 +229,7 @@ export default function AdminBatchesPage() {
                     type="button"
                     data-no-glint
                     onClick={() => toggleBatchStatus(b.batchNumber)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold btn-aurafit-dark cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold btn-lironfit-dark cursor-pointer"
                   >
                     {b.status === "Verified" ? "Revoke" : "Re-Verify"}
                   </button>

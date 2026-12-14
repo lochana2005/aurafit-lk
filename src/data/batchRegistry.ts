@@ -1,4 +1,4 @@
-import { Product, MOCK_PRODUCTS } from "./mockProducts";
+﻿import { Product, MOCK_PRODUCTS } from "./mockProducts";
 
 export interface BatchVerificationRecord {
   batchNumber: string;
@@ -25,7 +25,7 @@ export const BATCH_REGISTRY: Record<string, BatchVerificationRecord> = {
     product: MOCK_PRODUCTS[0], // Optimum Nutrition Gold Standard Isolate
     manufacturer: "Glanbia Performance Nutrition, Aurora, IL, USA",
     countryOfOrigin: "United States of America",
-    clearanceDetails: "Sri Lanka Customs · Colombo Port · Cleared Oct 2026",
+    clearanceDetails: "Sri Lanka Customs Â· Colombo Port Â· Cleared Oct 2026",
     manufactureDate: "August 2026",
     expiryDate: "August 2028",
     lotNumber: "LOT# 094821-EXP28",
@@ -34,7 +34,7 @@ export const BATCH_REGISTRY: Record<string, BatchVerificationRecord> = {
     heavyMetalsStatus: "PASS",
     microbialStatus: "PASS",
     sealStatus: "Tamper-Evident Holographic Seal Intact",
-    labName: "Eurofins Scientific & AuraFit QA Bio-Analytical Lab",
+    labName: "Eurofins Scientific & LironFit QA Bio-Analytical Lab",
     analystSignature: "Dr. H. M. Wickramasinghe, Lead Biochemist",
     testDate: "October 14, 2026",
   },
@@ -43,7 +43,7 @@ export const BATCH_REGISTRY: Record<string, BatchVerificationRecord> = {
     product: MOCK_PRODUCTS[2], // Applied Nutrition Critical Mass Professional
     manufacturer: "Applied Nutrition Ltd, Acornfield Rd, Liverpool, UK",
     countryOfOrigin: "United Kingdom",
-    clearanceDetails: "Sri Lanka Customs · Air Cargo Osu Sala Approved · Nov 2026",
+    clearanceDetails: "Sri Lanka Customs Â· Air Cargo Osu Sala Approved Â· Nov 2026",
     manufactureDate: "September 2026",
     expiryDate: "December 2027",
     lotNumber: "LOT# 519022-EXP27",
@@ -51,8 +51,8 @@ export const BATCH_REGISTRY: Record<string, BatchVerificationRecord> = {
     proteinAssay: "99.8% of label claim (54.9g active protein per 55g serving)",
     heavyMetalsStatus: "PASS",
     microbialStatus: "PASS",
-    sealStatus: "AuraFit Security Hologram Verified",
-    labName: "LGC Informed-Sport UK & AuraFit Verification Lab",
+    sealStatus: "LironFit Security Hologram Verified",
+    labName: "LGC Informed-Sport UK & LironFit Verification Lab",
     analystSignature: "Marcus Vance, Quality Assurance Director",
     testDate: "November 02, 2026",
   },
@@ -61,7 +61,7 @@ export const BATCH_REGISTRY: Record<string, BatchVerificationRecord> = {
     product: MOCK_PRODUCTS[1], // Dymatize ISO100 Hydrolyzed Whey
     manufacturer: "BellRing Brands / Dymatize Enterprises, Dallas, TX, USA",
     countryOfOrigin: "United States of America",
-    clearanceDetails: "Sri Lanka Customs · Colombo Port · Cleared Sep 2026",
+    clearanceDetails: "Sri Lanka Customs Â· Colombo Port Â· Cleared Sep 2026",
     manufactureDate: "July 2026",
     expiryDate: "July 2028",
     lotNumber: "LOT# 011928-EXP28",
@@ -70,7 +70,7 @@ export const BATCH_REGISTRY: Record<string, BatchVerificationRecord> = {
     heavyMetalsStatus: "PASS",
     microbialStatus: "PASS",
     sealStatus: "Tamper-Evident Holographic Seal Intact",
-    labName: "Informed-Choice Certification & AuraFit Assay Lab",
+    labName: "Informed-Choice Certification & LironFit Assay Lab",
     analystSignature: "Dr. R. Alahakoon, Head of Import Assurance",
     testDate: "September 28, 2026",
   },
@@ -79,7 +79,7 @@ export const BATCH_REGISTRY: Record<string, BatchVerificationRecord> = {
     product: MOCK_PRODUCTS[4], // Applied Nutrition Creatine Monohydrate
     manufacturer: "Applied Nutrition Ltd, Liverpool, UK",
     countryOfOrigin: "United Kingdom",
-    clearanceDetails: "Sri Lanka Customs · Colombo Sea Freight · Cleared Nov 2026",
+    clearanceDetails: "Sri Lanka Customs Â· Colombo Sea Freight Â· Cleared Nov 2026",
     manufactureDate: "October 2026",
     expiryDate: "October 2028",
     lotNumber: "LOT# 440118-EXP28",
@@ -87,7 +87,7 @@ export const BATCH_REGISTRY: Record<string, BatchVerificationRecord> = {
     proteinAssay: "100.0% Micronized Creatine Monohydrate (HPLC Purity 99.98%)",
     heavyMetalsStatus: "PASS",
     microbialStatus: "PASS",
-    sealStatus: "AuraFit Security Hologram Verified",
+    sealStatus: "LironFit Security Hologram Verified",
     labName: "Quality Assurance Analytical Lab, UK",
     analystSignature: "Dr. K. Jayasuriya, Analytical Chemist",
     testDate: "November 05, 2026",

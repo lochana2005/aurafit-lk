@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 
 interface ScanRequestBody {
   image?: unknown;
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
       ? body.brands.filter((b): b is string => typeof b === "string")
       : [];
 
-    const prompt = `You are a sports nutrition product specialist for AuraFit.lk in Sri Lanka.
+    const prompt = `You are a sports nutrition product specialist for LironFit.lk in Sri Lanka.
 Inspect this supplement packaging/label image and extract structured JSON with these exact keys:
 - "title": full commercial product name including weight/size if visible (e.g. "Ronnie Coleman King Mass XL (20 lbs)")
 - "brandName": manufacturer/brand name${brands.length ? ` (prefer matching one of: ${brands.join(", ")})` : ""}
@@ -73,7 +73,7 @@ Inspect this supplement packaging/label image and extract structured JSON with t
 - "weight": net weight string if visible (e.g. "5 lbs", "20 lbs", "300g")
 - "servings": servings string if visible (e.g. "60 Servings")
 - "flavors": array of visible or primary flavors (e.g. ["Double Rich Chocolate"])
-- "description": 2-3 crisp, persuasive sentences tailored for Sri Lankan athletes on AuraFit.lk
+- "description": 2-3 crisp, persuasive sentences tailored for Sri Lankan athletes on LironFit.lk
 - "keyBenefits": array of exactly 4 concise, high-impact bullet points highlighting protein/calorie/amino profile and performance benefits`;
 
     const geminiRes = await fetch(

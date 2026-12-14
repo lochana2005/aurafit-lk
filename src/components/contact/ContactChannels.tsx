@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import {
@@ -47,7 +47,7 @@ export default function ContactChannels() {
             +94 77 123 4567
           </span>
           <a
-            href="https://wa.me/94771234567?text=Hi%20AuraFit%20Support%2C%20I%20have%20an%20inquiry%20regarding%20my%20supplement%20order."
+            href="https://wa.me/94771234567?text=Hi%20LironFit%20Support%2C%20I%20have%20an%20inquiry%20regarding%20my%20supplement%20order."
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-emerald-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_20px_rgba(52,211,153,0.3)] transition-all active:scale-95 font-heading"
@@ -70,7 +70,7 @@ export default function ContactChannels() {
                 TELEPHONE HOTLINE
               </span>
               <span className="text-[10px] font-mono text-zinc-500">
-                8:30 AM – 9:00 PM
+                8:30 AM â€“ 9:00 PM
               </span>
             </div>
             <h3 className="text-base font-bold uppercase tracking-wider text-white font-heading mt-0.5">
@@ -84,7 +84,7 @@ export default function ContactChannels() {
               <div className="flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-zinc-500" />
                 <span className="text-xs font-mono text-zinc-300">
-                  Mon – Sun (Open 7 Days)
+                  Mon â€“ Sun (Open 7 Days)
                 </span>
               </div>
               <a
@@ -122,10 +122,10 @@ export default function ContactChannels() {
 
             <div className="mt-3.5 pt-3 border-t border-white/8 flex items-center justify-between gap-3">
               <span className="text-xs font-mono text-zinc-300 truncate">
-                support@aurafit.lk
+                support@lironfit.lk
               </span>
               <a
-                href="mailto:support@aurafit.lk"
+                href="mailto:support@lironfit.lk"
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-sky-200 bg-sky-400/10 hover:bg-sky-400/20 border border-sky-400/30 transition-all font-heading shrink-0"
               >
                 <span>Compose Email</span>
@@ -162,7 +162,7 @@ export default function ContactChannels() {
 
             <div className="mt-3.5 pt-3 border-t border-white/8 flex items-center justify-between gap-3">
               <span className="text-[11px] font-mono text-zinc-400">
-                Daily: 9:00 AM – 8:30 PM
+                Daily: 9:00 AM â€“ 8:30 PM
               </span>
               <a
                 href="https://maps.google.com/?q=Colombo+03+Sri+Lanka"
@@ -186,7 +186,7 @@ export default function ContactChannels() {
             AUTHENTICITY &amp; 24-HOUR RESOLUTION GUARANTEE
           </span>
           <p className="text-zinc-400 text-[11px] leading-relaxed">
-            All AuraFit products feature tamper-evident seals and manufacturer-registered batch codes. If your tub exhibits any damage or courier delay, our emergency team dispatches a direct replacement within 24 hours.
+            All LironFit products feature tamper-evident seals and manufacturer-registered batch codes. If your tub exhibits any damage or courier delay, our emergency team dispatches a direct replacement within 24 hours.
           </p>
         </div>
       </div>

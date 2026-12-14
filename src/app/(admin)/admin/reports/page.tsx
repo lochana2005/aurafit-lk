@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -237,7 +237,7 @@ export default function AdminReportsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `aurafit-${reportType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
+    link.download = `lironfit-${reportType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -262,7 +262,7 @@ export default function AdminReportsPage() {
                 type="button"
                 onClick={() => setReportType(rt)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
-                  reportType === rt ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                  reportType === rt ? "btn-lironfit-gold" : "btn-lironfit-dark"
                 }`}
               >
                 {rt}
@@ -274,7 +274,7 @@ export default function AdminReportsPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-aurafit-dark inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-lironfit-dark inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5 text-[#d4af37]" />
               <span>PRINT REPORT</span>
@@ -282,7 +282,7 @@ export default function AdminReportsPage() {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-aurafit-gold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-lironfit-gold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>EXPORT CSV</span>
@@ -329,7 +329,7 @@ export default function AdminReportsPage() {
                 onChange={(e) => setCustomFrom(e.target.value)}
                 className="px-2.5 py-1 rounded-lg bg-[#16161C] border border-white/15 font-mono text-xs text-white [color-scheme:dark]"
               />
-              <span className="text-zinc-500">→</span>
+              <span className="text-zinc-500">â†’</span>
               <input
                 type="date"
                 value={customTo}

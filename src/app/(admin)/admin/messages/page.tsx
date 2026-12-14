@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -46,7 +46,7 @@ export default function AdminMessagesPage() {
               type="button"
               onClick={() => setFilter(tab)}
               className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer ${
-                filter === tab ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                filter === tab ? "btn-lironfit-gold" : "btn-lironfit-dark"
               }`}
             >
               <span>{tab}</span>
@@ -95,7 +95,7 @@ export default function AdminMessagesPage() {
                       </span>
                       {msg.isPartnerTicket && (
                         <span className="px-2 py-0.5 rounded bg-[#d4af37]/20 border border-[#d4af37]/40 text-[10px] font-black uppercase text-[#d4af37]">
-                          COACH {msg.promoCode ? `· ${msg.promoCode}` : ""}
+                          COACH {msg.promoCode ? `Â· ${msg.promoCode}` : ""}
                         </span>
                       )}
                       <span className="px-2 py-0.5 rounded bg-[#16161C] border border-white/10 text-[11px] font-semibold text-zinc-300">
@@ -104,7 +104,7 @@ export default function AdminMessagesPage() {
                     </div>
                     <div className="text-sm font-bold text-white mt-0.5">
                       {msg.name}
-                      {msg.subject ? ` — ${msg.subject}` : ""}
+                      {msg.subject ? ` â€” ${msg.subject}` : ""}
                     </div>
                   </div>
                 </div>
@@ -124,7 +124,7 @@ export default function AdminMessagesPage() {
                     type="button"
                     data-no-glint
                     onClick={() => toggleMessageResolved(msg.id)}
-                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {msg.resolved ? (
                       <>
@@ -174,7 +174,7 @@ export default function AdminMessagesPage() {
                       replyToMessage(msg.id, replyDrafts[msg.id] || "");
                       setReplyDrafts((prev) => ({ ...prev, [msg.id]: "" }));
                     }}
-                    className="px-4 py-2 rounded-xl text-xs font-bold uppercase btn-aurafit-gold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl text-xs font-bold uppercase btn-lironfit-gold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Reply</span>

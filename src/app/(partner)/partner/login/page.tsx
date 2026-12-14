@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -25,7 +25,7 @@ export default function PartnerLoginPage() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error || "Invalid credentials. Try coach@aurafit.lk / Coach@2026");
+        setError(data.error || "Invalid credentials. Try coach@lironfit.lk / Coach@2026");
         setSubmitting(false);
         return;
       }
@@ -56,14 +56,14 @@ export default function PartnerLoginPage() {
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="inline-flex items-baseline font-heading tracking-wider">
-            <span className="text-3xl font-black text-white">AURAFIT</span>
+            <span className="text-3xl font-black text-white">LIRONFIT</span>
             <span className="text-3xl font-black text-[#d4af37] ml-0.5">
               .LK
             </span>
           </div>
           <div>
             <span className="inline-block px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/35 text-[10px] font-mono font-bold uppercase tracking-widest text-[#d4af37]">
-              AURAFIT.LK • COACH &amp; PARTNER VAULT
+              LIRONFIT.LK â€¢ COACH &amp; PARTNER VAULT
             </span>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function PartnerLoginPage() {
               <PasswordInput
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 leftIcon={<Lock className="w-4 h-4" />}
                 className="bg-[#16161C] border-white/10 focus:border-[#d4af37] py-2.5"
               />
@@ -117,7 +117,7 @@ export default function PartnerLoginPage() {
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Sign In to Dashboard</span>
               <ArrowRight className="w-4 h-4" />
@@ -143,7 +143,7 @@ export default function PartnerLoginPage() {
                     Demo 1: Coach Kasun (COACH10)
                   </div>
                   <div className="text-[10px] text-[#d4af37] font-mono leading-snug mt-0.5">
-                    VIP LV Tasks ON · 5% Base
+                    VIP LV Tasks ON Â· 5% Base
                   </div>
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function PartnerLoginPage() {
                     Demo 2: Rohan Fitness (ROHAN1500)
                   </div>
                   <div className="text-[10px] text-zinc-400 font-mono leading-snug mt-0.5">
-                    Standard Flat Rate · Rs. 1,000 / order
+                    Standard Flat Rate Â· Rs. 1,000 / order
                   </div>
                 </div>
               </div>

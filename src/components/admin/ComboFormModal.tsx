@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import {
@@ -26,9 +26,9 @@ interface ComboFormModalProps {
 }
 
 const CUSTOM_ITEM_PRESETS = [
-  { name: "AuraFit Shaker Bottle 700ml", costLkr: 850, retailValueLkr: 2500 },
+  { name: "LironFit Shaker Bottle 700ml", costLkr: 850, retailValueLkr: 2500 },
   { name: "Heavy-Duty Lifting Straps", costLkr: 950, retailValueLkr: 2800 },
-  { name: "AuraFit Microfiber Gym Towel", costLkr: 650, retailValueLkr: 1800 },
+  { name: "LironFit Microfiber Gym Towel", costLkr: 650, retailValueLkr: 1800 },
 ];
 
 export default function ComboFormModal({
@@ -269,10 +269,10 @@ export default function ComboFormModal({
                         }`}
                       >
                         <span className="truncate pr-3 font-medium">
-                          {p.brand} — {p.name}
+                          {p.brand} â€” {p.name}
                         </span>
                         <span className="font-mono text-[10px] shrink-0">
-                          Cost {formatLKR(p.costPrice || 0, false)} · Sell{" "}
+                          Cost {formatLKR(p.costPrice || 0, false)} Â· Sell{" "}
                           {formatLKR(p.price, false)}
                         </span>
                       </button>
@@ -315,7 +315,7 @@ export default function ComboFormModal({
                       type="text"
                       value={itemName}
                       onChange={(e) => setItemName(e.target.value)}
-                      placeholder="e.g. AuraFit Shaker 700ml"
+                      placeholder="e.g. LironFit Shaker 700ml"
                       className="w-full px-2.5 py-1.5 rounded-lg bg-[#09090B] border border-white/10 text-xs text-white focus:outline-none focus:border-[#d4af37]"
                     />
                   </div>
@@ -363,7 +363,7 @@ export default function ComboFormModal({
                       type="button"
                       onClick={handleAddCustomItem}
                       disabled={!itemName.trim()}
-                      className="px-2.5 py-1.5 rounded-lg btn-aurafit-gold text-xs font-bold disabled:opacity-40 cursor-pointer shrink-0"
+                      className="px-2.5 py-1.5 rounded-lg btn-lironfit-gold text-xs font-bold disabled:opacity-40 cursor-pointer shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -698,7 +698,7 @@ export default function ComboFormModal({
                       </span>
                     </div>
 
-                    <span className="px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-1.5">
+                    <span className="px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-1.5">
                       <ShoppingBag className="w-3 h-3" />
                       <span>ADD STACK</span>
                     </span>
@@ -714,13 +714,13 @@ export default function ComboFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark cursor-pointer"
+            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 cursor-pointer"
+            className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2 cursor-pointer"
           >
             <Check className="w-4 h-4 stroke-[2.5]" />
             <span>{editingCombo ? "Save Combo Pack" : "Publish Combo"}</span>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import {
@@ -94,7 +94,7 @@ export default function OrderTrackingResult({
           <button
             type="button"
             onClick={onReset}
-            className="px-5 py-2.5 rounded-xl btn-aurafit-dark font-bold text-xs uppercase font-heading tracking-wider flex items-center gap-2 cursor-pointer"
+            className="px-5 py-2.5 rounded-xl btn-lironfit-dark font-bold text-xs uppercase font-heading tracking-wider flex items-center gap-2 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Search Another Order</span>
@@ -125,7 +125,7 @@ export default function OrderTrackingResult({
               <span className="text-xs uppercase font-bold text-zinc-400 font-heading">
                 Live Shipment Tracking
               </span>
-              <span className="text-zinc-600">•</span>
+              <span className="text-zinc-600">â€¢</span>
               <span className="font-mono font-bold text-sky-300 text-sm">
                 #{order.orderId}
               </span>
@@ -134,7 +134,7 @@ export default function OrderTrackingResult({
               {order.status}
             </h2>
             <p className="text-xs text-zinc-400">
-              Courier Partner: <strong className="text-white">{order.courierPartner}</strong> · Waybill: <code className="text-sky-300 font-mono">{order.waybillNumber}</code>
+              Courier Partner: <strong className="text-white">{order.courierPartner}</strong> Â· Waybill: <code className="text-sky-300 font-mono">{order.waybillNumber}</code>
             </p>
           </div>
 

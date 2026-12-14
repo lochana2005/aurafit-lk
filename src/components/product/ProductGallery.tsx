@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { ShieldCheck, Sparkles, FileText, CheckCircle2 } from "lucide-react";
@@ -32,7 +32,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
       label: "Batch Hologram Seal",
       icon: <ShieldCheck className="w-5 h-5 text-sky-400" />,
       image: "/images/products/batch-seal.png",
-      fallbackLabel: "AURAFIT TAMPER-EVIDENT QR SEAL",
+      fallbackLabel: "LIRONFIT TAMPER-EVIDENT QR SEAL",
     },
     {
       id: "import",

@@ -1,5 +1,5 @@
-/**
- * Centralized Pricing & Currency Calculation Helpers for AuraFit.lk
+﻿/**
+ * Centralized Pricing & Currency Calculation Helpers for LironFit.lk
  * Separates Cash / Card Price and KOKO Pay Price (including 9% fee).
  */
 

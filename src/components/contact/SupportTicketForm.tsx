@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -177,10 +177,10 @@ export default function SupportTicketForm() {
     setSubmittedTicket(newTicket);
     setIsSubmitting(false);
     try {
-      const existing = localStorage.getItem("aurafit_contact_tickets");
+      const existing = localStorage.getItem("lironfit_contact_tickets");
       const parsed = existing ? JSON.parse(existing) : [];
       localStorage.setItem(
-        "aurafit_contact_tickets",
+        "lironfit_contact_tickets",
         JSON.stringify([{ id: `msg_${Date.now()}`, ...newTicket, resolved: false }, ...parsed])
       );
     } catch {
@@ -283,7 +283,7 @@ export default function SupportTicketForm() {
                 Contact Details
               </span>
               <span className="text-zinc-200 font-mono mt-0.5 block">
-                {submittedTicket.email} · {submittedTicket.phone}
+                {submittedTicket.email} Â· {submittedTicket.phone}
               </span>
             </div>
             {submittedTicket.orderId && (
@@ -523,7 +523,7 @@ export default function SupportTicketForm() {
 
       <div className="flex items-center justify-center gap-2 text-[11px] font-mono text-zinc-500">
         <ShieldCheck className="w-3.5 h-3.5 text-[#E2C275]" />
-        <span>SSL 256-bit Encrypted Support Channel · Sri Lanka</span>
+        <span>SSL 256-bit Encrypted Support Channel Â· Sri Lanka</span>
       </div>
     </form>
   );

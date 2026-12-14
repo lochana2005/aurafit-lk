@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -95,7 +95,7 @@ function ProfileContent() {
         // ignore
       }
       try {
-        const key = user?.id ? `aurafit_verified_batches_${user.id}` : null;
+        const key = user?.id ? `lironfit_verified_batches_${user.id}` : null;
         const saved = key ? window.localStorage.getItem(key) : null;
         if (saved && alive) {
           const parsed = JSON.parse(saved);

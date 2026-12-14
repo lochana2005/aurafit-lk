@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -23,7 +23,7 @@ export default function WatchlistTab() {
       type: "gold",
       title: "Entire Watchlist Added to Cart",
       subtitle: `${watchlist.length} saved ${watchlist.length === 1 ? "supplement" : "supplements"} moved to your cart.`,
-      actionLabel: "VIEW CART →",
+      actionLabel: "VIEW CART â†’",
       onAction: () => openCart(),
     });
   };
@@ -45,7 +45,7 @@ export default function WatchlistTab() {
           <button
             type="button"
             onClick={handleMoveAllToCart}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer"
           >
             <ShoppingCart className="w-4 h-4" />
             <span>MOVE ALL TO CART</span>
@@ -67,7 +67,7 @@ export default function WatchlistTab() {
           </p>
           <Link
             href="/shop"
-            className="mt-6 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2"
+            className="mt-6 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2"
           >
             <span>EXPLORE SUPPLEMENT VAULT</span>
             <ArrowRight className="w-4 h-4" />
@@ -110,7 +110,7 @@ export default function WatchlistTab() {
                       {formatLKR(product.price, false)}
                     </span>
                     <span className="text-[11px] text-zinc-300">
-                      · KOKO 3× {formatLKR(getKokoInstallment(product.price), false)}
+                      Â· KOKO 3Ã— {formatLKR(getKokoInstallment(product.price), false)}
                     </span>
                   </div>
                 </div>
@@ -120,7 +120,7 @@ export default function WatchlistTab() {
                 <button
                   type="button"
                   onClick={() => addToCart(product, 1)}
-                  className="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ShoppingCart className="w-3.5 h-3.5" />
                   <span>ADD TO CART</span>
@@ -129,7 +129,7 @@ export default function WatchlistTab() {
                   type="button"
                   data-no-glint
                   onClick={() => removeFromWatchlist(product.id)}
-                  className="py-2.5 px-3.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="py-2.5 px-3.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-zinc-400" />
                   <span>REMOVE</span>

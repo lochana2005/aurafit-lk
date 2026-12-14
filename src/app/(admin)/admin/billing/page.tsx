@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -52,7 +52,7 @@ export default function AdminBillingPosPage() {
   const [recentBills, setRecentBills] = useState<SavedBill[]>([
     {
       invoiceNo: "INV-2026-1041",
-      timestamp: "Nov 29, 2026 • 01:40 AM",
+      timestamp: "Nov 29, 2026 â€¢ 01:40 AM",
       customerName: "Kasun Perera",
       phone: "+94 77 412 9088",
       orderSource: "Walk-In Store",
@@ -93,7 +93,7 @@ export default function AdminBillingPosPage() {
   const [billFormat, setBillFormat] = useState<BillFormat>("80MM");
 
   const invoiceNo = `INV-2026-${invoiceCounter}`;
-  const billDateStr = "Nov 29, 2026 • 03:05 AM";
+  const billDateStr = "Nov 29, 2026 â€¢ 03:05 AM";
 
   const filteredProducts = useMemo(() => {
     const q = catalogSearch.trim().toLowerCase();
@@ -241,7 +241,7 @@ export default function AdminBillingPosPage() {
 
   return (
     <div className="-m-4 sm:-m-6 lg:-m-8 h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-hidden bg-[#09090B]">
-      {/* Left Pane — Bill & Cart Builder */}
+      {/* Left Pane â€” Bill & Cart Builder */}
       <div
         data-lenis-prevent
         className="lg:w-7/12 h-full overflow-y-auto p-5 space-y-5 scrollbar-thin"
@@ -472,7 +472,7 @@ export default function AdminBillingPosPage() {
                 <button
                   type="button"
                   onClick={handleApplyPromo}
-                  className="px-3 py-2 rounded-lg text-[11px] font-bold uppercase btn-aurafit-gold cursor-pointer"
+                  className="px-3 py-2 rounded-lg text-[11px] font-bold uppercase btn-lironfit-gold cursor-pointer"
                 >
                   Apply
                 </button>
@@ -518,8 +518,8 @@ export default function AdminBillingPosPage() {
                   onClick={() => setPaymentMethod(m)}
                   className={`py-2 px-2.5 rounded-lg text-[11px] font-bold uppercase cursor-pointer ${
                     paymentMethod === m
-                      ? "btn-aurafit-gold"
-                      : "btn-aurafit-dark"
+                      ? "btn-lironfit-gold"
+                      : "btn-lironfit-dark"
                   }`}
                 >
                   {m}
@@ -555,7 +555,7 @@ export default function AdminBillingPosPage() {
         </div>
       </div>
 
-      {/* Right Pane — Live Printable Bill Preview */}
+      {/* Right Pane â€” Live Printable Bill Preview */}
       <div className="lg:w-5/12 h-full flex flex-col bg-[#0e0e12] border-t lg:border-t-0 lg:border-l border-white/[0.08]">
         {/* Top Format Toggle & Recent Bills */}
         <div className="shrink-0 px-4 py-3 bg-[#121217] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
@@ -564,7 +564,7 @@ export default function AdminBillingPosPage() {
               type="button"
               onClick={() => setBillFormat("80MM")}
               className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase cursor-pointer ${
-                billFormat === "80MM" ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                billFormat === "80MM" ? "btn-lironfit-gold" : "btn-lironfit-dark"
               }`}
             >
               80MM THERMAL RECEIPT
@@ -573,7 +573,7 @@ export default function AdminBillingPosPage() {
               type="button"
               onClick={() => setBillFormat("A4")}
               className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase cursor-pointer ${
-                billFormat === "A4" ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                billFormat === "A4" ? "btn-lironfit-gold" : "btn-lironfit-dark"
               }`}
             >
               A4 LUXURY INVOICE
@@ -583,7 +583,7 @@ export default function AdminBillingPosPage() {
           <button
             type="button"
             onClick={() => setShowRecentModal(true)}
-            className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-aurafit-dark inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase btn-lironfit-dark inline-flex items-center gap-1.5 cursor-pointer"
           >
             <History className="w-3.5 h-3.5 text-[#d4af37]" />
             <span>Bills ({recentBills.length})</span>
@@ -606,13 +606,13 @@ export default function AdminBillingPosPage() {
             {/* Header */}
             <div className="text-center pb-3 border-b-2 border-dashed border-zinc-300">
               <div className="font-heading text-2xl font-black tracking-wider text-zinc-950">
-                AURAFIT<span className="text-[#B08922]">.LK</span>
+                LIRONFIT<span className="text-[#B08922]">.LK</span>
               </div>
               <p className="text-[10px] text-zinc-600 uppercase tracking-widest mt-0.5">
-                Official Sports Nutrition Vault · Colombo 03
+                Official Sports Nutrition Vault Â· Colombo 03
               </p>
               <p className="text-[10px] text-zinc-500">
-                Hotline: +94 11 234 5678 · aurafit.lk
+                Hotline: +94 11 234 5678 Â· lironfit.lk
               </p>
             </div>
 
@@ -663,7 +663,7 @@ export default function AdminBillingPosPage() {
                         {item.name}
                       </div>
                       <div className="text-[10px] text-zinc-500">
-                        {item.quantity} × {formatLKR(item.unitPrice, false)}
+                        {item.quantity} Ã— {formatLKR(item.unitPrice, false)}
                       </div>
                     </div>
                     <span className="font-bold text-zinc-950 shrink-0">
@@ -722,9 +722,9 @@ export default function AdminBillingPosPage() {
                 <ShieldCheck className="w-3.5 h-3.5 text-[#B08922]" />
                 <span>100% AUTHENTIC BATCH SEALED</span>
               </div>
-              <p>Verify your supplement QR batch at aurafit.lk/verify</p>
+              <p>Verify your supplement QR batch at lironfit.lk/verify</p>
               <p className="text-[9px] text-zinc-400">
-                Thank you for training with AuraFit.lk!
+                Thank you for training with LironFit.lk!
               </p>
             </div>
           </div>
@@ -736,7 +736,7 @@ export default function AdminBillingPosPage() {
             type="button"
             disabled={billItems.length === 0}
             onClick={() => window.print()}
-            className="flex-1 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-2 disabled:opacity-40 cursor-pointer"
+            className="flex-1 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-2 disabled:opacity-40 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>PRINT BILL</span>
@@ -746,7 +746,7 @@ export default function AdminBillingPosPage() {
             type="button"
             disabled={billItems.length === 0}
             onClick={handleSaveAndClear}
-            className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+            className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             <span>SAVE &amp; CLEAR BILL</span>
@@ -787,10 +787,10 @@ export default function AdminBillingPosPage() {
                       {b.invoiceNo}
                     </div>
                     <div className="text-white font-semibold mt-0.5">
-                      {b.customerName} • {b.orderSource}
+                      {b.customerName} â€¢ {b.orderSource}
                     </div>
                     <div className="text-[11px] text-zinc-400">
-                      {b.timestamp} • {b.itemsCount} items • {b.paymentMethod}
+                      {b.timestamp} â€¢ {b.itemsCount} items â€¢ {b.paymentMethod}
                     </div>
                   </div>
                   <span className="font-mono font-black text-white text-sm">

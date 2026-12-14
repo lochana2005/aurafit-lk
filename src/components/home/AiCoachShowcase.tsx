@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -25,7 +25,7 @@ const GOAL_PREVIEWS: GoalPreview[] = [
     label: "Lean Muscle & Recovery",
     icon: HeartPulse,
     stackName: "Lean Hypertrophy & Recovery Protocol",
-    dailyTarget: "145g Protein · 5g Creatine · 7g BCAA",
+    dailyTarget: "145g Protein Â· 5g Creatine Â· 7g BCAA",
     items: [
       {
         timing: "Post-Workout",
@@ -52,7 +52,7 @@ const GOAL_PREVIEWS: GoalPreview[] = [
     label: "Weight Gain & Mass Bulk",
     icon: Dumbbell,
     stackName: "Clean Caloric Surplus Stack",
-    dailyTarget: "+450 kcal Surplus · 160g Protein · 5g Creatine",
+    dailyTarget: "+450 kcal Surplus Â· 160g Protein Â· 5g Creatine",
     items: [
       {
         timing: "Post-Workout",
@@ -79,7 +79,7 @@ const GOAL_PREVIEWS: GoalPreview[] = [
     label: "Fat Loss & Cutting",
     icon: Flame,
     stackName: "Zero-Sugar Shred & Vascularity",
-    dailyTarget: "155g Pure Isolate · 0g Sugar · Thermogenic Support",
+    dailyTarget: "155g Pure Isolate Â· 0g Sugar Â· Thermogenic Support",
     items: [
       {
         timing: "Post-Workout",
@@ -106,7 +106,7 @@ const GOAL_PREVIEWS: GoalPreview[] = [
     label: "Explosive Strength & Pump",
     icon: Zap,
     stackName: "Max Power & Nitric Oxide Surge",
-    dailyTarget: "6g Citrulline · 5g Creatine · 25g Isolate",
+    dailyTarget: "6g Citrulline Â· 5g Creatine Â· 25g Isolate",
     items: [
       {
         timing: "30m Pre-Workout",
@@ -152,7 +152,7 @@ export default function AiCoachShowcase() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#09090B] border border-[#38BDF8]/35">
               <Sparkles className="w-3.5 h-3.5 text-[#38BDF8]" />
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
-                AI NUTRITIONIST · POWERED BY AURAFIT INTELLIGENCE
+                AI NUTRITIONIST Â· POWERED BY LIRONFIT INTELLIGENCE
               </span>
             </div>
 
@@ -201,7 +201,7 @@ export default function AiCoachShowcase() {
             <div className="pt-3 flex flex-wrap items-center gap-3.5">
               <Link
                 href={`/ai-coach?goal=${encodeURIComponent(selectedGoal)}`}
-                className="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center gap-2"
+                className="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center gap-2"
               >
                 <span>LAUNCH AI STACK COACH</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -209,7 +209,7 @@ export default function AiCoachShowcase() {
 
               <Link
                 href="/shop"
-                className="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center gap-2"
+                className="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-dark inline-flex items-center gap-2"
               >
                 <span>EXPLORE SAMPLE STACKS</span>
               </Link>
@@ -279,10 +279,10 @@ export default function AiCoachShowcase() {
 
                 <div className="text-right">
                   <span className="inline-block text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded mb-0.5">
-                    KOKO 3× INSTALLMENTS
+                    KOKO 3Ã— INSTALLMENTS
                   </span>
                   <div className="text-xs font-semibold text-zinc-200">
-                    3 × {formatLKR(kokoInstallment, false)}
+                    3 Ã— {formatLKR(kokoInstallment, false)}
                     <span className="text-zinc-500 ml-1">
                       ({formatLKR(kokoTotal, false)})
                     </span>

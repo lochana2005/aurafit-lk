@@ -25,15 +25,29 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "AuraFit.lk | Authentic Luxury Sports Nutrition Sri Lanka",
+  metadataBase: new URL("https://lironfit.lk"),
+  title: "LironFit LK | Authentic Luxury Nutrition & Supplements Sri Lanka",
   description:
-    "Sri Lanka's trusted destination for 100% authentic fitness supplements, sports nutrition, and AI-driven performance stacks. Direct importer guarantee with QR batch verification.",
+    "LironFit LK is Sri Lanka's trusted authentic supplement vault. 100% genuine imported whey protein, mass gainers, creatine, and vitamins with QR verification.",
+  openGraph: {
+    title: "LironFit LK | Authentic Luxury Nutrition & Supplements Sri Lanka",
+    description:
+      "LironFit LK is Sri Lanka's trusted authentic supplement vault. 100% genuine imported whey protein, mass gainers, creatine, and vitamins with QR verification.",
+    siteName: "LironFit LK",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LironFit LK | Authentic Luxury Nutrition & Supplements Sri Lanka",
+    description:
+      "LironFit LK is Sri Lanka's trusted authentic supplement vault. 100% genuine imported whey protein, mass gainers, creatine, and vitamins with QR verification.",
+  },
   keywords: [
     "supplements sri lanka",
     "whey protein colombo",
     "creatine monohydrate lk",
     "pre workout sri lanka",
-    "aurafit",
+    "lironfit",
     "gym supplements colombo",
     "mass gainer sri lanka",
   ],

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { Plus, Check, Trash2, Home, Building } from "lucide-react";
@@ -6,7 +6,7 @@ import { SRI_LANKAN_DISTRICTS } from "@/components/checkout/CheckoutForm";
 import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
 
-const ADDRESSES_STORAGE_KEY = "aurafit_addresses";
+const ADDRESSES_STORAGE_KEY = "lironfit_addresses";
 
 interface Address {
   id: string;

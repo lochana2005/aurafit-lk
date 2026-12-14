@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -136,7 +136,7 @@ export default function OrderSuccess({ order }: OrderSuccessProps) {
             <Truck className="w-4 h-4 text-[#E2C275] shrink-0" />
             <span>
               Estimated Delivery:{" "}
-              <strong className="text-white">24–48 Hours</strong> via Express Courier
+              <strong className="text-white">24â€“48 Hours</strong> via Express Courier
             </span>
           </div>
           <span className="text-[10px] font-mono text-zinc-500 uppercase">
@@ -194,7 +194,7 @@ export default function OrderSuccess({ order }: OrderSuccessProps) {
 
         <Link
           href="/verify"
-          className="w-full sm:w-auto px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider btn-aurafit-dark text-center flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider btn-lironfit-dark text-center flex items-center justify-center gap-2"
         >
           <ShieldCheck className="w-4 h-4 text-[#E2C275]" />
           <span>Verify a Product</span>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -74,7 +74,7 @@ export default function AdminTopbar({
         {/* Quick + ADD PRODUCT Gold Button */}
         <Link
           href="/admin/products/new"
-          className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurafit-gold"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider btn-lironfit-gold"
         >
           <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
           <span>ADD PRODUCT</span>
@@ -85,7 +85,7 @@ export default function AdminTopbar({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold btn-aurafit-dark"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold btn-lironfit-dark"
         >
           <span className="hidden sm:inline">View Live Store</span>
           <ExternalLink className="w-3.5 h-3.5 text-[#E2C275]" />

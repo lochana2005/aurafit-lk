@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import Link from "next/link";
 import { Headphones, ChevronRight } from "lucide-react";
 import ContactChannels from "@/components/contact/ContactChannels";
@@ -6,9 +6,9 @@ import SupportTicketForm from "@/components/contact/SupportTicketForm";
 import SupportFaqSection from "@/components/contact/SupportFaqSection";
 
 export const metadata = {
-  title: "Contact & Concierge Support | AuraFit.lk",
+  title: "Contact & Concierge Support | LironFit.lk",
   description:
-    "Get in touch with AuraFit.lk sports nutrition specialists in Colombo, Sri Lanka. WhatsApp concierge, customer care hotline, order tracking, and lab batch verification support.",
+    "Get in touch with LironFit.lk sports nutrition specialists in Colombo, Sri Lanka. WhatsApp concierge, customer care hotline, order tracking, and lab batch verification support.",
 };
 
 export default function ContactPage() {
@@ -34,7 +34,7 @@ export default function ContactPage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#141418] border border-white/10 text-xs font-mono font-bold tracking-wider uppercase mb-2">
                 <span className="w-2 h-2 rounded-full bg-[#E2C275] animate-pulse" />
                 <span className="text-[#E2C275]">24/7 ATHLETE SUPPORT</span>
-                <span className="text-zinc-600">·</span>
+                <span className="text-zinc-600">Â·</span>
                 <span className="text-zinc-300">SRI LANKA</span>
               </div>
 

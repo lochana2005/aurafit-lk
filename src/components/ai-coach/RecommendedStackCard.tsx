@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -104,7 +104,7 @@ export default function RecommendedStackCard({
       type: "cyan",
       title: "AI Stack Added to Cart",
       subtitle: "All recommended supplements added with bundle pricing.",
-      actionLabel: "CHECKOUT →",
+      actionLabel: "CHECKOUT â†’",
       onAction: () => router.push("/checkout"),
     });
     setTimeout(() => setIsAdded(false), 2000);
@@ -219,9 +219,9 @@ export default function RecommendedStackCard({
             <span>
               or KOKO: <strong className="text-[#E2C275]">{formatLKR(totalKoko, false)}</strong>
             </span>
-            <span className="text-zinc-600">•</span>
+            <span className="text-zinc-600">â€¢</span>
             <span>
-              3 × <strong className="text-white">{formatLKR(kokoInstallment, false)}</strong>
+              3 Ã— <strong className="text-white">{formatLKR(kokoInstallment, false)}</strong>
             </span>
           </div>
         </div>
@@ -231,7 +231,7 @@ export default function RecommendedStackCard({
           <button
             type="button"
             onClick={handleSaveStack}
-            className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer font-heading"
+            className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark inline-flex items-center justify-center gap-1.5 cursor-pointer font-heading"
           >
             {isSaved ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Bookmark className="w-3.5 h-3.5 text-[#E2C275]" />}
             <span>{isSaved ? "Saved!" : "Save Stack"}</span>

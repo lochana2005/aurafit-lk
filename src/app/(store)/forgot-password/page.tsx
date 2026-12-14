@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -408,7 +408,7 @@ export default function ForgotPasswordPage() {
             transition={{ duration: 0.28, ease: "easeInOut" }}
             className="space-y-6"
           >
-            {/* STEP 1 — ENTER EMAIL */}
+            {/* STEP 1 â€” ENTER EMAIL */}
             {step === 1 && (
               <>
                 <div className="text-center space-y-2.5">
@@ -441,7 +441,7 @@ export default function ForgotPasswordPage() {
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="athlete@aurafit.lk"
+                        placeholder="athlete@lironfit.lk"
                         className="flex-1 min-w-0 h-full bg-transparent !border-0 !outline-none !ring-0 !shadow-none text-sm text-white placeholder:text-zinc-500 p-0"
                       />
                     </div>
@@ -475,7 +475,7 @@ export default function ForgotPasswordPage() {
               </>
             )}
 
-            {/* STEP 2 — VERIFY 6-DIGIT CODE ONLY */}
+            {/* STEP 2 â€” VERIFY 6-DIGIT CODE ONLY */}
             {step === 2 && (
               <>
                 <div className="text-center space-y-2.5">
@@ -574,7 +574,7 @@ export default function ForgotPasswordPage() {
               </>
             )}
 
-            {/* STEP 3 — SET NEW PASSWORD */}
+            {/* STEP 3 â€” SET NEW PASSWORD */}
             {step === 3 && (
               <>
                 <div className="text-center space-y-2.5">
@@ -694,7 +694,7 @@ export default function ForgotPasswordPage() {
                     PASSWORD UPDATED
                   </h1>
                   <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-xs mx-auto">
-                    Your AuraFit.lk password has been updated. You can now sign in with your new credentials.
+                    Your LironFit.lk password has been updated. You can now sign in with your new credentials.
                   </p>
                 </div>
                 <Link

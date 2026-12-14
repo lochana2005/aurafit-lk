@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect } from "react";
 import Link from "next/link";
@@ -110,7 +110,7 @@ export default function CartDrawer() {
                     <Truck className="w-4 h-4 text-[#E2C275]" />
                     {remainingForFreeShipping === 0 ? (
                       <span className="text-[#E2C275] font-bold">
-                        FREE Express Delivery Unlocked! 🎉
+                        FREE Express Delivery Unlocked! ðŸŽ‰
                       </span>
                     ) : (
                       <span className="text-zinc-300">
@@ -158,7 +158,7 @@ export default function CartDrawer() {
                       onClick={() => {
                         closeCart();
                       }}
-                      className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                      className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
                     >
                       <Link href="/shop" onClick={closeCart}>
                         Start Shopping
@@ -210,9 +210,9 @@ export default function CartDrawer() {
                           <span className="font-mono">{item.product.weight}</span>
                           {item.selectedFlavor && (
                             <>
-                              <span className="text-zinc-600">•</span>
+                              <span className="text-zinc-600">â€¢</span>
                               <span className="truncate">
-                                {item.selectedFlavor.replace("&bull;", "•")}
+                                {item.selectedFlavor.replace("&bull;", "â€¢")}
                               </span>
                             </>
                           )}
@@ -280,7 +280,7 @@ export default function CartDrawer() {
                           Rs. {getKokoTotal(subtotal).toLocaleString()}
                         </strong>{" "}
                         <span className="text-zinc-500">
-                          (3 ×{" "}
+                          (3 Ã—{" "}
                           <strong className="text-[#E2C275]">
                             Rs. {getKokoInstallment(subtotal).toLocaleString()}
                           </strong>
@@ -297,7 +297,7 @@ export default function CartDrawer() {
                   <Link
                     href="/checkout"
                     onClick={closeCart}
-                    className="w-full py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer font-heading"
+                    className="w-full py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2 cursor-pointer font-heading"
                   >
                     <span>Proceed to Checkout</span>
                     <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -307,7 +307,7 @@ export default function CartDrawer() {
                   <Link
                     href="/cart"
                     onClick={closeCart}
-                    className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-center btn-aurafit-dark flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-center btn-lironfit-dark flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>View Full Cart</span>
                     <ShoppingBag className="w-4 h-4 text-[#E2C275]" />
@@ -319,7 +319,7 @@ export default function CartDrawer() {
                       <Lock className="w-3 h-3 text-[#E2C275]" />
                       SSL Encrypted
                     </span>
-                    <span className="text-zinc-600">•</span>
+                    <span className="text-zinc-600">â€¢</span>
                     <span className="flex items-center gap-1">
                       <ShieldCheck className="w-3 h-3 text-[#E2C275]" />
                       100% Authentic Guarantee

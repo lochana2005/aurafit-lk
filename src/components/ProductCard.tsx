@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -92,7 +92,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <span className="text-xs font-semibold tracking-wider text-zinc-400 font-sans">
-                {product.brand} • {product.category}
+                {product.brand} â€¢ {product.category}
               </span>
               <div
                 title="100% Importer Verified"
@@ -120,11 +120,11 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               {product.rating.toFixed(1)}
               <span className="text-zinc-400 font-normal">({product.reviewsCount} reviews)</span>
             </span>
-            <span className="text-zinc-600">•</span>
+            <span className="text-zinc-600">â€¢</span>
             <span>
               Goal: <strong className="text-zinc-200 font-semibold">{product.goal}</strong>
             </span>
-            <span className="text-zinc-600">•</span>
+            <span className="text-zinc-600">â€¢</span>
             <span>
               Size: <strong className="text-zinc-200 font-semibold">{product.weightOrServings}</strong>
             </span>
@@ -165,9 +165,9 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             <span className="text-zinc-200 font-sans">
               {formatLKR(getKokoTotal(product.price), false)}
             </span>
-            <span className="text-zinc-500">·</span>
+            <span className="text-zinc-500">Â·</span>
             <span className="text-zinc-300 font-sans">
-              3 × {formatLKR(getKokoInstallment(product.price), false)}
+              3 Ã— {formatLKR(getKokoInstallment(product.price), false)}
             </span>
           </div>
 
@@ -178,7 +178,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer ${
                 isAdded
                   ? "bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all duration-200"
-                  : "btn-aurafit-dark"
+                  : "btn-lironfit-dark"
               }`}
             >
               {isAdded ? (
@@ -287,7 +287,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           {/* Centered Hover Action Pill */}
           <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-opacity duration-200">
             <span className="bg-[#0B0B0E]/95 border border-[#E2C275]/60 text-[#E2C275] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full shadow-lg">
-              VIEW SUPPLEMENT →
+              VIEW SUPPLEMENT â†’
             </span>
           </div>
 
@@ -345,7 +345,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           </h3>
           <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#E2C275]/90 mt-1 whitespace-nowrap overflow-hidden text-ellipsis font-sans">
             <span className="shrink-0">{product.brand}</span>
-            <span className="text-zinc-600 shrink-0">•</span>
+            <span className="text-zinc-600 shrink-0">â€¢</span>
             <span className="text-zinc-400 truncate">{product.category}</span>
           </div>
         </Link>
@@ -373,7 +373,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             className={`mt-3 w-full py-2.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 ${
               isAdded
                 ? "bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.4)]"
-                : "btn-aurafit-dark hover:bg-[#E2C275] hover:text-[#09090B] hover:border-[#E2C275]"
+                : "btn-lironfit-dark hover:bg-[#E2C275] hover:text-[#09090B] hover:border-[#E2C275]"
             }`}
           >
             {isAdded ? (

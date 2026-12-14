@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default function VerifiedBatchesTab() {
       return;
     }
     try {
-      const saved = localStorage.getItem(`aurafit_verified_batches_${user.id}`);
+      const saved = localStorage.getItem(`lironfit_verified_batches_${user.id}`);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
@@ -69,7 +69,7 @@ export default function VerifiedBatchesTab() {
             Anti-Counterfeit Hologram Protection Active
           </strong>
           <span className="text-sky-200/80">
-            AuraFit.lk guarantees that every supplement tub dispatched from our Colombo warehouse is 100% original, unadulterated, and cleared through official customs lab inspection.
+            LironFit.lk guarantees that every supplement tub dispatched from our Colombo warehouse is 100% original, unadulterated, and cleared through official customs lab inspection.
           </span>
         </div>
       </div>

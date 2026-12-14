@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
@@ -59,7 +59,7 @@ export default function AdminNewProductPage() {
   const router = useRouter();
   const { invalidateCache } = useAdminCache();
 
-  // ── API-fetched categories & brands ───────────────────────────────────────
+  // â”€â”€ API-fetched categories & brands â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [dbCategories, setDbCategories] = useState<DbCategory[]>([]);
   const [dbBrands,     setDbBrands]     = useState<DbBrand[]>([]);
   const [dbProducts,   setDbProducts]   = useState<DbProductSummary[]>([]);
@@ -100,7 +100,7 @@ export default function AdminNewProductPage() {
     ? [...dbBrands.map((b) => b.name), "Custom Brand"]
     : ["Optimum Nutrition","Dymatize","MuscleTech","Applied Nutrition","Ronnie Coleman","Cellucor","Custom Brand"];
 
-  // ── Form state ─────────────────────────────────────────────────────────────
+  // â”€â”€ Form state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [name,            setName]           = useState("");
   const [brandSelect,     setBrandSelect]    = useState("Optimum Nutrition");
@@ -200,7 +200,7 @@ export default function AdminNewProductPage() {
           setHighlightsText(data.keyBenefits.join("\n"));
         }
         setAiAutoFilled(true);
-        setToast("✨ Auto-filled by AuraFit AI — review & edit anytime");
+        setToast("âœ¨ Auto-filled by LironFit AI â€” review & edit anytime");
         setTimeout(() => setToast(null), 3500);
       } catch (err) {
         setToast(err instanceof Error ? err.message : "AI scan failed.");
@@ -302,9 +302,9 @@ export default function AdminNewProductPage() {
       const resultBlob = await runWorkerBgRemoval(inputBlob);
       const normalizedBlob = await normalizeTransparentArtwork(resultBlob, 400, 0.14);
       const processed = new File([normalizedBlob], "nobg.png", { type: "image/png" });
-      const url = await uploadImageFile(processed, "aurafit/products");
+      const url = await uploadImageFile(processed, "lironfit/products");
       setImages((prev) => prev.map((item, i) => (i === targetIdx ? url : item)));
-      setToast("✨ Background removed & uploaded!");
+      setToast("âœ¨ Background removed & uploaded!");
       setTimeout(() => setToast(null), 2500);
     } catch (err) {
       console.warn("Background removal failed:", err);
@@ -315,7 +315,7 @@ export default function AdminNewProductPage() {
     }
   };
 
-  // ── Image helpers ──────────────────────────────────────────────────────────
+  // â”€â”€ Image helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files) return;
     const selected = Array.from(files).slice(0, Math.max(0, 4 - images.length));
@@ -325,7 +325,7 @@ export default function AdminNewProductPage() {
     setUploadingImages(true);
     try {
       const uploadedUrls = await Promise.all(
-        selected.map((file) => uploadImageFile(file, "aurafit/products"))
+        selected.map((file) => uploadImageFile(file, "lironfit/products"))
       );
       setImages((prev) => [...prev, ...uploadedUrls].slice(0, 4));
       if (wasEmpty) setSelectedImageIndex(0);
@@ -350,7 +350,7 @@ export default function AdminNewProductPage() {
   };
   const handleRemoveImage = (idx: number) => setImages((prev) => prev.filter((_, i) => i !== idx));
 
-  // ── Flavor helpers ─────────────────────────────────────────────────────────
+  // â”€â”€ Flavor helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleAddFlavor = () => {
     const cleaned = flavorInput.trim();
     if (!cleaned) return;
@@ -358,14 +358,14 @@ export default function AdminNewProductPage() {
     setFlavorInput("");
   };
 
-  // ── Derived values ─────────────────────────────────────────────────────────
-  const resolvedBrand = brandSelect === "Custom Brand" ? (customBrand.trim() || "AuraFit Import") : brandSelect;
-  const weightLabel   = `${weight.trim()}${servingsCount.trim() ? ` · ${servingsCount.trim()}` : ""}`;
+  // â”€â”€ Derived values â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const resolvedBrand = brandSelect === "Custom Brand" ? (customBrand.trim() || "LironFit Import") : brandSelect;
+  const weightLabel   = `${weight.trim()}${servingsCount.trim() ? ` Â· ${servingsCount.trim()}` : ""}`;
   const pricing       = calculateProductPricing(regularPrice, costPrice, discountType, discountValue);
   const price         = pricing.finalSellingPrice;
   const validOrig     = discountType !== "none" && pricing.regularPrice > pricing.finalSellingPrice ? pricing.regularPrice : undefined;
 
-  // ── Submit → POST /api/products ────────────────────────────────────────────
+  // â”€â”€ Submit â†’ POST /api/products â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const resetForm = useCallback(() => {
     setImages([]);
     setSelectedImageIndex(0);
@@ -411,7 +411,7 @@ export default function AdminNewProductPage() {
     const matchedBrand    = dbBrands.find((b) => b.name === resolvedBrand);
 
     if (!matchedCategory || (!matchedBrand && brandSelect !== "Custom Brand")) {
-      setToast("⚠️ Category/brand not found in DB");
+      setToast("âš ï¸ Category/brand not found in DB");
       setTimeout(() => setToast(null), 3000);
       return;
     }
@@ -457,14 +457,14 @@ export default function AdminNewProductPage() {
 
       invalidateCache("products");
       resetForm();
-      setToast("✅ New Supplement Published to MySQL");
+      setToast("âœ… New Supplement Published to MySQL");
       setTimeout(() => {
         setToast(null);
         router.push("/admin/products");
       }, 1200);
     } catch (err) {
       console.error(err);
-      setToast(err instanceof Error ? `❌ ${err.message}` : "❌ Failed to save — check console");
+      setToast(err instanceof Error ? `âŒ ${err.message}` : "âŒ Failed to save â€” check console");
       setTimeout(() => setToast(null), 4000);
     } finally {
       setSubmitting(false);
@@ -500,13 +500,13 @@ export default function AdminNewProductPage() {
       setRestockModalOpen(false);
       invalidateCache("products");
       resetForm();
-      setToast(`✅ Vault updated: ${duplicateMatch.name} now has ${newTotal} units in stock.`);
+      setToast(`âœ… Vault updated: ${duplicateMatch.name} now has ${newTotal} units in stock.`);
       setTimeout(() => {
         setToast(null);
         router.push("/admin/products");
       }, 1200);
     } catch (err) {
-      setToast(err instanceof Error ? `❌ ${err.message}` : "❌ Failed to restock product.");
+      setToast(err instanceof Error ? `âŒ ${err.message}` : "âŒ Failed to restock product.");
       setTimeout(() => setToast(null), 3500);
     } finally {
       setRestocking(false);
@@ -554,7 +554,7 @@ export default function AdminNewProductPage() {
 
           <Link
             href="/admin/products"
-            className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-dark"
+            className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-dark"
           >
             Cancel
           </Link>
@@ -592,7 +592,7 @@ export default function AdminNewProductPage() {
                     <span>Removing background...</span>
                   </>
                 ) : (
-                  <span>✂️ Remove BG (Selected Photo)</span>
+                  <span>âœ‚ï¸ Remove BG (Selected Photo)</span>
                 )}
               </button>
             </div>
@@ -607,13 +607,13 @@ export default function AdminNewProductPage() {
               {uploadingImages ? (
                 <>
                   <Loader2 className="w-7 h-7 text-[#E2C275] mx-auto mb-2 animate-spin" />
-                  <p className="text-sm font-semibold text-[#E2C275]">Uploading &amp; optimizing photos…</p>
+                  <p className="text-sm font-semibold text-[#E2C275]">Uploading &amp; optimizing photosâ€¦</p>
                 </>
               ) : (
                 <>
                   <Upload className="w-7 h-7 text-[#E2C275] mx-auto mb-2" />
                   <p className="text-sm font-semibold text-white">Drag &amp; drop supplement photos here, or click to browse</p>
-                  <p className="text-xs text-zinc-400 mt-1">Supports PNG, JPG, WEBP · Up to 4 gallery photos</p>
+                  <p className="text-xs text-zinc-400 mt-1">Supports PNG, JPG, WEBP Â· Up to 4 gallery photos</p>
                 </>
               )}
             </div>
@@ -629,7 +629,7 @@ export default function AdminNewProductPage() {
                   className="w-full bg-[#09090B] border border-white/12 focus:border-[#E2C275] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none"
                 />
               </div>
-              <button type="button" data-no-glint onClick={handleAddImageUrl} className="px-4 py-2.5 rounded-xl text-xs font-bold btn-aurafit-dark cursor-pointer">
+              <button type="button" data-no-glint onClick={handleAddImageUrl} className="px-4 py-2.5 rounded-xl text-xs font-bold btn-lironfit-dark cursor-pointer">
                 Add URL
               </button>
             </div>
@@ -708,11 +708,11 @@ export default function AdminNewProductPage() {
               <div>
                 <h2 className="text-base font-bold uppercase tracking-wider text-white font-heading">
                   2. Specifications &amp; Flavors
-                  {loadingMeta && <span className="ml-2 text-xs text-zinc-500 font-normal normal-case">Loading categories…</span>}
+                  {loadingMeta && <span className="ml-2 text-xs text-zinc-500 font-normal normal-case">Loading categoriesâ€¦</span>}
                 </h2>
                 {aiAutoFilled && (
                   <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-[#E2C275]/10 border border-[#E2C275]/30 text-[10px] font-semibold text-[#E2C275]">
-                    ✨ Auto-filled by AI — review &amp; edit anytime
+                    âœ¨ Auto-filled by AI â€” review &amp; edit anytime
                   </span>
                 )}
               </div>
@@ -726,12 +726,12 @@ export default function AdminNewProductPage() {
                 {scanningAi ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Scanning supplement label with AuraFit AI...</span>
+                    <span>Scanning supplement label with LironFit AI...</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>✨ AI Scan &amp; Auto-Fill</span>
+                    <span>âœ¨ AI Scan &amp; Auto-Fill</span>
                   </>
                 )}
               </button>
@@ -746,7 +746,7 @@ export default function AdminNewProductPage() {
               />
               {duplicateMatch && (
                 <p className="text-xs text-[#E2C275] pt-1">
-                  Existing Vault item detected — publishing will let you merge stock &amp; update prices
+                  Existing Vault item detected â€” publishing will let you merge stock &amp; update prices
                 </p>
               )}
             </div>
@@ -797,7 +797,7 @@ export default function AdminNewProductPage() {
                   placeholder="Type a flavor & press Add"
                   className="flex-1 h-12 px-4 bg-[#09090B] border border-white/15 focus:border-[#E2C275] rounded-xl text-[15px] text-white focus:outline-none"
                 />
-                <button type="button" data-no-glint onClick={handleAddFlavor} className="px-4 py-2.5 rounded-xl text-xs font-bold btn-aurafit-dark inline-flex items-center gap-1 cursor-pointer">
+                <button type="button" data-no-glint onClick={handleAddFlavor} className="px-4 py-2.5 rounded-xl text-xs font-bold btn-lironfit-dark inline-flex items-center gap-1 cursor-pointer">
                   <Plus className="w-3.5 h-3.5" /><span>Add</span>
                 </button>
               </div>
@@ -866,7 +866,7 @@ export default function AdminNewProductPage() {
                     }}
                     className="text-[11px] font-bold text-[#38BDF8] hover:underline cursor-pointer"
                   >
-                    ✨ Generate
+                    âœ¨ Generate
                   </button>
                 </div>
                 <input
@@ -973,7 +973,7 @@ export default function AdminNewProductPage() {
                     setHighlightsText([...current, cleaned].join("\n"));
                     setHighlightInput("");
                   }}
-                  className="h-12 px-4 rounded-xl text-xs font-bold btn-aurafit-dark inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="h-12 px-4 rounded-xl text-xs font-bold btn-lironfit-dark inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Highlight</span>
@@ -998,7 +998,7 @@ export default function AdminNewProductPage() {
                       onClick={() => handleScanWithAi()}
                       className="text-xs font-semibold text-[#E2C275] hover:underline disabled:opacity-50 cursor-pointer"
                     >
-                      ✨ Re-Scan Label
+                      âœ¨ Re-Scan Label
                     </button>
                   )}
                 </div>
@@ -1072,7 +1072,7 @@ export default function AdminNewProductPage() {
               <div className="p-4 sm:p-5 flex flex-col">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap overflow-hidden text-ellipsis">
                   <span className="text-[#E2C275]">{resolvedBrand || "Brand"}</span>
-                  <span className="text-zinc-600">•</span>
+                  <span className="text-zinc-600">â€¢</span>
                   <span className="text-zinc-400">{category || "Category"}</span>
                 </div>
                 <h3 className="mt-1.5 text-base font-semibold leading-[1.35] text-white min-h-[2.75rem]">
@@ -1094,7 +1094,7 @@ export default function AdminNewProductPage() {
             <button
               type="submit"
               disabled={submitting || removingBg}
-              className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 stroke-[2.5]" />}
               <span>{submitting ? "PUBLISHING TO VAULT..." : "Publish Supplement to Store"}</span>
@@ -1116,7 +1116,7 @@ export default function AdminNewProductPage() {
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#E2C275]">
-                  STEP {modalStep} OF 2 • VAULT RESTOCK
+                  STEP {modalStep} OF 2 â€¢ VAULT RESTOCK
                 </span>
                 <h3 className="text-lg font-black uppercase tracking-wide text-white font-heading">
                   {modalStep === 1 ? "Confirm Stock Addition" : "Confirm Price & Photo Update"}
@@ -1175,16 +1175,16 @@ export default function AdminNewProductPage() {
                   <button
                     type="button"
                     onClick={() => setRestockModalOpen(false)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-lironfit-dark cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => setModalStep(2)}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-gold cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase btn-lironfit-gold cursor-pointer"
                   >
-                    Yes, Add Stock →
+                    Yes, Add Stock â†’
                   </button>
                 </div>
               </div>
@@ -1232,7 +1232,7 @@ export default function AdminNewProductPage() {
                     type="button"
                     disabled={restocking}
                     onClick={() => handleConfirmRestock(false)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-dark cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase btn-lironfit-dark cursor-pointer disabled:opacity-50"
                   >
                     {restocking ? "Updating..." : "Update Stock Only (Keep Old Prices)"}
                   </button>
@@ -1240,7 +1240,7 @@ export default function AdminNewProductPage() {
                     type="button"
                     disabled={restocking}
                     onClick={() => handleConfirmRestock(true)}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase btn-aurafit-gold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase btn-lironfit-gold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {restocking && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>Update Stock &amp; New Prices</span>

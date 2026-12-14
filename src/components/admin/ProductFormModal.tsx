@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useRef } from "react";
 import {
@@ -205,7 +205,7 @@ export default function ProductFormModal({
 
   const resolvedBrand =
     brandSelect === "Custom Brand"
-      ? customBrand.trim() || "AuraFit Import"
+      ? customBrand.trim() || "LironFit Import"
       : brandSelect;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -244,7 +244,7 @@ export default function ProductFormModal({
       discountType,
       discountValue,
       weight: weight.trim() || "5.0 lbs",
-      weightOrServings: `${weight.trim()}${servingsCount.trim() ? ` · ${servingsCount.trim()}` : ""}`,
+      weightOrServings: `${weight.trim()}${servingsCount.trim() ? ` Â· ${servingsCount.trim()}` : ""}`,
       servingsCount: servingsCount.trim(),
       flavors: flavors.length > 0 ? flavors : ["Unflavored"],
       inStock: stockCount > 0,
@@ -335,7 +335,7 @@ export default function ProductFormModal({
                 Drop supplement photos here or click to upload
               </p>
               <p className="text-[11px] text-zinc-400 mt-0.5">
-                PNG, JPG, WEBP · Up to 4 gallery images
+                PNG, JPG, WEBP Â· Up to 4 gallery images
               </p>
             </div>
 
@@ -355,7 +355,7 @@ export default function ProductFormModal({
                 type="button"
                 data-no-glint
                 onClick={handleAddImageUrl}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold btn-aurafit-dark cursor-pointer"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold btn-lironfit-dark cursor-pointer"
               >
                 Add URL
               </button>
@@ -537,7 +537,7 @@ export default function ProductFormModal({
                 type="button"
                 data-no-glint
                 onClick={handleAddFlavor}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold btn-aurafit-dark inline-flex items-center gap-1 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold btn-lironfit-dark inline-flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>
@@ -677,7 +677,7 @@ export default function ProductFormModal({
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase text-[#E2C275]">
                 <span>{resolvedBrand}</span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span className="text-zinc-400">{category}</span>
                 <ShieldCheck className="w-3 h-3 text-[#E2C275] ml-auto" />
               </div>
@@ -695,7 +695,7 @@ export default function ProductFormModal({
                   false
                 )}{" "}
                 <span className="text-zinc-400 font-normal">
-                  · 3 ×{" "}
+                  Â· 3 Ã—{" "}
                   {formatLKR(
                     getKokoInstallment(
                       calculateProductPricing(
@@ -715,7 +715,7 @@ export default function ProductFormModal({
           {/* Submit */}
           <button
             type="submit"
-            className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2 cursor-pointer"
           >
             <Check className="w-4 h-4 stroke-[2.5]" />
             <span>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -47,7 +47,7 @@ export default function EditorialBanners() {
 
               <Link
                 href={banner.ctaLink}
-                className="inline-flex items-center gap-1.5 mt-3 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurafit-dark"
+                className="inline-flex items-center gap-1.5 mt-3 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider btn-lironfit-dark"
               >
                 <span>{banner.ctaText}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

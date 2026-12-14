@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 const MAX_DIMENSION = 1400;
 const JPEG_QUALITY = 0.85;
@@ -66,7 +66,7 @@ async function compressImageToBlob(file: File): Promise<Blob> {
  */
 export async function uploadImageFile(
   file: File,
-  folder = "aurafit"
+  folder = "lironfit"
 ): Promise<string> {
   const compressed = await compressImageToBlob(file);
   const uploadFile = new File(

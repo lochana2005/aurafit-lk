@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { X, RotateCcw, PackageSearch, Sparkles } from "lucide-react";
@@ -131,7 +131,7 @@ export default function ShopGrid({
           {hasPriceFilter && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-zinc-200 bg-[#1C1C22] border border-white/15">
               <span>
-                Rs. {filters.minPrice.toLocaleString("en-LK")} – Rs.{" "}
+                Rs. {filters.minPrice.toLocaleString("en-LK")} â€“ Rs.{" "}
                 {filters.maxPrice.toLocaleString("en-LK")}
               </span>
               <button
@@ -207,7 +207,7 @@ export default function ShopGrid({
           <button
             type="button"
             onClick={onClearAll}
-            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset All Filters</span>
@@ -239,14 +239,14 @@ export default function ShopGrid({
                 Unsure which stack fits your fitness goals?
               </h4>
               <p className="text-xs text-zinc-400">
-                Let AuraFit AI generate a customized nutrition plan for your training splits.
+                Let LironFit AI generate a customized nutrition plan for your training splits.
               </p>
             </div>
           </div>
 
           <a
             href="/ai-coach"
-            className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-sky-200 btn-aurafit-dark border-sky-400/30 shrink-0"
+            className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-sky-200 btn-lironfit-dark border-sky-400/30 shrink-0"
           >
             Launch AI Coach
           </a>

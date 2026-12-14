@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import {
@@ -71,7 +71,7 @@ export default function AdminCategoriesBrandsPage() {
       <div className="bg-[#111115] border border-white/10 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-widest text-[#E2C275]">
-            DYNAMIC TAXONOMY · ZERO PHOTO UPLOAD REQUIRED
+            DYNAMIC TAXONOMY Â· ZERO PHOTO UPLOAD REQUIRED
           </span>
           <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wide text-white font-heading mt-0.5">
             CATEGORIES &amp; BRANDS MANAGER
@@ -84,7 +84,7 @@ export default function AdminCategoriesBrandsPage() {
 
       {/* 2-Column Side-by-Side Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* LEFT CARD — Supplement Categories Manager */}
+        {/* LEFT CARD â€” Supplement Categories Manager */}
         <div className="bg-[#111115] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-2.5">
@@ -96,7 +96,7 @@ export default function AdminCategoriesBrandsPage() {
                   Supplement Categories
                 </h2>
                 <p className="text-xs text-zinc-400">
-                  {categories.filter((c) => c.isActive).length} active ·{" "}
+                  {categories.filter((c) => c.isActive).length} active Â·{" "}
                   {categories.length} total
                 </p>
               </div>
@@ -127,7 +127,7 @@ export default function AdminCategoriesBrandsPage() {
             </div>
             <button
               type="submit"
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>ADD CATEGORY</span>
@@ -169,7 +169,7 @@ export default function AdminCategoriesBrandsPage() {
                           type="button"
                           data-no-glint
                           onClick={() => setEditingCatId(null)}
-                          className="px-3 py-1.5 rounded-lg text-xs btn-aurafit-dark cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs btn-lironfit-dark cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -184,7 +184,7 @@ export default function AdminCategoriesBrandsPage() {
                             }
                             setEditingCatId(null);
                           }}
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold btn-aurafit-gold inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold btn-lironfit-gold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Save</span>
@@ -300,7 +300,7 @@ export default function AdminCategoriesBrandsPage() {
           </div>
         </div>
 
-        {/* RIGHT CARD — Official Supplement Brands Manager */}
+        {/* RIGHT CARD â€” Official Supplement Brands Manager */}
         <div className="bg-[#111115] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-2.5">
@@ -312,7 +312,7 @@ export default function AdminCategoriesBrandsPage() {
                   Official Supplement Brands
                 </h2>
                 <p className="text-xs text-zinc-400">
-                  {brands.filter((b) => b.isActive).length} active ·{" "}
+                  {brands.filter((b) => b.isActive).length} active Â·{" "}
                   {brands.length} total
                 </p>
               </div>
@@ -348,7 +348,7 @@ export default function AdminCategoriesBrandsPage() {
             </div>
             <button
               type="submit"
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>ADD BRAND</span>
@@ -390,7 +390,7 @@ export default function AdminCategoriesBrandsPage() {
                           type="button"
                           data-no-glint
                           onClick={() => setEditingBrandId(null)}
-                          className="px-3 py-1.5 rounded-lg text-xs btn-aurafit-dark cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs btn-lironfit-dark cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -405,7 +405,7 @@ export default function AdminCategoriesBrandsPage() {
                             }
                             setEditingBrandId(null);
                           }}
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold btn-aurafit-gold inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold btn-lironfit-gold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Save</span>

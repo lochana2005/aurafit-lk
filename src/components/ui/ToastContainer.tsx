@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -152,7 +152,7 @@ function ToastCard({
         <div
           className={`h-full w-full origin-left ${style.progress}`}
           style={{
-            animation: `aurafit-toast-shrink ${duration}ms linear forwards`,
+            animation: `lironfit-toast-shrink ${duration}ms linear forwards`,
             animationPlayState: isPaused ? "paused" : "running",
           }}
         />

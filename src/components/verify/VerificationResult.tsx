@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -70,7 +70,7 @@ export default function VerificationResult({
             </div>
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-950/80 border border-red-500/40 text-[10px] font-bold uppercase tracking-wider text-red-300 font-heading mb-1">
-                <span>SECURITY ALERT · NOT VERIFIED</span>
+                <span>SECURITY ALERT Â· NOT VERIFIED</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-white font-heading">
                 Batch Code Not Found in Registry
@@ -96,7 +96,7 @@ export default function VerificationResult({
         {/* Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <a
-            href="https://wa.me/94771234567?text=Hi%20AuraFit%2C%20I%20have%20an%20unverified%20batch%20code%20I%20would%20like%20to%20report"
+            href="https://wa.me/94771234567?text=Hi%20LironFit%2C%20I%20have%20an%20unverified%20batch%20code%20I%20would%20like%20to%20report"
             target="_blank"
             rel="noopener noreferrer"
             className="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase font-heading tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-lg"
@@ -136,7 +136,7 @@ export default function VerificationResult({
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-[10px] font-bold uppercase tracking-wider text-emerald-300 font-heading mb-1">
                 <Check className="w-3 h-3 stroke-[3]" />
-                <span>100% AUTHENTICITY CONFIRMED · DIRECT IMPORT</span>
+                <span>100% AUTHENTICITY CONFIRMED Â· DIRECT IMPORT</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-white font-heading">
                 Manufacturer Verified Genuine Tub
@@ -170,7 +170,7 @@ export default function VerificationResult({
 
             <div className="space-y-1 min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#E2C275] font-heading block">
-                {record.product.brand} · Direct Import
+                {record.product.brand} Â· Direct Import
               </span>
               <Link
                 href={`/shop/${record.product.slug}`}
@@ -180,7 +180,7 @@ export default function VerificationResult({
               </Link>
               <div className="flex items-center gap-2 text-xs text-zinc-400">
                 <span>{record.product.weightOrServings}</span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span className="text-sky-300 font-mono font-semibold">
                   {record.lotNumber}
                 </span>

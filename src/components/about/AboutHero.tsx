@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -21,7 +21,7 @@ const METRICS = [
   },
   {
     icon: Truck,
-    value: "24–48H",
+    value: "24â€“48H",
     label: "Islandwide Delivery",
     sub: "Same-day express inside Colombo",
     accent: "text-[#38BDF8]",
@@ -56,7 +56,7 @@ export default function AboutHero() {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#16161C] border border-[#E2C275]/30">
             <span className="w-1.5 h-1.5 rounded-full bg-[#E2C275]" />
             <span className="text-xs font-bold uppercase tracking-widest text-[#E2C275]">
-              OUR STORY · SRI LANKA&apos;S AUTHENTIC SUPPLEMENT VAULT
+              OUR STORY Â· SRI LANKA&apos;S AUTHENTIC SUPPLEMENT VAULT
             </span>
           </div>
 
@@ -68,7 +68,7 @@ export default function AboutHero() {
           </h1>
 
           <p className="text-zinc-300 text-base sm:text-lg leading-relaxed max-w-3xl font-normal">
-            AuraFit.lk was founded with a single non-negotiable mission: to eradicate counterfeit and heat-damaged supplements from Sri Lanka&apos;s fitness ecosystem. Every tub, capsule, and formula in our vault is air-freighted directly from authorized USA and UK manufacturers, stored in climate-controlled facilities, and sealed with a verifiable holographic batch QR code.
+            LironFit.lk was founded with a single non-negotiable mission: to eradicate counterfeit and heat-damaged supplements from Sri Lanka&apos;s fitness ecosystem. Every tub, capsule, and formula in our vault is air-freighted directly from authorized USA and UK manufacturers, stored in climate-controlled facilities, and sealed with a verifiable holographic batch QR code.
           </p>
         </div>
 

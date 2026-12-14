@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -109,7 +109,7 @@ function SupplementClusterSVG({ item }: { item: CategoryItem }) {
         <path d="M5 52 L87 52 L86 118 L6 118 Z" fill="#0D0D12" stroke={item.color} strokeWidth="1.2" strokeOpacity="0.7" />
         <rect x="5" y="52" width="82" height="4" fill={item.color} />
         <rect x="5" y="114" width="82" height="4" fill={item.color} />
-        <text x="46" y="74" textAnchor="middle" fill="white" fontFamily="sans-serif" fontWeight="900" fontSize="8.5" letterSpacing="1.5">AURAFIT</text>
+        <text x="46" y="74" textAnchor="middle" fill="white" fontFamily="sans-serif" fontWeight="900" fontSize="8.5" letterSpacing="1.5">LIRONFIT</text>
         <text x="46" y="90" textAnchor="middle" fill={item.color} fontFamily="sans-serif" fontWeight="900" fontSize="10" letterSpacing="1">{item.name.toUpperCase()}</text>
         <text x="46" y="104" textAnchor="middle" fill="#A1A1AA" fontFamily="sans-serif" fontWeight="700" fontSize="6.5" letterSpacing="1.5">{item.subBadge}</text>
       </g>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { MOCK_PRODUCTS, Product, ProductCategory, FitnessGoal } from "@/data/mockProducts";
@@ -296,17 +296,17 @@ interface AdminContextType {
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
 export const ADMIN_KEYS = {
-  AUTH: "aurafit_admin_auth",
-  PRODUCTS: "aurafit_admin_products",
-  ORDERS: "aurafit_orders",
-  BATCHES: "aurafit_admin_batches",
-  MESSAGES: "aurafit_admin_messages",
-  CONTACT_TICKETS: "aurafit_contact_tickets",
-  CATEGORIES: "aurafit_admin_categories",
-  BRANDS: "aurafit_admin_brands",
-  COACHES: "aurafit_admin_coaches",
-  PROMO_CODES: "aurafit_admin_promos",
-  CASHBACK_PAYOUTS: "aurafit_admin_payouts",
+  AUTH: "lironfit_admin_auth",
+  PRODUCTS: "lironfit_admin_products",
+  ORDERS: "lironfit_orders",
+  BATCHES: "lironfit_admin_batches",
+  MESSAGES: "lironfit_admin_messages",
+  CONTACT_TICKETS: "lironfit_contact_tickets",
+  CATEGORIES: "lironfit_admin_categories",
+  BRANDS: "lironfit_admin_brands",
+  COACHES: "lironfit_admin_coaches",
+  PROMO_CODES: "lironfit_admin_promos",
+  CASHBACK_PAYOUTS: "lironfit_admin_payouts",
 };
 
 const toSlug = (val: string) =>
@@ -430,7 +430,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                email: "admin@aurafit.lk",
+                email: "admin@lironfit.lk",
                 password: "DEMO_QUICK_LOGIN",
                 mode: "admin",
               }),
@@ -593,10 +593,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
                 statusColor: o.orderStatus?.badgeColor,
                 courier: (o.courierName || "PromptX Courier") as CourierProvider,
                 waybillNumber: o.waybillNumber || "",
-                estimatedArrival: o.estimatedArrival || "Within 24–48 Hours",
+                estimatedArrival: o.estimatedArrival || "Within 24â€“48 Hours",
                 riderNotes: o.courierNotes || undefined,
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                itemsSummary: (o.items || []).map((it: any) => `${it.productName} × ${it.quantity}`).join(" + "),
+                itemsSummary: (o.items || []).map((it: any) => `${it.productName} Ã— ${it.quantity}`).join(" + "),
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 items: (o.items || []).map((it: any) => ({
                   id: it.id,
@@ -637,7 +637,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             setBatches(bList.map((b: any) => ({
               id: b.id,
               batchNumber: b.code,
-              brand: b.product?.brand?.name || "AuraFit Import",
+              brand: b.product?.brand?.name || "LironFit Import",
               productName: b.product ? `${b.product.name} (${b.product.weight})` : "Supplement Batch",
               lotNumber: b.lotNumber || `LOT# ${b.code}`,
               expiryDate: b.expiryDate || "2028",
@@ -752,12 +752,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     async (email: string, pin: string) => {
       const cleanEmail = email.trim().toLowerCase();
       const validLegacy = cleanEmail === "admin@gmail.com" && pin.trim() === "2026";
-      const validSeeded = cleanEmail === "admin@aurafit.lk" && (pin.trim() === "Admin@2026" || pin.trim() === "2026");
+      const validSeeded = cleanEmail === "admin@lironfit.lk" && (pin.trim() === "Admin@2026" || pin.trim() === "2026");
 
       if (validLegacy || validSeeded) {
         try {
           const loginEmail =
-            cleanEmail === "admin@gmail.com" ? "admin@aurafit.lk" : cleanEmail;
+            cleanEmail === "admin@gmail.com" ? "admin@lironfit.lk" : cleanEmail;
           await fetch("/api/auth/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -781,14 +781,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         showToast({
           type: "gold",
           title: "Admin Vault Unlocked",
-          subtitle: "Welcome to AuraFit.lk Command Center.",
+          subtitle: "Welcome to LironFit.lk Command Center.",
         });
         return true;
       }
       showToast({
         type: "error",
         title: "Invalid Admin Credentials",
-        subtitle: "Use admin@aurafit.lk / Admin@2026 or admin@gmail.com / PIN 2026.",
+        subtitle: "Use admin@lironfit.lk / Admin@2026 or admin@gmail.com / PIN 2026.",
       });
       return false;
     },
@@ -801,7 +801,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: "admin@aurafit.lk",
+          email: "admin@lironfit.lk",
           password: "DEMO_QUICK_LOGIN",
           mode: "admin",
         }),
@@ -818,7 +818,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     showToast({
       type: "gold",
       title: "Demo Admin Quick Login",
-      subtitle: "Authenticated as AuraFit Vault Administrator.",
+      subtitle: "Authenticated as LironFit Vault Administrator.",
     });
   }, [showToast]);
 

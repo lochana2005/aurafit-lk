@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
@@ -138,7 +138,7 @@ export default function AIChatWorkspace({
           {/* Active Chat Title & Status */}
           <div className="min-w-0 flex items-center gap-2.5">
             <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white font-heading truncate max-w-[200px] sm:max-w-xs md:max-w-md">
-              {session.title || "AuraFit AI Consultation"}
+              {session.title || "LironFit AI Consultation"}
             </h2>
             <span className="inline-flex items-center gap-1.5 text-[10px] text-sky-300 font-mono font-medium shrink-0 px-2 py-0.5 rounded-full bg-sky-950/60 border border-sky-400/30">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
@@ -191,7 +191,7 @@ export default function AIChatWorkspace({
 
             <div className="space-y-2">
               <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white font-heading">
-                AURAFIT AI{" "}
+                LIRONFIT AI{" "}
                 <span className="bg-gradient-to-r from-sky-400 via-[#E2C275] to-[#B08922] bg-clip-text text-transparent">
                   SPORTS NUTRITION
                 </span>

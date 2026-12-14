@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -23,7 +23,7 @@ function mapApiBatchToRecord(batch: any): BatchVerificationRecord {
           id: p.id,
           slug: p.slug,
           name: p.name,
-          brand: p.brand?.name || "AuraFit Import",
+          brand: p.brand?.name || "LironFit Import",
           category: p.category?.name || "Whey Protein",
           goal: p.trainingGoal || "Muscle Gain",
           price: p.cashPrice,
@@ -42,7 +42,7 @@ function mapApiBatchToRecord(batch: any): BatchVerificationRecord {
       : fallbackProd,
     manufacturer: batch.manufacturer || "Authorized Direct Manufacturer",
     countryOfOrigin: batch.countryOfOrigin || "United States of America",
-    clearanceDetails: batch.clearanceDetails || "Sri Lanka Customs · Colombo Port · Cleared",
+    clearanceDetails: batch.clearanceDetails || "Sri Lanka Customs Â· Colombo Port Â· Cleared",
     manufactureDate: batch.mfgDate || "August 2026",
     expiryDate: batch.expiryDate || "August 2028",
     lotNumber: batch.lotNumber || `LOT# ${batch.code}`,
@@ -52,9 +52,9 @@ function mapApiBatchToRecord(batch: any): BatchVerificationRecord {
     microbialStatus: batch.microbialStatus === "FAIL" ? "FAIL" : "PASS",
     sealStatus:
       batch.status?.code === "REVOKED"
-        ? "Holographic Seal REVOKED — Do Not Consume"
+        ? "Holographic Seal REVOKED â€” Do Not Consume"
         : "Tamper-Evident Holographic Seal Intact",
-    labName: batch.labName || "Eurofins Scientific & AuraFit QA Bio-Analytical Lab",
+    labName: batch.labName || "Eurofins Scientific & LironFit QA Bio-Analytical Lab",
     analystSignature: batch.analystSignature || "Dr. H. M. Wickramasinghe, Lead Biochemist",
     testDate: batch.testDate || "October 2026",
   };
@@ -90,7 +90,7 @@ function VerifyContent() {
             showToast({
               type: "error",
               title: "Batch Revoked",
-              subtitle: `Security notice: Batch ${clean} has been revoked in AuraFit Vault.`,
+              subtitle: `Security notice: Batch ${clean} has been revoked in LironFit Vault.`,
             });
             return;
           }
@@ -117,7 +117,7 @@ function VerifyContent() {
       });
 
       try {
-        const saved = localStorage.getItem("aurafit_verified_batches");
+        const saved = localStorage.getItem("lironfit_verified_batches");
         const parsed = saved ? JSON.parse(saved) : [];
         const newItem = {
           id: `v_${Date.now()}`,
@@ -125,9 +125,9 @@ function VerifyContent() {
           brand: found.product.brand,
           batchNumber: found.lotNumber,
           certificateRef: found.certificateRef,
-          labResult: `${found.proteinAssay.split("(")[0].trim()} • Zero Heavy Metals Detected`,
+          labResult: `${found.proteinAssay.split("(")[0].trim()} â€¢ Zero Heavy Metals Detected`,
           verificationDate: "Just now",
-          verifiedBy: "AuraFit Importer Assay Lab",
+          verifiedBy: "LironFit Importer Assay Lab",
         };
         const updated = [
           newItem,
@@ -136,7 +136,7 @@ function VerifyContent() {
             (item: any) => item.certificateRef !== found?.certificateRef
           ),
         ];
-        localStorage.setItem("aurafit_verified_batches", JSON.stringify(updated));
+        localStorage.setItem("lironfit_verified_batches", JSON.stringify(updated));
       } catch (e) {
         console.error("Failed to save verified batch", e);
       }
@@ -145,7 +145,7 @@ function VerifyContent() {
       showToast({
         type: "error",
         title: "Batch Code Not Found",
-        subtitle: `No official AuraFit lab record matched ${clean}.`,
+        subtitle: `No official LironFit lab record matched ${clean}.`,
       });
     }
   };
@@ -182,7 +182,7 @@ function VerifyContent() {
         <div className="text-center space-y-3 max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-950/50 border border-sky-400/35 text-xs font-semibold text-sky-300 font-heading uppercase tracking-wider">
             <QrCode className="w-3.5 h-3.5 text-sky-400" />
-            <span>Authenticity Vault · Lab Verified</span>
+            <span>Authenticity Vault Â· Lab Verified</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white font-heading">
@@ -193,7 +193,7 @@ function VerifyContent() {
           </h1>
 
           <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-            Every genuine tub imported by AuraFit.lk carries a unique tamper-evident holographic QR
+            Every genuine tub imported by LironFit.lk carries a unique tamper-evident holographic QR
             seal linked to Sri Lanka Customs clearances and manufacturer laboratory assay certificates.
           </p>
         </div>

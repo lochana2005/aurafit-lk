@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useRef } from "react";
 import {
@@ -84,7 +84,7 @@ export default function AdminCategoriesPage() {
 
     setUploadingImage(true);
     try {
-      const url = await uploadImageFile(file, "aurafit/categories");
+      const url = await uploadImageFile(file, "lironfit/categories");
       setImage(url);
       showToast({
         type: "gold",
@@ -175,7 +175,7 @@ export default function AdminCategoriesPage() {
       const processed = new File([normalizedBlob], "category-nobg.png", {
         type: "image/png",
       });
-      const url = await uploadImageFile(processed, "aurafit/categories");
+      const url = await uploadImageFile(processed, "lironfit/categories");
       setImage(url);
       showToast({
         type: "gold",
@@ -327,7 +327,7 @@ export default function AdminCategoriesPage() {
                       <span>Removing BG...</span>
                     </>
                   ) : (
-                    <span>✂️ Remove BG (Free AI)</span>
+                    <span>âœ‚ï¸ Remove BG (Free AI)</span>
                   )}
                 </button>
               )}
@@ -431,7 +431,7 @@ export default function AdminCategoriesPage() {
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2 cursor-pointer"
           >
             {editingId ? (
               <>

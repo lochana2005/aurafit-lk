@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { MOCK_PRODUCTS, Product, ProductCategory, FitnessGoal } from "@/data/moc
 
 const BASE_FILTER_TABS: string[] = ["ALL","WHEY PROTEIN","CREATINE","PRE WORKOUT","MASS GAINER"];
 
-// Map API product → storefront Product shape
+// Map API product â†’ storefront Product shape
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function apiToProduct(p: any): Product {
   return {
@@ -110,7 +110,7 @@ export default function TopPicksSection() {
                 type="button"
                 onClick={() => setSelectedCategory(tab)}
                 className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 select-none cursor-pointer ${
-                  isActive ? "btn-aurafit-gold" : "btn-aurafit-dark text-[#A1A1AA]"
+                  isActive ? "btn-lironfit-gold" : "btn-lironfit-dark text-[#A1A1AA]"
                 }`}
               >
                 {tab}
@@ -141,7 +141,7 @@ export default function TopPicksSection() {
       <div className="mt-12 text-center">
         <Link
           href="/shop"
-          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurafit-dark shadow-md"
+          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider btn-lironfit-dark shadow-md"
         >
           <span>Explore Entire Supplement Catalog (200+ Products)</span>
           <ArrowRight className="w-4 h-4 text-[#E2C275]" />

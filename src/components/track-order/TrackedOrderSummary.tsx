@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -66,7 +66,7 @@ export default function TrackedOrderSummary({ order }: TrackedOrderSummaryProps)
                     {item.product.name}
                   </Link>
                   <div className="text-[11px] text-zinc-400 truncate">
-                    {item.flavorOrVariant} · Qty: {item.quantity}
+                    {item.flavorOrVariant} Â· Qty: {item.quantity}
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-[#E2C275] font-sans">
@@ -148,7 +148,7 @@ export default function TrackedOrderSummary({ order }: TrackedOrderSummaryProps)
         </p>
 
         <a
-          href={`https://wa.me/94771234567?text=Hi%20AuraFit%20Dispatch%2C%20I%20need%20assistance%20with%20Order%20${order.orderId}`}
+          href={`https://wa.me/94771234567?text=Hi%20LironFit%20Dispatch%2C%20I%20need%20assistance%20with%20Order%20${order.orderId}`}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full py-2.5 px-4 rounded-xl bg-[#141A22] hover:bg-[#1E2632] border border-sky-400/30 text-sky-300 hover:text-white font-heading uppercase text-xs tracking-wider font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"

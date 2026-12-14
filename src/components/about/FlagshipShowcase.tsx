@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -44,7 +44,7 @@ export default function FlagshipShowcase() {
                     <span>Store Hours</span>
                   </div>
                   <p className="text-sm text-zinc-200 font-medium">
-                    Mon – Sun · 9:00 AM – 8:30 PM
+                    Mon â€“ Sun Â· 9:00 AM â€“ 8:30 PM
                   </p>
                 </div>
 
@@ -79,7 +79,7 @@ export default function FlagshipShowcase() {
               <div className="space-y-3 pt-2">
                 <Link
                   href="/shop"
-                  className="w-full py-3.5 px-5 rounded-xl text-sm font-bold uppercase tracking-wider btn-aurafit-gold flex items-center justify-center gap-2"
+                  className="w-full py-3.5 px-5 rounded-xl text-sm font-bold uppercase tracking-wider btn-lironfit-gold flex items-center justify-center gap-2"
                 >
                   <span>Explore Supplement Vault</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.3]" />
@@ -87,7 +87,7 @@ export default function FlagshipShowcase() {
 
                 <Link
                   href="/verify"
-                  className="w-full py-3.5 px-5 rounded-xl text-sm font-bold uppercase tracking-wider text-sky-200 btn-aurafit-dark border-sky-400/30 flex items-center justify-center gap-2"
+                  className="w-full py-3.5 px-5 rounded-xl text-sm font-bold uppercase tracking-wider text-sky-200 btn-lironfit-dark border-sky-400/30 flex items-center justify-center gap-2"
                 >
                   <QrCode className="w-4 h-4 text-[#38BDF8]" />
                   <span>Verify Product Batch</span>

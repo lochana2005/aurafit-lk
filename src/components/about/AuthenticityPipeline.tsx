@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -10,7 +10,7 @@ const PIPELINE_STEPS = [
     icon: Plane,
     title: "Direct USA & UK Manufacturer Sourcing",
     description:
-      "We procure directly from authorized brand headquarters and official master distributors in the United States and United Kingdom—never through unverified regional resellers.",
+      "We procure directly from authorized brand headquarters and official master distributors in the United States and United Kingdomâ€”never through unverified regional resellers.",
     accentBorder: "border-[#E2C275]/25 hover:border-[#E2C275]/55",
     iconStyle: "text-[#E2C275] bg-[#E2C275]/10 border-[#E2C275]/25",
   },
@@ -19,7 +19,7 @@ const PIPELINE_STEPS = [
     icon: ThermometerSnowflake,
     title: "Climate-Controlled Vault Storage",
     description:
-      "Sri Lanka's tropical humidity degrades amino acids, creatine, and whey isolates. Our Colombo vault maintains strict 20°C–22°C temperature and humidity control 24/7.",
+      "Sri Lanka's tropical humidity degrades amino acids, creatine, and whey isolates. Our Colombo vault maintains strict 20Â°Câ€“22Â°C temperature and humidity control 24/7.",
     accentBorder: "border-white/10 hover:border-[#E2C275]/45",
     iconStyle: "text-[#E2C275] bg-[#E2C275]/10 border-[#E2C275]/25",
   },
@@ -28,7 +28,7 @@ const PIPELINE_STEPS = [
     icon: QrCode,
     title: "Tamper-Evident Holographic QR Batch Seals",
     description:
-      "Before dispatch, every container receives a unique serialized AuraFit hologram seal linked to its manufacturer Certificate of Analysis (COA) and import batch record.",
+      "Before dispatch, every container receives a unique serialized LironFit hologram seal linked to its manufacturer Certificate of Analysis (COA) and import batch record.",
     accentBorder: "border-sky-400/25 hover:border-sky-400/60",
     iconStyle: "text-[#38BDF8] bg-sky-400/10 border-sky-400/25",
     cta: true,

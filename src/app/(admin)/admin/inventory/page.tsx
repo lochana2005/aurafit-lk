@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -92,7 +92,7 @@ export default function AdminInventoryPage() {
     <div className="-m-4 sm:-m-6 lg:-m-8 h-[calc(100vh-4rem)] flex flex-col overflow-hidden px-4 sm:px-6 py-4 gap-4 bg-[#09090B]">
       {/* Fixed Sleek Inventory Command Deck */}
       <div className="shrink-0 rounded-xl border border-white/[0.08] bg-[#0e0e12] overflow-hidden">
-        {/* Top Row — Compact 4-Column KPI Strip */}
+        {/* Top Row â€” Compact 4-Column KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
           {/* 1. Total Retail Stock Value + Cost & Est. Profit */}
           <div className="px-5 py-3.5 relative border-t-2 border-t-[#d4af37]/80 lg:border-t-0 lg:border-l-2 lg:border-l-[#d4af37]/80">
@@ -140,7 +140,7 @@ export default function AdminInventoryPage() {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                LOW-STOCK SKUS (≤ 5)
+                LOW-STOCK SKUS (â‰¤ 5)
               </span>
               <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             </div>
@@ -171,7 +171,7 @@ export default function AdminInventoryPage() {
           </button>
         </div>
 
-        {/* Bottom Row — Integrated Filter & Search Bar */}
+        {/* Bottom Row â€” Integrated Filter & Search Bar */}
         <div className="px-4 py-3 bg-[#131318] border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -187,7 +187,7 @@ export default function AdminInventoryPage() {
                 type="button"
                 onClick={() => setTab(t)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer ${
-                  tab === t ? "btn-aurafit-gold" : "btn-aurafit-dark"
+                  tab === t ? "btn-lironfit-gold" : "btn-lironfit-dark"
                 }`}
               >
                 <span>{t}</span>
@@ -281,7 +281,7 @@ export default function AdminInventoryPage() {
                       </div>
 
                       <div className="font-mono text-xs text-[#38BDF8] whitespace-nowrap pr-4">
-                        {p.batchCode || "—"}
+                        {p.batchCode || "â€”"}
                       </div>
 
                       <div className="font-mono text-xs text-zinc-400 whitespace-nowrap pr-4">
@@ -371,7 +371,7 @@ export default function AdminInventoryPage() {
                               setCustomQty(20);
                               setBatchUnitCost(p.costPrice || 0);
                             }}
-                            className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
                           >
                             RESTOCK
                           </button>
@@ -478,7 +478,7 @@ export default function AdminInventoryPage() {
                         >
                           <span className="truncate pr-2">{h.note}</span>
                           <span className="font-mono text-[#E2C275] shrink-0">
-                            {h.delta >= 0 ? `+${h.delta}` : h.delta} ·{" "}
+                            {h.delta >= 0 ? `+${h.delta}` : h.delta} Â·{" "}
                             {h.timestamp}
                           </span>
                         </div>
@@ -489,7 +489,7 @@ export default function AdminInventoryPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurafit-gold cursor-pointer"
+                className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-lironfit-gold cursor-pointer"
               >
                 Confirm Stock-In (+{customQty})
               </button>

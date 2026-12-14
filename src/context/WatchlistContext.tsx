@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { Product } from "@/data/mockProducts";
@@ -18,7 +18,7 @@ interface WatchlistContextType {
 }
 
 const WatchlistContext = createContext<WatchlistContextType | undefined>(undefined);
-const WATCHLIST_STORAGE_KEY = "aurafit_watchlist";
+const WATCHLIST_STORAGE_KEY = "lironfit_watchlist";
 
 export function WatchlistProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
@@ -108,7 +108,7 @@ export function WatchlistProvider({ children }: { children: React.ReactNode }) {
           type: "gold",
           title: "Saved to Watchlist",
           subtitle: `${product.name} added to your saved stack.`,
-          actionLabel: "VIEW WATCHLIST →",
+          actionLabel: "VIEW WATCHLIST â†’",
           onAction: () => setIsWatchlistOpen(true),
         });
       }

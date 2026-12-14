@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { Search, RotateCw, Sparkles, Truck, Package, CheckCircle2 } from "lucide-react";
@@ -19,7 +19,7 @@ export default function TrackingSearchBox({
   const [recentOrders] = useState<Array<{ id: string; name: string }>>(() => {
     if (typeof window === "undefined") return [];
     try {
-      const saved = localStorage.getItem("aurafit_orders");
+      const saved = localStorage.getItem("lironfit_orders");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -63,7 +63,7 @@ export default function TrackingSearchBox({
           Live Dispatch Tracking Console
         </h2>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Enter your AuraFit order ID to inspect live courier movement, hub checkpoints, and delivery window.
+          Enter your LironFit order ID to inspect live courier movement, hub checkpoints, and delivery window.
         </p>
       </div>
 
