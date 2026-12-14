@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
@@ -25,9 +25,10 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get("redirect");
+  const errorParam = searchParams.get("error");
   const safeRedirect =
     redirectParam && redirectParam.startsWith("/") ? redirectParam : "/profile";
-  const { login, loginWithGoogle, isAuthenticated } = useAuth();
+  const { login, isAuthenticated } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,6 +42,14 @@ function LoginContent() {
       router.push(safeRedirect);
     }
   }, [isAuthenticated, router, safeRedirect]);
+
+  React.useEffect(() => {
+    if (errorParam === "google_not_configured") {
+      setError("Google Sign-In is not configured yet. Please use email and password.");
+    } else if (errorParam === "google_auth_failed") {
+      setError("Google sign-in failed. Please try again.");
+    }
+  }, [errorParam]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,21 +79,13 @@ function LoginContent() {
     }
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = () => {
     setError(null);
     setIsSubmitting(true);
-    try {
-      const ok = await loginWithGoogle();
-      if (ok) {
-        router.push(safeRedirect);
-      } else {
-        setError("Google sign in failed. Please try again.");
-        setIsSubmitting(false);
-      }
-    } catch {
-      setError("Google sign in failed. Please try again.");
-      setIsSubmitting(false);
-    }
+    const target = redirectParam
+      ? `/api/auth/google?redirect=${encodeURIComponent(safeRedirect)}`
+      : "/api/auth/google";
+    window.location.href = target;
   };
 
   const autofillDemo = () => {

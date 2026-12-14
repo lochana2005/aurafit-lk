@@ -103,7 +103,9 @@ model User {
   phone          String
   whatsapp       String?
   whatsappPromos Boolean   @default(true)
-  password       String
+  password       String?
+  googleId       String?   @unique
+  avatar         String?
   fitnessGoal String?   @default("Muscle Gain")
   roleId      String    @db.VarChar(32)
   statusId    String    @db.VarChar(32)

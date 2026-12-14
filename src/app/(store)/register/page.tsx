@@ -42,9 +42,10 @@ function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get("redirect");
+  const errorParam = searchParams.get("error");
   const safeRedirect =
     redirectParam && redirectParam.startsWith("/") ? redirectParam : "/profile";
-  const { register, loginWithGoogle, isAuthenticated } = useAuth();
+  const { register, isAuthenticated } = useAuth();
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -66,6 +67,14 @@ function RegisterContent() {
       router.push(safeRedirect);
     }
   }, [isAuthenticated, router, safeRedirect]);
+
+  React.useEffect(() => {
+    if (errorParam === "google_not_configured") {
+      setErrors({ form: "Google Sign-In is not configured yet. Please use email registration." });
+    } else if (errorParam === "google_auth_failed") {
+      setErrors({ form: "Google sign-in failed. Please try again." });
+    }
+  }, [errorParam]);
 
   const handleChange = (field: string, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -136,15 +145,12 @@ function RegisterContent() {
     }
   };
 
-  const handleGoogleSignUp = async () => {
+  const handleGoogleSignUp = () => {
     setIsSubmitting(true);
-    try {
-      await loginWithGoogle();
-      router.push(safeRedirect);
-    } catch {
-      setErrors({ form: "Google registration failed. Please try again." });
-      setIsSubmitting(false);
-    }
+    const target = redirectParam
+      ? `/api/auth/google?redirect=${encodeURIComponent(safeRedirect)}`
+      : "/api/auth/google";
+    window.location.href = target;
   };
 
   return (

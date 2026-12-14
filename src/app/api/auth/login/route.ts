@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   createSessionToken,
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
       user.role.code === "ADMIN" &&
       (password === "2026" || password === "DEMO_QUICK_LOGIN");
 
-    if (!isAdminPinBypass && !verifyPassword(password, user.password)) {
+    if (!isAdminPinBypass && (!user.password || !verifyPassword(password, user.password))) {
       return NextResponse.json(
         { error: "Invalid email or password" },
         { status: 401 }

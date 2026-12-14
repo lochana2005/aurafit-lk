@@ -160,7 +160,7 @@ export default function Navbar() {
         {/* 2. CURVED MAIN NAVBAR */}
         <div className="w-full bg-[#09090B] rounded-t-[20px] sm:rounded-t-[28px] border-t border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.95)]">
           {/* Desktop Main Navbar (xl+) */}
-          <div className="hidden xl:flex max-w-7xl mx-auto px-6 lg:px-8 items-center justify-between h-20 gap-4">
+          <div className="hidden xl:flex items-center justify-between w-full max-w-[1440px] mx-auto h-20 px-6 2xl:px-10 gap-6">
             {/* Left: Brand Logo */}
             <Link
               href="/"
@@ -170,12 +170,17 @@ export default function Navbar() {
               <img
                 src="/lironfit-logo.png"
                 alt="LironFit LK — Nutrition & Supplements"
-                className="h-22 sm:h-14 w-auto object-contain shrink-0"
+                className="h-12 sm:h-14 w-auto object-contain shrink-0"
               />
             </Link>
 
+            <span
+              aria-hidden="true"
+              className="h-7 w-px bg-gradient-to-b from-transparent via-white/15 to-transparent shrink-0"
+            />
+
             {/* Center: All 7 Desktop Links */}
-            <nav className="flex items-center gap-5 2xl:gap-7 text-xs font-semibold tracking-wider whitespace-nowrap">
+            <nav className="flex-1 flex items-center justify-center gap-5 2xl:gap-7 text-xs font-semibold tracking-wider whitespace-nowrap">
               {NAV_LINKS.map((link) => {
                 const isActive = pathname === link.href;
                 return (
@@ -202,7 +207,7 @@ export default function Navbar() {
             </nav>
 
             {/* Right: Search, Profile & Cart */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 2xl:gap-3 shrink-0">
               <form
                 onSubmit={handleSearchSubmit}
                 className="relative flex items-center w-48 2xl:w-60"
