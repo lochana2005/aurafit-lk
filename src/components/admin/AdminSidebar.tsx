@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
@@ -171,7 +171,7 @@ export default function AdminSidebar({
             <img
               src="/lironfit-logo.png"
               alt="LironFit LK — Nutrition & Supplements"
-              className="h-10 w-auto object-contain"
+              className="h-12 w-auto object-contain"
             />
             <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-[#E2C275]/15 border border-[#E2C275]/35 text-[9px] font-bold uppercase tracking-widest text-[#E2C275]">
               ADMIN VAULT

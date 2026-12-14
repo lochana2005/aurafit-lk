@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -80,7 +80,7 @@ export default function AuraVaultLoader({
 
 function VaultCore({ label }: { label: string }) {
   return (
-    <div className="relative flex flex-col items-center justify-center gap-6">
+    <div className="relative flex flex-col items-center justify-center gap-6 px-6">
       {/* Radial Champagne Gold Ambient Aura */}
       <div className="pointer-events-none absolute -inset-12 rounded-full bg-[radial-gradient(circle,rgba(226,194,117,0.16)_0%,rgba(56,189,248,0.05)_45%,transparent_72%)] blur-xl" />
 
@@ -171,7 +171,7 @@ function VaultCore({ label }: { label: string }) {
       <img
         src="/lironfit-logo.png"
         alt="LironFit LK — Nutrition & Supplements"
-        className="relative z-10 h-16 sm:h-20 w-auto object-contain drop-shadow-[0_0_16px_rgba(226,194,117,0.3)]"
+        className="relative z-10 h-14 sm:h-22 md:h-26 w-auto max-w-[78vw] object-contain mx-auto drop-shadow-[0_0_16px_rgba(226,194,117,0.3)]"
       />
 
       {/* Barlow Condensed Status Readout */}

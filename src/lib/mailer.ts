@@ -1,4 +1,6 @@
-import nodemailer from "nodemailer";
+import fs from "fs";
+import path from "path";
+import nodemailer, { type SendMailOptions as NodemailerSendMailOptions } from "nodemailer";
 import { prisma } from "@/lib/prisma";
 
 export const DEFAULT_SMTP_ID = "SMTP-DEFAULT";
@@ -14,6 +16,7 @@ export interface SendMailOptions {
   subject: string;
   html: string;
   text?: string;
+  attachments?: NodemailerSendMailOptions["attachments"];
 }
 
 export interface LironFitEmailParams {
@@ -103,12 +106,12 @@ export function renderLironFitEmail({
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td align="center" style="padding-bottom:32px;">
-                    <div>
+                    <div style="text-align:center; padding-bottom: 14px;">
                       <a href="${siteUrl}" style="text-decoration:none !important;border:0;display:inline-block;">
-                        <span style="font-family:'Plus Jakarta Sans','Montserrat','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;font-weight:900;letter-spacing:2.5px;color:#FFFFFF !important;text-decoration:none !important;">LIRONFIT</span><span style="font-family:'Plus Jakarta Sans','Montserrat','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;font-weight:900;letter-spacing:2.5px;color:#E2C275 !important;text-decoration:none !important;">.LK</span>
+                        <img src="cid:lironfit-logo" alt="LironFit LK — Nutrition & Supplements" style="height: 56px; width: auto; max-width: 240px; display: inline-block; border: 0;" />
                       </a>
                     </div>
-                    <div style="margin-top:12px;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#E2C275;">
+                    <div style="margin-top:4px;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#E2C275;">
                       ${escapeHtml(eyebrow)}
                     </div>
                   </td>
@@ -241,8 +244,24 @@ export async function getConfiguredMailer() {
 /**
  * Sends an email using the active database-stored SMTP settings.
  */
-export async function sendEmail({ to, subject, html, text }: SendMailOptions) {
+export async function sendEmail({ to, subject, html, text, attachments }: SendMailOptions) {
   const { transporter, from } = await getConfiguredMailer();
+  const logoPath = path.join(process.cwd(), "public", "lironfit-logo.png");
+  const mergedAttachments = Array.isArray(attachments) ? [...attachments] : [];
+
+  if (
+    html.includes("cid:lironfit-logo") &&
+    fs.existsSync(logoPath) &&
+    !mergedAttachments.some(
+      (a) => a && typeof a === "object" && "cid" in a && a.cid === "lironfit-logo"
+    )
+  ) {
+    mergedAttachments.push({
+      filename: "lironfit-logo.png",
+      path: logoPath,
+      cid: "lironfit-logo",
+    });
+  }
 
   return transporter.sendMail({
     from,
@@ -250,6 +269,7 @@ export async function sendEmail({ to, subject, html, text }: SendMailOptions) {
     subject,
     html,
     text,
+    attachments: mergedAttachments.length > 0 ? mergedAttachments : undefined,
   });
 }
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 
@@ -52,7 +52,7 @@ export default function VaultPreloader() {
         <img
           src="/lironfit-logo.png"
           alt="LironFit LK — Nutrition & Supplements"
-          className="h-16 sm:h-20 w-auto object-contain select-none"
+          className="h-14 sm:h-22 md:h-26 w-auto max-w-[78vw] object-contain mx-auto select-none"
         />
 
         <div className="w-48 h-[2px] bg-white/10 rounded-full overflow-hidden">

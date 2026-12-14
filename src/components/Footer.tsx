@@ -41,7 +41,7 @@ export default function Footer() {
             <img
               src="/lironfit-logo.png"
               alt="LironFit LK — Nutrition & Supplements"
-              className="h-11 sm:h-14 w-auto object-contain"
+              className="h-16 sm:h-20 w-auto object-contain"
             />
           </Link>
 

@@ -170,7 +170,7 @@ export default function Navbar() {
               <img
                 src="/lironfit-logo.png"
                 alt="LironFit LK — Nutrition & Supplements"
-                className="h-9 sm:h-11 w-auto object-contain shrink-0"
+                className="h-22 sm:h-14 w-auto object-contain shrink-0"
               />
             </Link>
 
@@ -265,15 +265,15 @@ export default function Navbar() {
           </div>
 
           {/* Mobile & Tablet Main Navbar (< xl) */}
-          <div className="flex xl:hidden items-center justify-between h-16 px-4">
+          <div className="flex xl:hidden items-center justify-between h-16 px-3 sm:px-4 gap-2">
             {/* Left Group: Menu Toggle + Brand Logo */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
                 aria-expanded={mobileMenuOpen}
-                className="w-10 h-10 rounded-xl bg-[#16161C] border border-white/12 flex items-center justify-center text-zinc-200 hover:border-[#E2C275] hover:text-[#E2C275] transition-colors cursor-pointer"
+                className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#16161C] border border-white/15 flex items-center justify-center text-white hover:border-[#E2C275] hover:text-[#E2C275] transition-colors cursor-pointer"
               >
                 {mobileMenuOpen ? (
                   <X className="w-5 h-5" />
@@ -290,19 +290,19 @@ export default function Navbar() {
                 <img
                   src="/lironfit-logo.png"
                   alt="LironFit LK — Nutrition & Supplements"
-                  className="h-9 sm:h-11 w-auto object-contain shrink-0"
+                  className="h-18 sm:h-11 md:h-13 w-auto max-w-[132px] sm:max-w-none object-contain shrink-0"
                 />
               </Link>
             </div>
 
             {/* Right Group: Search Toggle, Profile Avatar, Gold Cart */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileSearchOpen((prev) => !prev)}
                 aria-label="Toggle search bar"
                 aria-expanded={mobileSearchOpen}
-                className="w-10 h-10 rounded-full btn-lironfit-dark-circle bg-[#141418] flex items-center justify-center text-zinc-200 cursor-pointer"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full btn-lironfit-dark-circle bg-[#141418] flex items-center justify-center text-zinc-200 cursor-pointer"
               >
                 {mobileSearchOpen ? (
                   <X className="w-4 h-4" />
@@ -314,7 +314,7 @@ export default function Navbar() {
               <Link
                 href={isAuthActive ? "/profile" : "/login"}
                 aria-label={isAuthActive ? "User Profile" : "User Login"}
-                className={`w-9 h-9 rounded-full btn-lironfit-dark-circle flex items-center justify-center ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full btn-lironfit-dark-circle flex items-center justify-center ${
                   isAuthActive
                     ? "bg-[#141418] border-[#E2C275]/50 ring-1 ring-[#E2C275]/30 text-white"
                     : "text-zinc-200 bg-[#141418]"
@@ -332,7 +332,7 @@ export default function Navbar() {
               <Link
                 href="/profile?tab=watchlist"
                 aria-label="Saved Watchlist"
-                className="relative w-9 h-9 rounded-full btn-lironfit-dark-circle bg-[#141418] text-zinc-200 flex items-center justify-center cursor-pointer"
+                className="hidden sm:flex relative w-9 h-9 rounded-full btn-lironfit-dark-circle bg-[#141418] text-zinc-200 items-center justify-center cursor-pointer"
               >
                 <Heart className={`w-4 h-4 ${savedCount > 0 ? "text-[#E2C275] fill-[#E2C275]" : ""}`} />
                 {savedCount > 0 && (
@@ -346,7 +346,7 @@ export default function Navbar() {
                 type="button"
                 onClick={openCart}
                 aria-label="Shopping Cart"
-                className="w-10 h-10 rounded-full btn-lironfit-gold-circle flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full btn-lironfit-gold-circle flex items-center justify-center cursor-pointer"
               >
                 <ShoppingCart className="w-4.5 h-4.5 text-[#09090B] stroke-[2.3]" />
                 {cartCount > 0 && (
@@ -428,7 +428,7 @@ export default function Navbar() {
                     <img
                       src="/lironfit-logo.png"
                       alt="LironFit LK — Nutrition & Supplements"
-                      className="h-9 w-auto object-contain shrink-0"
+                      className="h-11 w-auto object-contain shrink-0"
                     />
                   </Link>
                   <span className="px-2 py-0.5 rounded-full bg-[#16161C] border border-[#E2C275]/30 text-[9px] font-bold uppercase tracking-wider text-[#E2C275]">
