@@ -1,4 +1,4 @@
-﻿import nodemailer from "nodemailer";
+import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
 
 export const DEFAULT_SMTP_ID = "SMTP-DEFAULT";
@@ -165,13 +165,13 @@ export function renderLironFitEmail({
                   <td align="center">
                     <div style="margin-bottom:12px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">
                       <a href="${siteUrl}/shop" style="color:#E2C275 !important;text-decoration:none !important;">SHOP VAULT</a>
-                      <span style="color:#52525B;padding:0 8px;">â€¢</span>
+                      <span style="color:#52525B;padding:0 8px;">•</span>
                       <a href="${siteUrl}/verify" style="color:#E2C275 !important;text-decoration:none !important;">VERIFY BATCH</a>
-                      <span style="color:#52525B;padding:0 8px;">â€¢</span>
+                      <span style="color:#52525B;padding:0 8px;">•</span>
                       <a href="${siteUrl}/track-order" style="color:#E2C275 !important;text-decoration:none !important;">TRACK ORDER</a>
                     </div>
                     <p style="margin:0;font-size:11px;line-height:1.65;color:#71717A;">
-                      100% Online Store â€¢ Islandwide Express Delivery across Sri Lanka â€¢ 100% Batch-Verified Authentic Nutrition
+                      100% Online Store • Islandwide Express Delivery across Sri Lanka • 100% Batch-Verified Authentic Nutrition
                     </p>
                   </td>
                 </tr>
@@ -298,7 +298,7 @@ export function buildTestEmailTemplate(recipientEmail: string): string {
   });
 
   return renderLironFitEmail({
-    eyebrow: "SYSTEM DIAGNOSTIC â€¢ SMTP RELAY",
+    eyebrow: "SYSTEM DIAGNOSTIC • SMTP RELAY",
     title: "LironFit.lk SMTP Verification",
     introText:
       "Your LironFit.lk MySQL-backed SMTP relay is configured and delivering emails properly.",
@@ -410,7 +410,7 @@ export async function sendLoginAlertEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: "LironFit.lk â€” New Vault Sign-In Detected",
+      subject: "LironFit.lk — New Vault Sign-In Detected",
       html,
       text: `New LironFit.lk sign-in detected for ${params.name} on ${deviceLabel} at ${timestamp} (Asia/Colombo). Reset password if needed: ${siteUrl}/forgot-password`,
     });
@@ -434,7 +434,7 @@ export async function sendOrderConfirmationEmail(params: {
       .map(
         (it) =>
           `<tr>
-            <td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;color:#F4F4F5;">${escapeHtml(it.productName)} Ã— ${it.quantity}</td>
+            <td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;color:#F4F4F5;">${escapeHtml(it.productName)} × ${it.quantity}</td>
             <td align="right" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;font-family:monospace;color:#E2C275;">Rs. ${(it.unitPrice * it.quantity).toLocaleString()}</td>
           </tr>`
       )
@@ -469,7 +469,7 @@ export async function sendOrderConfirmationEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: `LironFit.lk â€” Order ${params.orderNumber} Confirmed`,
+      subject: `LironFit.lk — Order ${params.orderNumber} Confirmed`,
       html,
       text: `Order ${params.orderNumber} confirmed! Total: Rs. ${params.totalAmount.toLocaleString()}. Track your order at ${siteUrl}/track-order?order=${params.orderNumber}`,
     });
@@ -536,8 +536,8 @@ export async function sendOrderStatusEmail(params: {
       (activeStep >= 3 ? "Islandwide Express Courier" : undefined);
 
     const html = renderLironFitEmail({
-      eyebrow: `ORDER UPDATE â€¢ ${params.statusLabel.toUpperCase()}`,
-      title: `Order ${params.orderNumber} â€” ${params.statusLabel}`,
+      eyebrow: `ORDER UPDATE • ${params.statusLabel.toUpperCase()}`,
+      title: `Order ${params.orderNumber} — ${params.statusLabel}`,
       recipientName: params.name,
       introText: stageMessage,
       bodyHtml: `${progressBarHtml}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B0B0E;border:1px solid rgba(255,255,255,0.07);border-radius:14px;">
@@ -578,7 +578,7 @@ export async function sendOrderStatusEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: `LironFit.lk â€” Order ${params.orderNumber}: ${params.statusLabel}`,
+      subject: `LironFit.lk — Order ${params.orderNumber}: ${params.statusLabel}`,
       html,
       text: `Order ${params.orderNumber} update: ${params.statusLabel}. ${stageMessage} Track at ${siteUrl}/track-order?order=${params.orderNumber}`,
     });
@@ -644,7 +644,7 @@ export async function sendOrderCancelledEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: `LironFit.lk â€” Order ${params.orderNumber} Cancelled`,
+      subject: `LironFit.lk — Order ${params.orderNumber} Cancelled`,
       html,
       text: `Your LironFit.lk order ${params.orderNumber} has been cancelled.${params.cancelReason ? ` Reason: ${params.cancelReason}` : ""} Visit ${siteUrl}/shop`,
     });
@@ -667,7 +667,7 @@ export async function sendAdminNewOrderEmail(params: {
   try {
     const siteUrl = getSiteUrl();
     const html = renderLironFitEmail({
-      eyebrow: "NEW ORDER ALERT â€¢ ADMIN VAULT",
+      eyebrow: "NEW ORDER ALERT • ADMIN VAULT",
       title: `New Order ${params.orderNumber}`,
       introText: `A new order (${params.orderNumber}) has been placed on LironFit.lk.`,
       bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B0B0E;border:1px solid rgba(255,255,255,0.07);border-radius:14px;">
@@ -705,7 +705,7 @@ export async function sendAdminNewOrderEmail(params: {
 
     await sendEmail({
       to: params.to,
-      subject: `[LironFit.lk] New Order ${params.orderNumber} â€” Rs. ${params.totalLkr.toLocaleString()}`,
+      subject: `[LironFit.lk] New Order ${params.orderNumber} — Rs. ${params.totalLkr.toLocaleString()}`,
       html,
       text: `New Order ${params.orderNumber} from ${params.customerName} (${params.customerPhone}). Total: Rs. ${params.totalLkr.toLocaleString()}. View at ${siteUrl}/admin/orders`,
     });

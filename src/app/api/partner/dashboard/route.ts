@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession, hashPassword, verifyPassword } from "@/lib/auth";
 import { parseJsonValue } from "@/lib/statusHelpers";
@@ -97,7 +97,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// PATCH /api/partner/dashboard â€” Update bank details, phone, gymOrBusiness, or password
+// PATCH /api/partner/dashboard — Update bank details, phone, gymOrBusiness, or password
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default function VerificationTrackingHub() {
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
       {/* Top 2-Column Interactive Tools Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left Card â€” Instant QR Batch Verifier */}
+        {/* Left Card — Instant QR Batch Verifier */}
         <div className="bg-[#111115] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E2C275]">
@@ -74,12 +74,12 @@ export default function VerificationTrackingHub() {
           </form>
         </div>
 
-        {/* Right Card â€” Live Order Tracker */}
+        {/* Right Card — Live Order Tracker */}
         <div className="bg-[#111115] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
               <Truck className="w-4 h-4 text-[#38BDF8]" />
-              <span>24â€“48H ISLANDWIDE EXPRESS</span>
+              <span>24–48H ISLANDWIDE EXPRESS</span>
             </div>
 
             <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">
@@ -137,7 +137,7 @@ export default function VerificationTrackingHub() {
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16161C] border border-white/10">
               <Clock className="w-3.5 h-3.5 text-[#E2C275]" />
-              <span>Daily 9:00 AM â€“ 8:30 PM</span>
+              <span>Daily 9:00 AM – 8:30 PM</span>
             </span>
             <a
               href="tel:+94771234567"

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useRef } from "react";
 import {
@@ -113,7 +113,7 @@ export default function PromotionComposerModal({
       const id = val.replace("offer:", "");
       const found = offers.find((o) => o.id === id);
       if (found) {
-        setSubject(`${found.badgeText} â€” ${found.headline}`);
+        setSubject(`${found.badgeText} — ${found.headline}`);
         setTagline("LIRONFIT.LK TIMED FLASH DEAL");
         setBadgeText(found.badgeText);
         setMessageBody(found.subtitle);
@@ -190,7 +190,7 @@ export default function PromotionComposerModal({
       recipientCount: targetCount,
       sentDate:
         status === "SENT"
-          ? "Nov 29, 2026 â€¢ Just Now"
+          ? "Nov 29, 2026 • Just Now"
           : status === "DRAFT"
           ? "Draft"
           : "Scheduled",

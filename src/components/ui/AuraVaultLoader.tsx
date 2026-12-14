@@ -154,7 +154,7 @@ function VaultCore({ label }: { label: string }) {
           </svg>
 
           <span className="relative z-10 font-heading text-xl font-extrabold tracking-widest text-[#E2C275]">
-            AF
+            LF
           </span>
 
           {/* Ice Cyan Laser Scanner Beam */}
@@ -166,6 +166,13 @@ function VaultCore({ label }: { label: string }) {
           />
         </div>
       </div>
+
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/lironfit-logo.png"
+        alt="LironFit LK — Nutrition & Supplements"
+        className="relative z-10 h-16 sm:h-20 w-auto object-contain drop-shadow-[0_0_16px_rgba(226,194,117,0.3)]"
+      />
 
       {/* Barlow Condensed Status Readout */}
       <motion.p

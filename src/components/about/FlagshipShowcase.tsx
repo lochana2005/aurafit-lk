@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -44,7 +44,7 @@ export default function FlagshipShowcase() {
                     <span>Store Hours</span>
                   </div>
                   <p className="text-sm text-zinc-200 font-medium">
-                    Mon â€“ Sun Â· 9:00 AM â€“ 8:30 PM
+                    Mon – Sun Â· 9:00 AM – 8:30 PM
                   </p>
                 </div>
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -21,7 +21,7 @@ const METRICS = [
   },
   {
     icon: Truck,
-    value: "24â€“48H",
+    value: "24–48H",
     label: "Islandwide Delivery",
     sub: "Same-day express inside Colombo",
     accent: "text-[#38BDF8]",

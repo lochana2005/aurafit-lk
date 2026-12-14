@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -131,7 +131,7 @@ export default function Navbar() {
             <div className="flex items-center gap-6 uppercase tracking-wider text-[12px]">
               <span className="flex items-center gap-1.5 font-bold">
                 <Truck className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>ISLANDWIDE EXPRESS DELIVERY (24â€“48H)</span>
+                <span>ISLANDWIDE EXPRESS DELIVERY (24{"\u2013"}48H)</span>
               </span>
               <span className="w-1 h-1 rounded-full bg-[#09090B]/40" />
               <span className="flex items-center gap-1.5 font-bold">
@@ -141,7 +141,7 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-1 px-2.5 py-0.5 rounded bg-[#09090B]/12 border border-[#09090B]/20 text-xs font-extrabold uppercase">
-              <span>ðŸ‡±ðŸ‡° LKR (RS.)</span>
+              <span>{"\uD83C\uDDF1\uD83C\uDDF0"} LKR (RS.)</span>
             </div>
           </div>
 
@@ -152,7 +152,7 @@ export default function Navbar() {
               <span className="truncate">100% AUTHENTIC QR VERIFIED</span>
             </span>
             <span className="px-2 py-0.5 rounded bg-[#09090B]/12 border border-[#09090B]/20 text-[10px] font-extrabold uppercase shrink-0">
-              ðŸ‡±ðŸ‡° LKR (RS.)
+              {"\uD83C\uDDF1\uD83C\uDDF0"} LKR (RS.)
             </span>
           </div>
         </div>
@@ -164,10 +164,14 @@ export default function Navbar() {
             {/* Left: Brand Logo */}
             <Link
               href="/"
-              className="flex items-baseline tracking-widest font-heading transition-opacity hover:opacity-90 shrink-0"
+              className="flex items-center transition-opacity hover:opacity-90 shrink-0"
             >
-              <span className="text-2xl font-black text-white">LIRONFIT</span>
-              <span className="text-2xl font-black text-[#E2C275] ml-0.5">.LK</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/lironfit-logo.png"
+                alt="LironFit LK — Nutrition & Supplements"
+                className="h-9 sm:h-11 w-auto object-contain shrink-0"
+              />
             </Link>
 
             {/* Center: All 7 Desktop Links */}
@@ -280,10 +284,14 @@ export default function Navbar() {
 
               <Link
                 href="/"
-                className="flex items-baseline tracking-tight font-heading text-lg sm:text-xl font-extrabold shrink-0"
+                className="flex items-center shrink-0"
               >
-                <span className="text-white">LIRONFIT</span>
-                <span className="text-[#E2C275] ml-0.5">.LK</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/lironfit-logo.png"
+                  alt="LironFit LK — Nutrition & Supplements"
+                  className="h-9 sm:h-11 w-auto object-contain shrink-0"
+                />
               </Link>
             </div>
 
@@ -414,10 +422,14 @@ export default function Navbar() {
                   <Link
                     href="/"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-baseline font-heading tracking-wider"
+                    className="flex items-center shrink-0"
                   >
-                    <span className="text-xl font-black text-white">LIRONFIT</span>
-                    <span className="text-xl font-black text-[#E2C275] ml-0.5">.LK</span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/lironfit-logo.png"
+                      alt="LironFit LK — Nutrition & Supplements"
+                      className="h-9 w-auto object-contain shrink-0"
+                    />
                   </Link>
                   <span className="px-2 py-0.5 rounded-full bg-[#16161C] border border-[#E2C275]/30 text-[9px] font-bold uppercase tracking-wider text-[#E2C275]">
                     AUTHENTIC VAULT
@@ -570,7 +582,7 @@ export default function Navbar() {
                 </a>
                 <div className="flex items-center gap-2 text-zinc-400">
                   <Truck className="w-3.5 h-3.5 text-[#E2C275] shrink-0" />
-                  <span>Islandwide 24â€“48H Express Delivery</span>
+                  <span>Islandwide 24{"\u2013"}48H Express Delivery</span>
                 </div>
                 <div className="flex items-center gap-2 text-zinc-400">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />

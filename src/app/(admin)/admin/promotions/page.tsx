@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -43,7 +43,7 @@ const INITIAL_CAMPAIGNS: EmailCampaign[] = [
     linkedOfferLabel: "FLASH20",
     audienceSegment: "All Customers",
     recipientCount: 142,
-    sentDate: "Nov 28, 2026 â€¢ 08:30 PM",
+    sentDate: "Nov 28, 2026 • 08:30 PM",
     openRatePercent: 68,
     clicksCount: 34,
     status: "SENT",
@@ -60,14 +60,14 @@ const INITIAL_CAMPAIGNS: EmailCampaign[] = [
     linkedOfferLabel: "LEAN MUSCLE STACK",
     audienceSegment: "VIP / Repeat Buyers",
     recipientCount: 58,
-    sentDate: "Nov 25, 2026 â€¢ 10:15 AM",
+    sentDate: "Nov 25, 2026 • 10:15 AM",
     openRatePercent: 74,
     clicksCount: 22,
     status: "SENT",
   },
   {
     id: "cmp_3",
-    subject: "December Mass Gainer Blitz â€” Save Rs. 4,500",
+    subject: "December Mass Gainer Blitz — Save Rs. 4,500",
     tagline: "UPCOMING VAULT LAUNCH",
     badgeText: "SAVE Rs. 4,500",
     messageBody:
@@ -77,7 +77,7 @@ const INITIAL_CAMPAIGNS: EmailCampaign[] = [
     linkedOfferLabel: "MASS4500",
     audienceSegment: "All Customers",
     recipientCount: 142,
-    sentDate: "Dec 05, 2026 â€¢ 09:00 AM",
+    sentDate: "Dec 05, 2026 • 09:00 AM",
     openRatePercent: 0,
     clicksCount: 0,
     status: "SCHEDULED",
@@ -311,7 +311,7 @@ export default function AdminPromotionsPage() {
                           {cmp.openRatePercent}% open Â· {cmp.clicksCount} clicks
                         </span>
                       ) : (
-                        <span className="text-zinc-500">â€”</span>
+                        <span className="text-zinc-500">—</span>
                       )}
                     </div>
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import { X, Check, Plus, Trash2, Trophy, Sparkles } from "lucide-react";
@@ -229,7 +229,7 @@ export default function PromoAffiliateModal({
               type="text"
               value={gymOrNotes}
               onChange={(e) => setGymOrNotes(e.target.value)}
-              placeholder="e.g. IronWorks Colombo 03 â€” Head Strength Coach"
+              placeholder="e.g. IronWorks Colombo 03 — Head Strength Coach"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#16161C] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E2C275]"
             />
           </div>

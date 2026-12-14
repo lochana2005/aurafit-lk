@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import { X, RotateCcw, PackageSearch, Sparkles } from "lucide-react";
@@ -131,7 +131,7 @@ export default function ShopGrid({
           {hasPriceFilter && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-zinc-200 bg-[#1C1C22] border border-white/15">
               <span>
-                Rs. {filters.minPrice.toLocaleString("en-LK")} â€“ Rs.{" "}
+                Rs. {filters.minPrice.toLocaleString("en-LK")} – Rs.{" "}
                 {filters.maxPrice.toLocaleString("en-LK")}
               </span>
               <button

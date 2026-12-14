@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo, useCallback, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -299,7 +299,7 @@ function PartnerDashboardInner() {
             clientName: o.customerName,
             supplementsOrdered: (o.items || [])
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              .map((it: any) => `${it.productName} Ã— ${it.quantity}`)
+              .map((it: any) => `${it.productName} × ${it.quantity}`)
               .join(" + "),
             orderTotalLkr: o.totalAmount,
             orderStatus:
@@ -394,9 +394,9 @@ function PartnerDashboardInner() {
       date: o.date,
       ref: o.orderId,
       type: "ORDER COMMISSION",
-      description: `Order #${o.orderId} â€¢ ${o.clientName} (${
+      description: `Order #${o.orderId} • ${o.clientName} (${
         profile.isLevelSystemEnabled
-          ? `LV ${profile.currentLevel} â€¢ ${profile.activeCashbackRate}%`
+          ? `LV ${profile.currentLevel} • ${profile.activeCashbackRate}%`
           : formatRate(profile.activeCashbackRate)
       })`,
       status: o.cashbackStatus,
@@ -409,7 +409,7 @@ function PartnerDashboardInner() {
       date: p.date,
       ref: p.payoutRef,
       type: "BANK PAYOUT",
-      description: `Bank Transfer to ${profile.bankDetails.bankName} â€¢â€¢â€¢â€¢ ${last4}`,
+      description: `Bank Transfer to ${profile.bankDetails.bankName} •••• ${last4}`,
       status: p.status === "PAID" ? "Paid Out" : "Requested",
       amountSigned: -p.amountLkr,
     }));
@@ -874,7 +874,7 @@ function PartnerDashboardInner() {
               {/* Hero VIP Promo Code & Share Card */}
               <section className="rounded-2xl border border-[#d4af37]/40 bg-gradient-to-r from-[#14120d] via-[#111116] to-[#0e0e12] p-4 sm:p-6 shadow-xl">
                 <div className="flex flex-col lg:flex-row lg:items-center gap-5 sm:gap-6">
-                  {/* Left Side â€” Oversized Promo Code Display */}
+                  {/* Left Side — Oversized Promo Code Display */}
                   <div className="flex-1 min-w-0 space-y-3">
                     <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
                       <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -902,7 +902,7 @@ function PartnerDashboardInner() {
                     </div>
                   </div>
 
-                  {/* Right Side â€” Share Kit & Quick Tools */}
+                  {/* Right Side — Share Kit & Quick Tools */}
                   <div className="flex-1 min-w-0 space-y-3 lg:border-l lg:border-white/[0.08] lg:pl-6">
                     <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                       Direct Referral Link &amp; Gym Share Kit
@@ -971,7 +971,7 @@ function PartnerDashboardInner() {
                 </div>
               </section>
 
-              {/* Row 1 â€” Code Usage & Conversion Metrics */}
+              {/* Row 1 — Code Usage & Conversion Metrics */}
               <section className="space-y-2.5">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Code Usage &amp; Client Conversion Analytics
@@ -1040,7 +1040,7 @@ function PartnerDashboardInner() {
                 </div>
               </section>
 
-              {/* Row 2 â€” Financial Balances */}
+              {/* Row 2 — Financial Balances */}
               <section className="space-y-2.5">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Financial Balances &amp; Payouts
@@ -1119,7 +1119,7 @@ function PartnerDashboardInner() {
                         VIP SALES MILESTONE TRACKER
                       </span>
                       <span className="px-2 py-0.5 rounded bg-[#d4af37]/15 text-[#d4af37] font-mono text-[10px] font-bold">
-                        LV {profile.currentLevel} â€¢{" "}
+                        LV {profile.currentLevel} •{" "}
                         {formatRate(profile.activeCashbackRate)}
                       </span>
                     </div>
@@ -1129,7 +1129,7 @@ function PartnerDashboardInner() {
                         <strong className="text-[#d4af37]">
                           {formatLKR(remainingLkr, false)}
                         </strong>{" "}
-                        more to unlock LV {nextTier.level} â€¢{" "}
+                        more to unlock LV {nextTier.level} •{" "}
                         {formatRate(nextTier.cashbackValue)}
                       </span>
                     )}
@@ -1161,7 +1161,7 @@ function PartnerDashboardInner() {
                           }`}
                         >
                           <span className="font-black">LV {tier.level}</span>
-                          <span>â€¢</span>
+                          <span>•</span>
                           <span>{formatRate(tier.cashbackValue)}</span>
                           <span className="opacity-75">
                             ({formatLKR(tier.salesTargetLkr, false)}+)
@@ -1200,7 +1200,7 @@ function PartnerDashboardInner() {
                           <span className="font-mono font-bold text-white">
                             {ord.orderId}
                           </span>
-                          <span className="text-zinc-500">â€¢</span>
+                          <span className="text-zinc-500">•</span>
                           <span className="font-semibold text-zinc-200 truncate">
                             {ord.clientName}
                           </span>
@@ -1383,7 +1383,7 @@ function PartnerDashboardInner() {
                 <div id="printable-statement" className="min-w-[820px]">
                   <div className="hidden print:block pb-4 mb-4 border-b-2 border-black">
                     <h2 className="text-xl font-black">
-                      LIRONFIT.LK â€” COACH EARNINGS &amp; PAYOUT STATEMENT
+                      LIRONFIT.LK — COACH EARNINGS &amp; PAYOUT STATEMENT
                     </h2>
                     <p className="text-xs">
                       Coach: {profile.name} ({profile.promoCode}) Â· Period:{" "}
@@ -1901,7 +1901,7 @@ function PartnerDashboardInner() {
                         type={showCurrentPw ? "text" : "password"}
                         value={currentPw}
                         onChange={(e) => setCurrentPw(e.target.value)}
-                        placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                        placeholder="••••••••"
                         className="w-full min-h-[44px] px-3.5 py-2.5 pr-11 rounded-lg bg-[#16161C] border border-white/10 text-white focus:outline-none focus:border-[#d4af37]"
                       />
                       <button
@@ -2082,7 +2082,7 @@ function PartnerDashboardInner() {
                   {profile.promoCode}
                 </div>
                 <div className="text-[10px] text-zinc-400 mt-1">
-                  {profile.gymName} â€¢ {profile.name}
+                  {profile.gymName} • {profile.name}
                 </div>
               </div>
             </div>

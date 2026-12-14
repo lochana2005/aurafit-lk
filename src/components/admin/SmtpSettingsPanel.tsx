@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -149,7 +149,7 @@ export default function SmtpSettingsPanel() {
       setConfigured(true);
       setForm((prev) => ({
         ...prev,
-        password: data.setting?.password ?? "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢",
+        password: data.setting?.password ?? "••••••••",
         hasPassword: true,
         updatedAt: data.setting?.updatedAt ?? new Date().toISOString(),
       }));

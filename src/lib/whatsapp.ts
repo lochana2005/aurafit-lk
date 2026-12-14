@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 
 export const DEFAULT_WHATSAPP_ID = "WHATSAPP-DEFAULT";
 
@@ -48,7 +48,7 @@ export function buildOrderPlacedWhatsApp(params: {
     `${siteUrl}/track-order?order=${encodeURIComponent(params.orderNumber)}`;
 
   return [
-    `*LIRONFIT.LK â€” ORDER CONFIRMED*`,
+    `*LIRONFIT.LK — ORDER CONFIRMED*`,
     ``,
     `Hello ${params.customerName},`,
     `Thank you for your order *${params.orderNumber}*!`,
@@ -74,7 +74,7 @@ export function buildOrderDispatchedWhatsApp(params: {
     `${siteUrl}/track-order?order=${encodeURIComponent(params.orderNumber)}`;
 
   return [
-    `*LIRONFIT.LK â€” ORDER DISPATCHED*`,
+    `*LIRONFIT.LK — ORDER DISPATCHED*`,
     ``,
     `Hello ${params.customerName},`,
     `Your order *${params.orderNumber}* is on the way via Islandwide Express Delivery!`,
@@ -93,7 +93,7 @@ export function buildOrderCancelledWhatsApp(params: {
 }): string {
   const siteUrl = getSiteUrl();
   return [
-    `*LIRONFIT.LK â€” ORDER CANCELLED*`,
+    `*LIRONFIT.LK — ORDER CANCELLED*`,
     ``,
     `Hello ${params.customerName},`,
     `Your order *${params.orderNumber}* has been cancelled.`,
@@ -118,7 +118,7 @@ export function buildAdminNewOrderWhatsApp(params: {
   const siteUrl = getSiteUrl();
   const adminUrl = params.adminOrdersUrl || `${siteUrl}/admin/orders`;
   return [
-    `*LIRONFIT.LK â€” NEW ORDER ALERT*`,
+    `*LIRONFIT.LK — NEW ORDER ALERT*`,
     ``,
     `*Order:* ${params.orderNumber}`,
     `*Customer:* ${params.customerName} (${params.customerPhone})`,
@@ -141,7 +141,7 @@ export function appendSupportFooter(
     message.trimEnd(),
     "",
     "â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€",
-    "âš ï¸ *Automated Alert â€” Do Not Reply:* Please do not send replies to this automated number.",
+    "âš ï¸ *Automated Alert — Do Not Reply:* Please do not send replies to this automated number.",
     `ðŸ’¬ *Need help or have a question?* Message our support team directly on WhatsApp: ${displaySupport}`,
   ].join("\n");
 }

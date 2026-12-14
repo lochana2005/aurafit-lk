@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -205,10 +205,10 @@ export default function SavedStacksTab({
                     </div>
                     <div className="text-right">
                       <span className="text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded">
-                        KOKO 3Ã—
+                        KOKO 3×
                       </span>
                       <div className="text-xs text-zinc-300 mt-0.5">
-                        3 Ã— {formatLKR(kokoInstallment, false)} ({formatLKR(kokoTotal, false)})
+                        3 × {formatLKR(kokoInstallment, false)} ({formatLKR(kokoTotal, false)})
                       </div>
                     </div>
                   </div>

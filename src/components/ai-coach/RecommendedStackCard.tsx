@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -219,9 +219,9 @@ export default function RecommendedStackCard({
             <span>
               or KOKO: <strong className="text-[#E2C275]">{formatLKR(totalKoko, false)}</strong>
             </span>
-            <span className="text-zinc-600">â€¢</span>
+            <span className="text-zinc-600">•</span>
             <span>
-              3 Ã— <strong className="text-white">{formatLKR(kokoInstallment, false)}</strong>
+              3 × <strong className="text-white">{formatLKR(kokoInstallment, false)}</strong>
             </span>
           </div>
         </div>

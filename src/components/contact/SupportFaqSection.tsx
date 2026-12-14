@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import { ChevronDown, HelpCircle, Truck, CreditCard, ShieldCheck, RotateCcw, MapPin, ThermometerSnowflake } from "lucide-react";
@@ -15,7 +15,7 @@ const FAQS: FAQItem[] = [
     id: "delivery",
     question: "How long does islandwide delivery take?",
     answer:
-      "Orders placed before 2:00 PM on weekdays are dispatched the same day. Deliveries within Colombo (01â€“15) and immediate Western Province suburbs arrive within 24 hours. For all outstation regions (Kandy, Galle, Kurunegala, Matara, Jaffna, etc.), express courier transit takes 24â€“48 hours. Live tracking is available via /track-order.",
+      "Orders placed before 2:00 PM on weekdays are dispatched the same day. Deliveries within Colombo (01–15) and immediate Western Province suburbs arrive within 24 hours. For all outstation regions (Kandy, Galle, Kurunegala, Matara, Jaffna, etc.), express courier transit takes 24–48 hours. Live tracking is available via /track-order.",
     icon: <Truck className="w-4 h-4 text-[#E2C275]" />,
   },
   {

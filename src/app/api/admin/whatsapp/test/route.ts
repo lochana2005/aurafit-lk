@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getServerSession } from "@/lib/auth";
 import { sendWhatsAppNotification } from "@/lib/whatsapp";
 
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
     const result = await sendWhatsAppNotification(
       targetPhone,
-      "*LIRONFIT.LK â€” TEST MESSAGE*\n\nYour WhatsApp API configuration is active and delivering messages properly.",
+      "*LIRONFIT.LK — TEST MESSAGE*\n\nYour WhatsApp API configuration is active and delivering messages properly.",
       "TEST"
     );
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -144,7 +144,7 @@ export default function OrdersTab() {
                     name: it.productName,
                     flavor: rawFlavor || "Standard",
                     weight: rawWeight,
-                    variant: parts.join(" â€¢ "),
+                    variant: parts.join(" • "),
                     quantity: it.quantity,
                     price: it.unitPrice,
                     batchCode: it.batchCode || undefined,
@@ -446,9 +446,9 @@ export default function OrdersTab() {
                           </p>
                           <div className="flex items-center gap-2 flex-wrap text-[11px] text-zinc-400">
                             <span>{item.variant}</span>
-                            <span>â€¢</span>
+                            <span>•</span>
                             <span className="font-mono text-zinc-300">
-                              Qty: {item.quantity} Ã— Rs.{" "}
+                              Qty: {item.quantity} × Rs.{" "}
                               {item.price.toLocaleString()}
                             </span>
                           </div>

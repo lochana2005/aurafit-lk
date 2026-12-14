@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -110,7 +110,7 @@ export default function WatchlistTab() {
                       {formatLKR(product.price, false)}
                     </span>
                     <span className="text-[11px] text-zinc-300">
-                      Â· KOKO 3Ã— {formatLKR(getKokoInstallment(product.price), false)}
+                      Â· KOKO 3× {formatLKR(getKokoInstallment(product.price), false)}
                     </span>
                   </div>
                 </div>

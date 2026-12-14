@@ -167,13 +167,13 @@ export default function AdminSidebar({
       <div className="shrink-0 p-4 pb-3 border-b border-white/[0.08] space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <div className="flex items-baseline font-heading tracking-wider">
-              <span className="text-xl font-black text-white">LIRONFIT</span>
-              <span className="text-xl font-black text-[#E2C275] ml-0.5">
-                .LK
-              </span>
-            </div>
-            <span className="inline-block mt-1 px-2 py-0.5 rounded bg-[#E2C275]/15 border border-[#E2C275]/35 text-[9px] font-bold uppercase tracking-widest text-[#E2C275]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/lironfit-logo.png"
+              alt="LironFit LK — Nutrition & Supplements"
+              className="h-10 w-auto object-contain"
+            />
+            <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-[#E2C275]/15 border border-[#E2C275]/35 text-[9px] font-bold uppercase tracking-widest text-[#E2C275]">
               ADMIN VAULT
             </span>
           </div>

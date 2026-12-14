@@ -1,9 +1,9 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "@/lib/auth";
 import { DEFAULT_SMTP_ID } from "@/lib/mailer";
 
-const MASKED_PASSWORD = "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢";
+const MASKED_PASSWORD = "••••••••";
 
 function serializeSmtpSetting(setting: {
   id: string;

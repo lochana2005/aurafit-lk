@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import {
@@ -70,7 +70,7 @@ export default function ContactChannels() {
                 TELEPHONE HOTLINE
               </span>
               <span className="text-[10px] font-mono text-zinc-500">
-                8:30 AM â€“ 9:00 PM
+                8:30 AM – 9:00 PM
               </span>
             </div>
             <h3 className="text-base font-bold uppercase tracking-wider text-white font-heading mt-0.5">
@@ -84,7 +84,7 @@ export default function ContactChannels() {
               <div className="flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-zinc-500" />
                 <span className="text-xs font-mono text-zinc-300">
-                  Mon â€“ Sun (Open 7 Days)
+                  Mon – Sun (Open 7 Days)
                 </span>
               </div>
               <a
@@ -162,7 +162,7 @@ export default function ContactChannels() {
 
             <div className="mt-3.5 pt-3 border-t border-white/8 flex items-center justify-between gap-3">
               <span className="text-[11px] font-mono text-zinc-400">
-                Daily: 9:00 AM â€“ 8:30 PM
+                Daily: 9:00 AM – 8:30 PM
               </span>
               <a
                 href="https://maps.google.com/?q=Colombo+03+Sri+Lanka"

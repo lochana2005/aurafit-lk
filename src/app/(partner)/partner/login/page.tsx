@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -63,7 +63,7 @@ export default function PartnerLoginPage() {
           </div>
           <div>
             <span className="inline-block px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/35 text-[10px] font-mono font-bold uppercase tracking-widest text-[#d4af37]">
-              LIRONFIT.LK â€¢ COACH &amp; PARTNER VAULT
+              LIRONFIT.LK • COACH &amp; PARTNER VAULT
             </span>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function PartnerLoginPage() {
               <PasswordInput
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                placeholder="••••••••"
                 leftIcon={<Lock className="w-4 h-4" />}
                 className="bg-[#16161C] border-white/10 focus:border-[#d4af37] py-2.5"
               />

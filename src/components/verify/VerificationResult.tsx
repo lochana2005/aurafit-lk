@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -180,7 +180,7 @@ export default function VerificationResult({
               </Link>
               <div className="flex items-center gap-2 text-xs text-zinc-400">
                 <span>{record.product.weightOrServings}</span>
-                <span>â€¢</span>
+                <span>•</span>
                 <span className="text-sky-300 font-mono font-semibold">
                   {record.lotNumber}
                 </span>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { MOCK_PRODUCTS, Product, ProductCategory, FitnessGoal } from "@/data/mockProducts";
@@ -593,10 +593,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
                 statusColor: o.orderStatus?.badgeColor,
                 courier: (o.courierName || "PromptX Courier") as CourierProvider,
                 waybillNumber: o.waybillNumber || "",
-                estimatedArrival: o.estimatedArrival || "Within 24â€“48 Hours",
+                estimatedArrival: o.estimatedArrival || "Within 24–48 Hours",
                 riderNotes: o.courierNotes || undefined,
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                itemsSummary: (o.items || []).map((it: any) => `${it.productName} Ã— ${it.quantity}`).join(" + "),
+                itemsSummary: (o.items || []).map((it: any) => `${it.productName} × ${it.quantity}`).join(" + "),
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 items: (o.items || []).map((it: any) => ({
                   id: it.id,

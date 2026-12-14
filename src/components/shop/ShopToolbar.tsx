@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import { SlidersHorizontal, LayoutGrid, List, ChevronDown } from "lucide-react";
@@ -112,7 +112,7 @@ export default function ShopToolbar({
           <span>Showing 0 results</span>
         ) : (
           <span>
-            Showing <strong className="text-white font-semibold">1â€“{visibleCount}</strong> of{" "}
+            Showing <strong className="text-white font-semibold">1–{visibleCount}</strong> of{" "}
             <strong className="text-white font-semibold">{totalCount}</strong> results
           </span>
         )}

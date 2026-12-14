@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -279,10 +279,10 @@ export default function AiCoachShowcase() {
 
                 <div className="text-right">
                   <span className="inline-block text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 px-1.5 py-0.5 rounded mb-0.5">
-                    KOKO 3Ã— INSTALLMENTS
+                    KOKO 3× INSTALLMENTS
                   </span>
                   <div className="text-xs font-semibold text-zinc-200">
-                    3 Ã— {formatLKR(kokoInstallment, false)}
+                    3 × {formatLKR(kokoInstallment, false)}
                     <span className="text-zinc-500 ml-1">
                       ({formatLKR(kokoTotal, false)})
                     </span>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -52,7 +52,7 @@ export default function AdminBillingPosPage() {
   const [recentBills, setRecentBills] = useState<SavedBill[]>([
     {
       invoiceNo: "INV-2026-1041",
-      timestamp: "Nov 29, 2026 â€¢ 01:40 AM",
+      timestamp: "Nov 29, 2026 • 01:40 AM",
       customerName: "Kasun Perera",
       phone: "+94 77 412 9088",
       orderSource: "Walk-In Store",
@@ -93,7 +93,7 @@ export default function AdminBillingPosPage() {
   const [billFormat, setBillFormat] = useState<BillFormat>("80MM");
 
   const invoiceNo = `INV-2026-${invoiceCounter}`;
-  const billDateStr = "Nov 29, 2026 â€¢ 03:05 AM";
+  const billDateStr = "Nov 29, 2026 • 03:05 AM";
 
   const filteredProducts = useMemo(() => {
     const q = catalogSearch.trim().toLowerCase();
@@ -241,7 +241,7 @@ export default function AdminBillingPosPage() {
 
   return (
     <div className="-m-4 sm:-m-6 lg:-m-8 h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-hidden bg-[#09090B]">
-      {/* Left Pane â€” Bill & Cart Builder */}
+      {/* Left Pane — Bill & Cart Builder */}
       <div
         data-lenis-prevent
         className="lg:w-7/12 h-full overflow-y-auto p-5 space-y-5 scrollbar-thin"
@@ -555,7 +555,7 @@ export default function AdminBillingPosPage() {
         </div>
       </div>
 
-      {/* Right Pane â€” Live Printable Bill Preview */}
+      {/* Right Pane — Live Printable Bill Preview */}
       <div className="lg:w-5/12 h-full flex flex-col bg-[#0e0e12] border-t lg:border-t-0 lg:border-l border-white/[0.08]">
         {/* Top Format Toggle & Recent Bills */}
         <div className="shrink-0 px-4 py-3 bg-[#121217] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
@@ -663,7 +663,7 @@ export default function AdminBillingPosPage() {
                         {item.name}
                       </div>
                       <div className="text-[10px] text-zinc-500">
-                        {item.quantity} Ã— {formatLKR(item.unitPrice, false)}
+                        {item.quantity} × {formatLKR(item.unitPrice, false)}
                       </div>
                     </div>
                     <span className="font-bold text-zinc-950 shrink-0">
@@ -787,10 +787,10 @@ export default function AdminBillingPosPage() {
                       {b.invoiceNo}
                     </div>
                     <div className="text-white font-semibold mt-0.5">
-                      {b.customerName} â€¢ {b.orderSource}
+                      {b.customerName} • {b.orderSource}
                     </div>
                     <div className="text-[11px] text-zinc-400">
-                      {b.timestamp} â€¢ {b.itemsCount} items â€¢ {b.paymentMethod}
+                      {b.timestamp} • {b.itemsCount} items • {b.paymentMethod}
                     </div>
                   </div>
                   <span className="font-mono font-black text-white text-sm">

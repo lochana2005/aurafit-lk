@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -49,14 +49,14 @@ export default function ProductInfo({ product }: ProductInfoProps) {
     : null;
 
   const handleAddToCart = () => {
-    const itemFlavor = selectedFlavor ? `${selectedFlavor} â€¢ ${selectedWeight}` : selectedWeight;
+    const itemFlavor = selectedFlavor ? `${selectedFlavor} • ${selectedWeight}` : selectedWeight;
     addToCart(product, quantity, itemFlavor);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);
   };
 
   const handleBuyNow = () => {
-    const itemFlavor = selectedFlavor ? `${selectedFlavor} â€¢ ${selectedWeight}` : selectedWeight;
+    const itemFlavor = selectedFlavor ? `${selectedFlavor} • ${selectedWeight}` : selectedWeight;
     addToCart(product, quantity, itemFlavor);
     router.push("/checkout");
   };
@@ -98,7 +98,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
           <span className="text-xs font-black uppercase tracking-widest text-[#E2C275] font-heading">
             {product.brand}
           </span>
-          <span className="text-zinc-600">â€¢</span>
+          <span className="text-zinc-600">•</span>
           <span className="text-xs text-zinc-400 font-medium">
             Goal: <strong className="text-zinc-200">{product.goal}</strong>
           </span>
@@ -122,12 +122,12 @@ export default function ProductInfo({ product }: ProductInfoProps) {
             {product.inStock ? (
               <span className="flex items-center gap-1.5 text-emerald-400 font-semibold text-xs sm:text-sm">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                In Stock â€¢ Ready for Islandwide Dispatch
+                In Stock • Ready for Islandwide Dispatch
               </span>
             ) : (
               <span className="flex items-center gap-1.5 text-amber-400 font-semibold text-xs sm:text-sm">
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
-                Shipment in Transit â€¢ Pre-Orders Open
+                Shipment in Transit • Pre-Orders Open
               </span>
             )}
           </div>
@@ -310,7 +310,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
           className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider btn-lironfit-dark flex items-center justify-center gap-2 cursor-pointer font-heading"
         >
           <Zap className="w-4 h-4 text-[#E2C275]" />
-          <span>Buy Now â€¢ Instant Checkout</span>
+          <span>Buy Now • Instant Checkout</span>
         </button>
       </div>
 
@@ -353,7 +353,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       <div className="p-4 rounded-xl bg-[#141418] border border-white/6 space-y-2 text-xs text-zinc-400">
         <div className="flex items-center gap-2.5 text-zinc-300 font-medium">
           <Truck className="w-4 h-4 text-[#E2C275] shrink-0" />
-          <span>Islandwide 24â€“48h Express Courier Delivery (PromptX / Domex)</span>
+          <span>Islandwide 24–48h Express Courier Delivery (PromptX / Domex)</span>
         </div>
         <div className="flex items-center gap-2.5 text-zinc-300 font-medium">
           <ShieldCheck className="w-4 h-4 text-[#E2C275] shrink-0" />

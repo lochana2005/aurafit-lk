@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -104,7 +104,7 @@ export default function AdminMessagesPage() {
                     </div>
                     <div className="text-sm font-bold text-white mt-0.5">
                       {msg.name}
-                      {msg.subject ? ` â€” ${msg.subject}` : ""}
+                      {msg.subject ? ` — ${msg.subject}` : ""}
                     </div>
                   </div>
                 </div>

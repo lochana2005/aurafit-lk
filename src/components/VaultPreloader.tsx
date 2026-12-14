@@ -48,10 +48,12 @@ export default function VaultPreloader() {
       }`}
     >
       <div className="flex flex-col items-center gap-5 px-6">
-        <div className="font-heading text-3xl sm:text-4xl font-extrabold tracking-[0.22em] select-none">
-          <span className="text-white">LIRONFIT</span>
-          <span className="text-[#E2C275]">.LK</span>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/lironfit-logo.png"
+          alt="LironFit LK — Nutrition & Supplements"
+          className="h-16 sm:h-20 w-auto object-contain select-none"
+        />
 
         <div className="w-48 h-[2px] bg-white/10 rounded-full overflow-hidden">
           <div className="h-full bg-gradient-to-r from-[#B8943E] via-[#E2C275] to-[#F3DC9B] animate-[auraPreloadBar_0.75s_ease-out_forwards]" />

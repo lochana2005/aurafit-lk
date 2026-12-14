@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -184,7 +184,7 @@ function AdminProductsContent() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center text-xs text-zinc-500 uppercase tracking-widest">
-            {search || catFilter !== "ALL" ? "No matching supplements" : "No supplements yet â€” add your first!"}
+            {search || catFilter !== "ALL" ? "No matching supplements" : "No supplements yet — add your first!"}
           </div>
         ) : (
           <table className="w-full text-left text-xs sm:text-sm">
@@ -243,7 +243,7 @@ function AdminProductsContent() {
                       </span>
                     </td>
                     <td className="py-3.5 pr-4 text-zinc-300 whitespace-nowrap">
-                      <div className="font-semibold text-[#A78BFA]">3 Ã— {formatLKR(getKokoInstallment(p.cashPrice), false)}</div>
+                      <div className="font-semibold text-[#A78BFA]">3 × {formatLKR(getKokoInstallment(p.cashPrice), false)}</div>
                       <div className="text-[11px] text-zinc-500">Total {formatLKR(getKokoTotal(p.cashPrice), false)}</div>
                     </td>
                     <td className="py-3.5 pr-4 whitespace-nowrap">

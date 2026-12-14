@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -92,7 +92,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <span className="text-xs font-semibold tracking-wider text-zinc-400 font-sans">
-                {product.brand} â€¢ {product.category}
+                {product.brand} • {product.category}
               </span>
               <div
                 title="100% Importer Verified"
@@ -120,11 +120,11 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
               {product.rating.toFixed(1)}
               <span className="text-zinc-400 font-normal">({product.reviewsCount} reviews)</span>
             </span>
-            <span className="text-zinc-600">â€¢</span>
+            <span className="text-zinc-600">•</span>
             <span>
               Goal: <strong className="text-zinc-200 font-semibold">{product.goal}</strong>
             </span>
-            <span className="text-zinc-600">â€¢</span>
+            <span className="text-zinc-600">•</span>
             <span>
               Size: <strong className="text-zinc-200 font-semibold">{product.weightOrServings}</strong>
             </span>
@@ -167,7 +167,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             </span>
             <span className="text-zinc-500">Â·</span>
             <span className="text-zinc-300 font-sans">
-              3 Ã— {formatLKR(getKokoInstallment(product.price), false)}
+              3 × {formatLKR(getKokoInstallment(product.price), false)}
             </span>
           </div>
 
@@ -216,7 +216,10 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
   }
 
   return (
-    <div className="group relative flex flex-col bg-[#141418] rounded-2xl border border-white/10 hover:border-[#E2C275]/75 hover:-translate-y-1 overflow-hidden transition-all duration-300 ease-out hover:shadow-[0_14px_38px_-10px_rgba(226,194,117,0.28)]">
+    <div
+      onClick={() => router.push(`/shop/${product.slug}`)}
+      className="group relative flex flex-col bg-[#141418] rounded-2xl border border-white/10 hover:border-[#E2C275]/75 hover:-translate-y-1 overflow-hidden transition-transform duration-200 ease-out transform-gpu cursor-pointer [content-visibility:auto] [contain-intrinsic-size:1px_420px]"
+    >
       {/* 1. Top Image Stage (Aligned Across Every Row) */}
       <div className="relative aspect-square w-full bg-[#0D0D11] border-b border-white/[0.06] overflow-hidden rounded-t-xl ring-1 ring-white/[0.06] group-hover:ring-[#E2C275]/55 transition-all duration-300">
         <Link
@@ -345,7 +348,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           </h3>
           <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#E2C275]/90 mt-1 whitespace-nowrap overflow-hidden text-ellipsis font-sans">
             <span className="shrink-0">{product.brand}</span>
-            <span className="text-zinc-600 shrink-0">â€¢</span>
+            <span className="text-zinc-600 shrink-0">•</span>
             <span className="text-zinc-400 truncate">{product.category}</span>
           </div>
         </Link>

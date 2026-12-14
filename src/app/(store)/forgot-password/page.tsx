@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -408,7 +408,7 @@ export default function ForgotPasswordPage() {
             transition={{ duration: 0.28, ease: "easeInOut" }}
             className="space-y-6"
           >
-            {/* STEP 1 â€” ENTER EMAIL */}
+            {/* STEP 1 — ENTER EMAIL */}
             {step === 1 && (
               <>
                 <div className="text-center space-y-2.5">
@@ -475,7 +475,7 @@ export default function ForgotPasswordPage() {
               </>
             )}
 
-            {/* STEP 2 â€” VERIFY 6-DIGIT CODE ONLY */}
+            {/* STEP 2 — VERIFY 6-DIGIT CODE ONLY */}
             {step === 2 && (
               <>
                 <div className="text-center space-y-2.5">
@@ -574,7 +574,7 @@ export default function ForgotPasswordPage() {
               </>
             )}
 
-            {/* STEP 3 â€” SET NEW PASSWORD */}
+            {/* STEP 3 — SET NEW PASSWORD */}
             {step === 3 && (
               <>
                 <div className="text-center space-y-2.5">

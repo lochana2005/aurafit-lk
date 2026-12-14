@@ -1,4 +1,4 @@
-﻿import { Product, MOCK_PRODUCTS } from "./mockProducts";
+import { Product, MOCK_PRODUCTS } from "./mockProducts";
 
 export type OrderDeliveryStatus =
   | "Order Confirmed"
@@ -58,21 +58,21 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     currentStepIndex: 3,
     courierPartner: "LironFit Express Â· PromptX Courier",
     waybillNumber: "PX-9948210LK",
-    estimatedDelivery: "Today, 2:00 PM â€“ 5:00 PM",
+    estimatedDelivery: "Today, 2:00 PM – 5:00 PM",
     paymentMethod: "KOKO Pay (3 Monthly Installments)",
     paymentStatus: "KOKO Active",
     total: 35425,
     items: [
       {
         product: MOCK_PRODUCTS[0], // ON Gold Standard Isolate
-        flavorOrVariant: "Double Rich Chocolate â€¢ 5 lbs",
+        flavorOrVariant: "Double Rich Chocolate • 5 lbs",
         quantity: 1,
         price: 32500,
         batchNumber: "LOT# 094821-EXP28",
       },
       {
         product: MOCK_PRODUCTS[4], // Applied Nutrition Creatine
-        flavorOrVariant: "Unflavored Micronized â€¢ 250g",
+        flavorOrVariant: "Unflavored Micronized • 250g",
         quantity: 1,
         price: 2925,
         batchNumber: "LOT# 440118-EXP28",
@@ -146,7 +146,7 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     items: [
       {
         product: MOCK_PRODUCTS[1], // Dymatize ISO100
-        flavorOrVariant: "Gourmet Chocolate â€¢ 5 lbs",
+        flavorOrVariant: "Gourmet Chocolate • 5 lbs",
         quantity: 1,
         price: 28500,
         batchNumber: "LOT# 011928-EXP28",
@@ -211,14 +211,14 @@ export const MOCK_TRACKED_ORDERS: Record<string, TrackedOrderRecord> = {
     items: [
       {
         product: MOCK_PRODUCTS[2], // Critical Mass
-        flavorOrVariant: "Vanilla Ice Cream â€¢ 6 kg",
+        flavorOrVariant: "Vanilla Ice Cream • 6 kg",
         quantity: 1,
         price: 29500,
         batchNumber: "LOT# 519022-EXP27",
       },
       {
         product: MOCK_PRODUCTS[7], // Applied Nutrition ABE
-        flavorOrVariant: "Energy Flavour â€¢ 315g",
+        flavorOrVariant: "Energy Flavour • 315g",
         quantity: 1,
         price: 13000,
         batchNumber: "LOT# 889210-EXP27",
@@ -301,7 +301,7 @@ export function lookupTrackedOrder(orderId: string): TrackedOrderRecord | null {
               currentStepIndex: 2,
               courierPartner: "LironFit Express Â· PromptX Logistics",
               waybillNumber: `PX-${found.orderId.replace(/[^0-9]/g, "").padEnd(7, "0")}LK`,
-              estimatedDelivery: "Tomorrow, 10:00 AM â€“ 3:00 PM",
+              estimatedDelivery: "Tomorrow, 10:00 AM – 3:00 PM",
               paymentMethod: found.isKoko
                 ? "KOKO Pay (3 Monthly Installments)"
                 : found.paymentMethod === "card"

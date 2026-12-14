@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -32,13 +32,17 @@ export default function Footer() {
             ROW 1: TOP BRAND & CONTACT BAR
             ========================================================================= */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 sm:pb-10 border-b border-white/10">
-          {/* Left: Typographic LIRONFIT.LK logo */}
+          {/* Left: LironFit LK logo */}
           <Link
             href="/"
-            className="inline-flex items-baseline tracking-widest font-heading transition-opacity hover:opacity-90 shrink-0"
+            className="inline-flex items-center transition-opacity hover:opacity-90 shrink-0"
           >
-            <span className="text-2xl sm:text-3xl font-black text-white">LIRONFIT</span>
-            <span className="text-2xl sm:text-3xl font-black text-[#E2C275] ml-0.5">.LK</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/lironfit-logo.png"
+              alt="LironFit LK — Nutrition & Supplements"
+              className="h-11 sm:h-14 w-auto object-contain"
+            />
           </Link>
 
           {/* Center: Phone and Email with small champagne-gold Lucide icons */}
@@ -269,7 +273,7 @@ export default function Footer() {
         <div className="pt-8 mt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
           <div className="flex flex-wrap items-center gap-3">
             <span>Copyright &copy; 2026 LironFit.lk. All rights reserved.</span>
-            <span className="text-zinc-700 hidden sm:inline">â€¢</span>
+            <span className="text-zinc-700 hidden sm:inline">&bull;</span>
             <Link
               href="/partner/login"
               className="text-zinc-400 hover:text-[#E2C275] transition-colors font-semibold"

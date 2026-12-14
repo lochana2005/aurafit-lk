@@ -1,4 +1,4 @@
-﻿import crypto from "crypto";
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
@@ -73,13 +73,13 @@ export async function POST(request: Request) {
     try {
       await sendEmail({
         to: user.email,
-        subject: "LironFit.lk â€” Your 6-Digit Password Reset Code",
+        subject: "LironFit.lk — Your 6-Digit Password Reset Code",
         html: buildOtpEmailTemplate({
           userName: user.name,
           code,
           expiryMinutes,
         }),
-        text: `Dear ${user.name},\n\nYour LironFit.lk password reset verification code is: ${code}\nThis code expires in ${expiryMinutes} minutes.\n\nIf you did not request this, you can safely ignore this email.\n\nLironFit.lk Concierge â€¢ Colombo 03, Sri Lanka`,
+        text: `Dear ${user.name},\n\nYour LironFit.lk password reset verification code is: ${code}\nThis code expires in ${expiryMinutes} minutes.\n\nIf you did not request this, you can safely ignore this email.\n\nLironFit.lk Concierge • Colombo 03, Sri Lanka`,
       });
     } catch (mailError) {
       // Mark the generated token unused/invalidated if delivery failed

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect } from "react";
 import Link from "next/link";
@@ -210,9 +210,9 @@ export default function CartDrawer() {
                           <span className="font-mono">{item.product.weight}</span>
                           {item.selectedFlavor && (
                             <>
-                              <span className="text-zinc-600">â€¢</span>
+                              <span className="text-zinc-600">•</span>
                               <span className="truncate">
-                                {item.selectedFlavor.replace("&bull;", "â€¢")}
+                                {item.selectedFlavor.replace("&bull;", "•")}
                               </span>
                             </>
                           )}
@@ -280,7 +280,7 @@ export default function CartDrawer() {
                           Rs. {getKokoTotal(subtotal).toLocaleString()}
                         </strong>{" "}
                         <span className="text-zinc-500">
-                          (3 Ã—{" "}
+                          (3 ×{" "}
                           <strong className="text-[#E2C275]">
                             Rs. {getKokoInstallment(subtotal).toLocaleString()}
                           </strong>
@@ -319,7 +319,7 @@ export default function CartDrawer() {
                       <Lock className="w-3 h-3 text-[#E2C275]" />
                       SSL Encrypted
                     </span>
-                    <span className="text-zinc-600">â€¢</span>
+                    <span className="text-zinc-600">•</span>
                     <span className="flex items-center gap-1">
                       <ShieldCheck className="w-3 h-3 text-[#E2C275]" />
                       100% Authentic Guarantee

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -136,7 +136,7 @@ export default function OrderSuccess({ order }: OrderSuccessProps) {
             <Truck className="w-4 h-4 text-[#E2C275] shrink-0" />
             <span>
               Estimated Delivery:{" "}
-              <strong className="text-white">24â€“48 Hours</strong> via Express Courier
+              <strong className="text-white">24–48 Hours</strong> via Express Courier
             </span>
           </div>
           <span className="text-[10px] font-mono text-zinc-500 uppercase">

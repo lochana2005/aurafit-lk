@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getServerSession } from "@/lib/auth";
 import { buildTestEmailTemplate, sendEmail } from "@/lib/mailer";
 
@@ -25,9 +25,9 @@ export async function POST(request: Request) {
 
     await sendEmail({
       to: testEmail,
-      subject: "LironFit.lk â€” SMTP Relay Verification Test",
+      subject: "LironFit.lk — SMTP Relay Verification Test",
       html: buildTestEmailTemplate(testEmail),
-      text: `LironFit.lk SMTP Relay Verification\n\nYour database-stored SMTP settings delivered this test email to ${testEmail}.\n\nLironFit.lk Concierge â€¢ Colombo 03, Sri Lanka`,
+      text: `LironFit.lk SMTP Relay Verification\n\nYour database-stored SMTP settings delivered this test email to ${testEmail}.\n\nLironFit.lk Concierge • Colombo 03, Sri Lanka`,
     });
 
     return NextResponse.json({

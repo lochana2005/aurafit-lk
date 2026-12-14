@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import { RotateCcw, ShieldCheck, Check, Minus, Plus, X } from "lucide-react";
@@ -231,7 +231,7 @@ export default function FilterSidebar({
                 <strong className="text-white font-semibold">
                   Rs. {draftMin.toLocaleString("en-LK")}
                 </strong>{" "}
-                â€”{" "}
+                —{" "}
                 <strong className="text-white font-semibold">
                   Rs. {draftMax.toLocaleString("en-LK")}
                 </strong>

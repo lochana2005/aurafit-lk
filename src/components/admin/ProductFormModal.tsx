@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useRef } from "react";
 import {
@@ -677,7 +677,7 @@ export default function ProductFormModal({
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase text-[#E2C275]">
                 <span>{resolvedBrand}</span>
-                <span>â€¢</span>
+                <span>•</span>
                 <span className="text-zinc-400">{category}</span>
                 <ShieldCheck className="w-3 h-3 text-[#E2C275] ml-auto" />
               </div>
@@ -695,7 +695,7 @@ export default function ProductFormModal({
                   false
                 )}{" "}
                 <span className="text-zinc-400 font-normal">
-                  Â· 3 Ã—{" "}
+                  Â· 3 ×{" "}
                   {formatLKR(
                     getKokoInstallment(
                       calculateProductPricing(

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import {
@@ -305,7 +305,7 @@ export default function CoachProfileDrawer({
                   <div>
                     <p className="font-mono font-bold text-white">{o.id}</p>
                     <p className="text-[11px] text-zinc-400">
-                      {o.customerName} â€¢ {o.date}
+                      {o.customerName} • {o.date}
                     </p>
                   </div>
                   <div className="text-right font-mono">

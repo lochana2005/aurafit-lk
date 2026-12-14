@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -41,7 +41,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-8492",
         date: "Nov 28, 2026",
-        itemsSummary: "Gold Standard 100% Isolate (5 lbs) Ã— 1",
+        itemsSummary: "Gold Standard 100% Isolate (5 lbs) × 1",
         paymentMethod: "KOKO 3x",
         totalLkr: 35425,
         status: "Order Placed",
@@ -49,7 +49,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-6102",
         date: "Oct 19, 2026",
-        itemsSummary: "Micronized Creatine (400g) + C4 Original Ã— 1",
+        itemsSummary: "Micronized Creatine (400g) + C4 Original × 1",
         paymentMethod: "Card",
         totalLkr: 30400,
         status: "Delivered",
@@ -75,7 +75,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-7055",
         date: "Nov 27, 2026",
-        itemsSummary: "Critical Mass Original (6 kg) + Creatine Ã— 1",
+        itemsSummary: "Critical Mass Original (6 kg) + Creatine × 1",
         paymentMethod: "COD",
         totalLkr: 41000,
         status: "Packed & QR Sealed",
@@ -83,7 +83,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-5990",
         date: "Nov 02, 2026",
-        itemsSummary: "Applied Nutrition Beef-XP (1.8 kg) Ã— 1",
+        itemsSummary: "Applied Nutrition Beef-XP (1.8 kg) × 1",
         paymentMethod: "Card",
         totalLkr: 31500,
         status: "Delivered",
@@ -109,7 +109,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-7105",
         date: "Nov 27, 2026",
-        itemsSummary: "C4 Original Explosive Pre-Workout (30 Serv) Ã— 1",
+        itemsSummary: "C4 Original Explosive Pre-Workout (30 Serv) × 1",
         paymentMethod: "Card",
         totalLkr: 18900,
         status: "In Transit",
@@ -133,7 +133,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-6910",
         date: "Nov 25, 2026",
-        itemsSummary: "Dymatize ISO100 Hydrolyzed (5 lbs) Ã— 1",
+        itemsSummary: "Dymatize ISO100 Hydrolyzed (5 lbs) × 1",
         paymentMethod: "KOKO 3x",
         totalLkr: 38900,
         status: "Delivered",
@@ -157,7 +157,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-6540",
         date: "Nov 21, 2026",
-        itemsSummary: "Lipo-6 Black Ultra Concentrate Ã— 1",
+        itemsSummary: "Lipo-6 Black Ultra Concentrate × 1",
         paymentMethod: "COD",
         totalLkr: 14500,
         status: "Delivered",
@@ -165,7 +165,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-5811",
         date: "Oct 28, 2026",
-        itemsSummary: "BCAA Energy Amino (30 Serv) Ã— 1",
+        itemsSummary: "BCAA Energy Amino (30 Serv) × 1",
         paymentMethod: "COD",
         totalLkr: 14000,
         status: "Cancelled",
@@ -191,7 +191,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
       {
         orderId: "AF-2026-6312",
         date: "Nov 18, 2026",
-        itemsSummary: "MuscleTech Nitro-Tech Whey Gold (5.5 lbs) Ã— 1",
+        itemsSummary: "MuscleTech Nitro-Tech Whey Gold (5.5 lbs) × 1",
         paymentMethod: "Card",
         totalLkr: 24900,
         status: "Delivered",
@@ -269,7 +269,7 @@ export default function AdminCustomersPage() {
     <div className="-m-4 sm:-m-6 lg:-m-8 h-[calc(100vh-4rem)] flex flex-col overflow-hidden px-4 sm:px-6 py-4 gap-4 bg-[#09090B]">
       {/* Fixed Sleek Customer Command Deck */}
       <div className="shrink-0 rounded-xl border border-white/[0.08] bg-[#0e0e12] overflow-hidden">
-        {/* Top Row â€” Compact 4-Column KPI Strip */}
+        {/* Top Row — Compact 4-Column KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
           {/* 1. Total Customers */}
           <div className="px-5 py-3.5 border-t-2 border-t-[#d4af37]/80 lg:border-t-0 lg:border-l-2 lg:border-l-[#d4af37]/80">
@@ -332,7 +332,7 @@ export default function AdminCustomersPage() {
           </div>
         </div>
 
-        {/* Bottom Row â€” Integrated Filter & Search Bar */}
+        {/* Bottom Row — Integrated Filter & Search Bar */}
         <div className="px-4 py-3 bg-[#131318] border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -448,7 +448,7 @@ export default function AdminCustomersPage() {
                             </div>
                           </div>
                         ) : (
-                          <span className="text-zinc-500">â€”</span>
+                          <span className="text-zinc-500">—</span>
                         )}
                       </div>
 

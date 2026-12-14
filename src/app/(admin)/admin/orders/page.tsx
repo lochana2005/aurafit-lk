@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
@@ -242,7 +242,7 @@ function AdminOrdersCockpitContent() {
 
       {/* Split-Pane Body */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-6 overflow-hidden">
-        {/* Left Column â€” Order Queue */}
+        {/* Left Column — Order Queue */}
         <div
           data-lenis-prevent
           className="lg:col-span-4 h-full overflow-y-auto pr-2 space-y-3 scrollbar-thin"
@@ -331,7 +331,7 @@ function AdminOrdersCockpitContent() {
           )}
         </div>
 
-        {/* Right Column â€” 3-Part Structured Order Workspace */}
+        {/* Right Column — 3-Part Structured Order Workspace */}
         <div className="lg:col-span-8 h-full flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0e0e12]">
           {!activeOrder ? (
             <div className="flex-1 flex items-center justify-center p-12 text-center text-zinc-400 text-sm">
@@ -603,7 +603,7 @@ function AdminOrdersCockpitContent() {
 
                         <div className="text-right shrink-0 space-y-0.5">
                           <span className="inline-block px-2 py-0.5 rounded bg-[#E2C275]/15 text-[#E2C275] font-mono text-xs font-black">
-                            Ã— {item.quantity}
+                            × {item.quantity}
                           </span>
                           <div className="text-xs font-bold text-white">
                             {formatLKR(item.price * item.quantity, false)}
@@ -630,7 +630,7 @@ function AdminOrdersCockpitContent() {
                         }
                       >
                         {activeOrder.paymentMethod === "COD"
-                          ? `COD â€” COLLECT ${formatLKR(activeOrder.total, false)}`
+                          ? `COD — COLLECT ${formatLKR(activeOrder.total, false)}`
                           : `PREPAID (${activeOrder.paymentMethod})`}
                       </strong>
                     </span>

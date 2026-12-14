@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import {
@@ -125,7 +125,7 @@ export default function OrderTrackingResult({
               <span className="text-xs uppercase font-bold text-zinc-400 font-heading">
                 Live Shipment Tracking
               </span>
-              <span className="text-zinc-600">â€¢</span>
+              <span className="text-zinc-600">•</span>
               <span className="font-mono font-bold text-sky-300 text-sm">
                 #{order.orderId}
               </span>

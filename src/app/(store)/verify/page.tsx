@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -52,7 +52,7 @@ function mapApiBatchToRecord(batch: any): BatchVerificationRecord {
     microbialStatus: batch.microbialStatus === "FAIL" ? "FAIL" : "PASS",
     sealStatus:
       batch.status?.code === "REVOKED"
-        ? "Holographic Seal REVOKED â€” Do Not Consume"
+        ? "Holographic Seal REVOKED — Do Not Consume"
         : "Tamper-Evident Holographic Seal Intact",
     labName: batch.labName || "Eurofins Scientific & LironFit QA Bio-Analytical Lab",
     analystSignature: batch.analystSignature || "Dr. H. M. Wickramasinghe, Lead Biochemist",
@@ -125,7 +125,7 @@ function VerifyContent() {
           brand: found.product.brand,
           batchNumber: found.lotNumber,
           certificateRef: found.certificateRef,
-          labResult: `${found.proteinAssay.split("(")[0].trim()} â€¢ Zero Heavy Metals Detected`,
+          labResult: `${found.proteinAssay.split("(")[0].trim()} • Zero Heavy Metals Detected`,
           verificationDate: "Just now",
           verifiedBy: "LironFit Importer Assay Lab",
         };

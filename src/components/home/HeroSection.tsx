@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -191,7 +191,7 @@ export default function HeroSection() {
           </div>
           <div>
             <h4 className="text-base font-bold tracking-wide uppercase font-heading text-white">
-              24â€“48h Delivery
+              24–48h Delivery
             </h4>
             <p className="text-xs sm:text-sm text-zinc-300 leading-snug">
               Islandwide express courier

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -92,7 +92,7 @@ export default function AdminInventoryPage() {
     <div className="-m-4 sm:-m-6 lg:-m-8 h-[calc(100vh-4rem)] flex flex-col overflow-hidden px-4 sm:px-6 py-4 gap-4 bg-[#09090B]">
       {/* Fixed Sleek Inventory Command Deck */}
       <div className="shrink-0 rounded-xl border border-white/[0.08] bg-[#0e0e12] overflow-hidden">
-        {/* Top Row â€” Compact 4-Column KPI Strip */}
+        {/* Top Row — Compact 4-Column KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
           {/* 1. Total Retail Stock Value + Cost & Est. Profit */}
           <div className="px-5 py-3.5 relative border-t-2 border-t-[#d4af37]/80 lg:border-t-0 lg:border-l-2 lg:border-l-[#d4af37]/80">
@@ -171,7 +171,7 @@ export default function AdminInventoryPage() {
           </button>
         </div>
 
-        {/* Bottom Row â€” Integrated Filter & Search Bar */}
+        {/* Bottom Row — Integrated Filter & Search Bar */}
         <div className="px-4 py-3 bg-[#131318] border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -281,7 +281,7 @@ export default function AdminInventoryPage() {
                       </div>
 
                       <div className="font-mono text-xs text-[#38BDF8] whitespace-nowrap pr-4">
-                        {p.batchCode || "â€”"}
+                        {p.batchCode || "—"}
                       </div>
 
                       <div className="font-mono text-xs text-zinc-400 whitespace-nowrap pr-4">

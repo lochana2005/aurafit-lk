@@ -1,4 +1,4 @@
-﻿export type FeeValueType = "fixed_lkr" | "percentage";
+export type FeeValueType = "fixed_lkr" | "percentage";
 export type FeeAppliesTo = "All Orders" | "COD Only" | "Express Only";
 
 export interface CustomFeeCharge {
@@ -148,7 +148,7 @@ export const INITIAL_SETTINGS: AdminSettingsState = {
     bankName: "Hatton National Bank (HNB)",
     bankAccountHolder: "LironFit Nutrition (Pvt) Ltd",
     bankAccountNumber: "004010558291",
-    bankBranch: "Colombo 03 â€” Kollupitiya",
+    bankBranch: "Colombo 03 — Kollupitiya",
     bankWhatsappSlipNumber: "+94 77 234 5678",
     codEnabled: true,
     codMaxOrderLkr: 55000,

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -269,7 +269,7 @@ export default function ComboFormModal({
                         }`}
                       >
                         <span className="truncate pr-3 font-medium">
-                          {p.brand} â€” {p.name}
+                          {p.brand} — {p.name}
                         </span>
                         <span className="font-mono text-[10px] shrink-0">
                           Cost {formatLKR(p.costPrice || 0, false)} Â· Sell{" "}

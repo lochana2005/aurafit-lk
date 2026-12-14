@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import { X, Printer } from "lucide-react";
@@ -116,7 +116,7 @@ export default function WaybillPrintModal({
           >
             {isCod
               ? `CASH ON DELIVERY: COLLECT ${formatLKR(order.total, false)}`
-              : `PREPAID (${order.paymentMethod}) â€” DO NOT COLLECT CASH`}
+              : `PREPAID (${order.paymentMethod}) — DO NOT COLLECT CASH`}
           </div>
 
           {/* High-Contrast DELIVER TO Block */}
@@ -156,7 +156,7 @@ export default function WaybillPrintModal({
                     <td className="py-1.5 pr-2 font-bold">{it.name}</td>
                     <td className="py-1.5 pr-2">{it.flavor || "Standard"}</td>
                     <td className="py-1.5 text-right font-mono font-black">
-                      Ã—{it.quantity}
+                      ×{it.quantity}
                     </td>
                   </tr>
                 ))}

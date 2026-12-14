@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
@@ -200,7 +200,7 @@ export default function AdminNewProductPage() {
           setHighlightsText(data.keyBenefits.join("\n"));
         }
         setAiAutoFilled(true);
-        setToast("âœ¨ Auto-filled by LironFit AI â€” review & edit anytime");
+        setToast("âœ¨ Auto-filled by LironFit AI — review & edit anytime");
         setTimeout(() => setToast(null), 3500);
       } catch (err) {
         setToast(err instanceof Error ? err.message : "AI scan failed.");
@@ -464,7 +464,7 @@ export default function AdminNewProductPage() {
       }, 1200);
     } catch (err) {
       console.error(err);
-      setToast(err instanceof Error ? `âŒ ${err.message}` : "âŒ Failed to save â€” check console");
+      setToast(err instanceof Error ? `âŒ ${err.message}` : "âŒ Failed to save — check console");
       setTimeout(() => setToast(null), 4000);
     } finally {
       setSubmitting(false);
@@ -712,7 +712,7 @@ export default function AdminNewProductPage() {
                 </h2>
                 {aiAutoFilled && (
                   <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-[#E2C275]/10 border border-[#E2C275]/30 text-[10px] font-semibold text-[#E2C275]">
-                    âœ¨ Auto-filled by AI â€” review &amp; edit anytime
+                    âœ¨ Auto-filled by AI — review &amp; edit anytime
                   </span>
                 )}
               </div>
@@ -746,7 +746,7 @@ export default function AdminNewProductPage() {
               />
               {duplicateMatch && (
                 <p className="text-xs text-[#E2C275] pt-1">
-                  Existing Vault item detected â€” publishing will let you merge stock &amp; update prices
+                  Existing Vault item detected — publishing will let you merge stock &amp; update prices
                 </p>
               )}
             </div>
@@ -1072,7 +1072,7 @@ export default function AdminNewProductPage() {
               <div className="p-4 sm:p-5 flex flex-col">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap overflow-hidden text-ellipsis">
                   <span className="text-[#E2C275]">{resolvedBrand || "Brand"}</span>
-                  <span className="text-zinc-600">â€¢</span>
+                  <span className="text-zinc-600">•</span>
                   <span className="text-zinc-400">{category || "Category"}</span>
                 </div>
                 <h3 className="mt-1.5 text-base font-semibold leading-[1.35] text-white min-h-[2.75rem]">
@@ -1116,7 +1116,7 @@ export default function AdminNewProductPage() {
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#E2C275]">
-                  STEP {modalStep} OF 2 â€¢ VAULT RESTOCK
+                  STEP {modalStep} OF 2 • VAULT RESTOCK
                 </span>
                 <h3 className="text-lg font-black uppercase tracking-wide text-white font-heading">
                   {modalStep === 1 ? "Confirm Stock Addition" : "Confirm Price & Photo Update"}

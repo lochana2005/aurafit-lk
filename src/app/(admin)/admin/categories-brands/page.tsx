@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -84,7 +84,7 @@ export default function AdminCategoriesBrandsPage() {
 
       {/* 2-Column Side-by-Side Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* LEFT CARD â€” Supplement Categories Manager */}
+        {/* LEFT CARD — Supplement Categories Manager */}
         <div className="bg-[#111115] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-2.5">
@@ -300,7 +300,7 @@ export default function AdminCategoriesBrandsPage() {
           </div>
         </div>
 
-        {/* RIGHT CARD â€” Official Supplement Brands Manager */}
+        {/* RIGHT CARD — Official Supplement Brands Manager */}
         <div className="bg-[#111115] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-2.5">

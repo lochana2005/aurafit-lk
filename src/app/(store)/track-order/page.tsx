@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -40,7 +40,7 @@ function mapApiOrderToTracked(o: any): TrackedOrderRecord {
     currentStepIndex: stepIdx,
     courierPartner: o.courierName || "PromptX Courier",
     waybillNumber: o.waybillNumber || "Pending Assignment",
-    estimatedDelivery: o.estimatedArrival || "Within 24â€“48 Hours",
+    estimatedDelivery: o.estimatedArrival || "Within 24–48 Hours",
     paymentMethod:
       o.paymentMethod === "KOKO_3X"
         ? "KOKO 3x"
@@ -191,7 +191,7 @@ function TrackOrderContent() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/8 text-xs text-zinc-400">
         <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#111115] border border-white/6">
           <Truck className="w-4 h-4 text-sky-400 shrink-0" />
-          <span>Islandwide 24â€“48h Delivery via PromptX &amp; Domex</span>
+          <span>Islandwide 24–48h Delivery via PromptX &amp; Domex</span>
         </div>
         <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#111115] border border-white/6">
           <ShieldCheck className="w-4 h-4 text-[#E2C275] shrink-0" />
