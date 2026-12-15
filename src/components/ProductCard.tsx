@@ -9,6 +9,7 @@ import { formatLKR, getKokoTotal, getKokoInstallment } from "@/lib/pricing";
 import { useCart } from "@/context/CartContext";
 import { useWatchlist } from "@/context/WatchlistContext";
 import StudioImage from "./StudioImage";
+import BnplInstallmentBadges from "./product/BnplInstallmentBadges";
 
 interface ProductCardProps {
   product: Product;
@@ -227,7 +228,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
       className="group relative flex flex-col bg-[#141418] rounded-2xl border border-white/10 hover:border-[#E2C275]/75 hover:-translate-y-1 overflow-hidden transition-transform duration-200 ease-out transform-gpu cursor-pointer [content-visibility:auto] [contain-intrinsic-size:1px_420px]"
     >
       {/* 1. Top Image Stage (Aligned Across Every Row) */}
-      <div className="relative aspect-square w-full bg-[#0D0D11] border-b border-white/[0.06] overflow-hidden rounded-t-xl ring-1 ring-white/[0.06] group-hover:ring-[#E2C275]/55 transition-all duration-300">
+      <div className="relative aspect-square w-full bg-[#141414] rounded-t-xl overflow-hidden">
         <Link
           href={`/shop/${product.slug}`}
           className="relative block w-full h-full p-4 cursor-pointer"
@@ -292,8 +293,8 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           </div>
 
           {/* Bottom-Left: Serving / Weight Badge */}
-          <div className="absolute bottom-3 left-3 z-10">
-            <span className="inline-block bg-[#09090B]/85 border border-white/10 text-zinc-300 text-[11px] font-medium px-2.5 py-1 rounded-md font-sans">
+          <div className="absolute bottom-3 left-3 z-10 max-w-[calc(100%-4rem)]">
+            <span className="inline-block truncate max-w-full bg-[#09090B]/85 border border-white/10 text-zinc-300 text-[11px] font-medium px-2.5 py-1 rounded-md font-sans">
               {product.weightOrServings}
             </span>
           </div>
@@ -323,16 +324,16 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           type="button"
           onClick={handleAddToCart}
           aria-label="Quick add to cart"
-          className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border shadow-lg transition-all duration-200 cursor-pointer ${
+          className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 cursor-pointer ${
             isAdded
-              ? "bg-emerald-500 border-emerald-400 text-black scale-105"
-              : "bg-gradient-to-br from-[#F3DC9B] via-[#E2C275] to-[#B8943E] border-[#F3DC9B]/60 text-[#09090B] hover:scale-110"
+              ? "bg-emerald-500 text-black scale-105"
+              : "bg-[#EAB308] text-black hover:scale-110 hover:bg-[#FACC15]"
           }`}
         >
           {isAdded ? (
             <Check className="w-4 h-4 stroke-[3]" />
           ) : (
-            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <Plus className="w-4 h-4 stroke-[2.75]" />
           )}
         </button>
       </div>
@@ -362,6 +363,9 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             </span>
           )}
         </div>
+
+        {/* KOKO & Mintpay 3-Installment Strip */}
+        <BnplInstallmentBadges variant="card" price={product.price} />
 
         {/* Compact Single-Star Rating */}
         <div className="flex items-center gap-1 text-xs text-zinc-400 font-sans">

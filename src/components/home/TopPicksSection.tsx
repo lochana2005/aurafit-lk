@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -80,6 +80,50 @@ export default function TopPicksSection() {
       ? activeProducts
       : activeProducts.filter((p) => p.category.toUpperCase() === selectedCategory.toUpperCase());
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const isDraggingRef = useRef(false);
+  const startXRef = useRef(0);
+  const scrollLeftRef = useRef(0);
+
+  const updateScrollButtons = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollButtons();
+    window.addEventListener("resize", updateScrollButtons);
+    return () => window.removeEventListener("resize", updateScrollButtons);
+  }, [updateScrollButtons, products.length]);
+
+  const scrollByAmount = (amount: number) => {
+    scrollRef.current?.scrollBy({ left: amount, behavior: "smooth" });
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    isDraggingRef.current = true;
+    startXRef.current = e.pageX - el.offsetLeft;
+    scrollLeftRef.current = el.scrollLeft;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current || !scrollRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - scrollRef.current.offsetLeft;
+    const walk = (x - startXRef.current) * 1.4;
+    scrollRef.current.scrollLeft = scrollLeftRef.current - walk;
+  };
+
+  const stopDragging = () => {
+    isDraggingRef.current = false;
+  };
+
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 border-t border-white/[0.08]">
       {/* Header row */}
@@ -102,7 +146,30 @@ export default function TopPicksSection() {
 
         {/* Interactive Category Filter Pill Tabs */}
         <div className="relative max-w-full lg:max-w-[58%]">
-          <div className="flex items-center gap-2 overflow-x-auto scroll-smooth pb-2 lg:pb-0 pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {canScrollLeft && (
+            <div className="absolute inset-y-0 left-0 z-10 flex items-center pr-6 pb-2 lg:pb-0 bg-gradient-to-r from-[#09090B] via-[#09090B]/85 to-transparent">
+              <button
+                type="button"
+                onClick={() => scrollByAmount(-220)}
+                aria-label="Scroll categories left"
+                className="w-7 h-7 rounded-full bg-[#141418] border border-white/15 hover:border-[#E2C275]/60 flex items-center justify-center text-[#E2C275] text-sm font-bold shadow-md cursor-pointer transition-colors"
+              >
+                ‹
+              </button>
+            </div>
+          )}
+
+          <div
+            ref={scrollRef}
+            onScroll={updateScrollButtons}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={stopDragging}
+            onMouseLeave={stopDragging}
+            className={`flex items-center gap-2 overflow-x-auto scroll-smooth pb-2 lg:pb-0 cursor-grab active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+              canScrollLeft ? "pl-9" : ""
+            } ${canScrollRight ? "pr-10" : ""}`}
+          >
             {filterTabs.map((tab) => {
               const isActive = selectedCategory === tab;
               return (
@@ -126,15 +193,19 @@ export default function TopPicksSection() {
               );
             })}
           </div>
-          {/* Subtle Right-Edge Fade + Arrow Indicator */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 flex items-center pl-6 pb-2 lg:pb-0 bg-gradient-to-l from-[#09090B] via-[#09090B]/85 to-transparent"
-          >
-            <span className="w-6 h-6 rounded-full bg-[#141418] border border-white/10 flex items-center justify-center text-[#E2C275] text-xs font-bold shadow-md">
-              ›
-            </span>
-          </div>
+
+          {canScrollRight && (
+            <div className="absolute inset-y-0 right-0 z-10 flex items-center pl-6 pb-2 lg:pb-0 bg-gradient-to-l from-[#09090B] via-[#09090B]/85 to-transparent">
+              <button
+                type="button"
+                onClick={() => scrollByAmount(220)}
+                aria-label="Scroll categories right"
+                className="w-7 h-7 rounded-full bg-[#141418] border border-white/15 hover:border-[#E2C275]/60 flex items-center justify-center text-[#E2C275] text-sm font-bold shadow-md cursor-pointer transition-colors"
+              >
+                ›
+              </button>
+            </div>
+          )}
         </div>
       </motion.div>
 
