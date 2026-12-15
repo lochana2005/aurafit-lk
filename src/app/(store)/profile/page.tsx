@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -182,8 +182,29 @@ function ProfileContent() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Sticky Sidebar */}
           <aside className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-36 lg:self-start space-y-4">
-            {/* User Profile Mini Card */}
-            <div className="bg-[#111115] rounded-2xl border border-white/10 p-5 shadow-xl text-center space-y-3 relative overflow-hidden">
+            {/* Compact Mobile Athlete Identity Strip */}
+            <div className="flex lg:hidden items-center gap-3.5 p-4 rounded-2xl bg-[#121216] border border-white/10 shadow-xl relative overflow-hidden">
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#E5C76B] to-[#C9A227]" />
+              <div className="w-12 h-12 shrink-0 rounded-full bg-gradient-to-br from-[#E5C76B] via-[#C9A227] to-[#B08922] text-[#09090B] font-black text-base flex items-center justify-center font-heading shadow-lg ring-2 ring-white/5">
+                {user.avatarInitials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-white font-heading uppercase tracking-wide truncate">
+                    {user.name}
+                  </h3>
+                  <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#18181D] border border-white/10 text-[10px] font-bold uppercase tracking-wider text-[#E2C275] font-mono">
+                    {user.fitnessGoal}
+                  </span>
+                </div>
+                <p className="text-xs text-zinc-400 truncate mt-0.5">
+                  {user.email}
+                </p>
+              </div>
+            </div>
+
+            {/* Desktop User Profile Mini Card */}
+            <div className="hidden lg:flex lg:flex-col bg-[#111115] rounded-2xl border border-white/10 p-5 shadow-xl text-center space-y-3 relative overflow-hidden">
               <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#E5C76B] to-[#C9A227]" />
 
               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#E5C76B] via-[#C9A227] to-[#B08922] text-[#09090B] font-black text-xl flex items-center justify-center font-heading mx-auto shadow-lg ring-4 ring-white/5">
@@ -206,8 +227,58 @@ function ProfileContent() {
               </div>
             </div>
 
-            {/* 6 Navigation Tabs */}
-            <div className="bg-[#111115] rounded-2xl border border-white/8 p-2.5 shadow-xl space-y-1">
+            {/* Mobile Horizontal Scrollable Pill Tab Bar */}
+            <div className="lg:hidden sticky top-[64px] z-20 -mx-4 px-4 py-2.5 bg-[#09090B]/95 backdrop-blur-md border-b border-white/10 flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {(
+                [
+                  { id: "profile", label: "PROFILE DETAILS", icon: User, count: 0 },
+                  { id: "watchlist", label: "SAVED WATCHLIST", icon: Heart, count: watchlistCount },
+                  { id: "stacks", label: "SAVED AI STACKS", icon: Sparkles, count: stacksCount },
+                  { id: "orders", label: "MY ORDERS", icon: Package, count: ordersCount },
+                  { id: "addresses", label: "SAVED ADDRESSES", icon: MapPin, count: 0 },
+                  { id: "batches", label: "VERIFIED BATCHES", icon: ShieldCheck, count: 0 },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={(e) => {
+                      setActiveTab(tab.id);
+                      e.currentTarget.scrollIntoView({
+                        behavior: "smooth",
+                        inline: "center",
+                        block: "nearest",
+                      });
+                    }}
+                    className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer font-heading ${
+                      isActive
+                        ? "bg-gradient-to-r from-[#F3DC9B] via-[#E2C275] to-[#B8943E] text-black shadow-md"
+                        : "bg-[#141418] text-zinc-300 border border-white/10"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                    {tab.count > 0 && (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
+                          isActive
+                            ? "bg-black/15 text-black"
+                            : "bg-white/10 text-[#E2C275]"
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Desktop 6 Navigation Tabs */}
+            <div className="hidden lg:flex lg:flex-col bg-[#111115] rounded-2xl border border-white/8 p-2.5 shadow-xl space-y-1">
               {/* 1. PROFILE DETAILS */}
               <button
                 type="button"
@@ -335,8 +406,8 @@ function ProfileContent() {
               </button>
             </div>
 
-            {/* Sign Out Action Card */}
-            <div className="p-3 bg-[#111115] rounded-2xl border border-white/8 shadow-xl">
+            {/* Desktop Sign Out Action Card */}
+            <div className="hidden lg:block p-3 bg-[#111115] rounded-2xl border border-white/8 shadow-xl">
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -366,6 +437,18 @@ function ProfileContent() {
             {activeTab === "addresses" && <AddressesTab />}
             {activeTab === "batches" && <VerifiedBatchesTab />}
           </main>
+        </div>
+
+        {/* Mobile Sign Out Button */}
+        <div className="lg:hidden mt-8">
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-red-400 hover:text-red-300 bg-red-950/20 hover:bg-red-950/40 border border-red-500/20 transition-all cursor-pointer font-heading"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out of Vault</span>
+          </button>
         </div>
       </div>
     </div>
