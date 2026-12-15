@@ -1,7 +1,7 @@
 ﻿"use client";
 
-import React, { useState } from "react";
-import { ShieldCheck, Sparkles, FileText, CheckCircle2 } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { ShieldCheck, Sparkles, FileText, CheckCircle2, X } from "lucide-react";
 import { Product } from "@/data/mockProducts";
 import StudioImage from "@/components/StudioImage";
 
@@ -11,6 +11,31 @@ interface ProductGalleryProps {
 
 export default function ProductGallery({ product }: ProductGalleryProps) {
   const [activeSlot, setActiveSlot] = useState(0);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsLightboxOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isLightboxOpen]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setZoomOrigin({ x, y });
+    setIsZoomed(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsZoomed(false);
+    setZoomOrigin({ x: 50, y: 50 });
+  };
 
   const GALLERY_SLOTS = [
     {
@@ -50,7 +75,12 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
       {/* =========================================================================
           MAIN STUDIO SHOWCASE BOX
           ========================================================================= */}
-      <div className="relative aspect-square max-w-[500px] mx-auto w-full rounded-2xl bg-[#111115] border border-white/10 p-6 sm:p-10 overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.6)] flex items-center justify-center group">
+      <div
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        onClick={() => setIsLightboxOpen(true)}
+        className="relative aspect-square max-w-[500px] mx-auto w-full rounded-2xl bg-[#111115] border border-white/10 p-6 sm:p-10 overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.6)] flex items-center justify-center group cursor-zoom-in"
+      >
         {/* Top-Left Floating Badge */}
         <div className="absolute top-4 left-4 z-20">
           <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-[#09090B] bg-gradient-to-r from-[#E5C76B] via-[#C9A227] to-[#B08922] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]">
@@ -67,7 +97,13 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
         </div>
 
         {/* Main Image View */}
-        <div className="relative w-full h-full">
+        <div
+          style={{
+            transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+            transform: isZoomed ? "scale(1.65)" : "scale(1)",
+          }}
+          className="relative w-full h-full transition-transform duration-150 ease-out"
+        >
           <StudioImage
             src={currentSlot.image}
             alt={`${product.name} - ${currentSlot.label}`}
@@ -76,7 +112,6 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
             sizes="(max-width: 1024px) 100vw, 50vw"
             objectFit="contain"
             fallbackLabel={currentSlot.fallbackLabel}
-            className="transition-transform duration-300 group-hover:scale-105"
           />
         </div>
 
@@ -137,6 +172,40 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
         </span>
         <span className="font-mono text-zinc-400">Seal Intact Guarantee</span>
       </div>
+
+      {/* Fullscreen Lightbox Modal */}
+      {isLightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${product.name} enlarged view`}
+          onClick={() => setIsLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+        >
+          <button
+            type="button"
+            onClick={() => setIsLightboxOpen(false)}
+            aria-label="Close image preview"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl aspect-square max-h-[85vh] rounded-2xl bg-[#111115] border border-white/10 p-6 sm:p-10 shadow-2xl"
+          >
+            <StudioImage
+              src={currentSlot.image}
+              alt={`${product.name} - ${currentSlot.label}`}
+              fill
+              sizes="(max-width: 1024px) 95vw, 768px"
+              objectFit="contain"
+              fallbackLabel={currentSlot.fallbackLabel}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

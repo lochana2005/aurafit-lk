@@ -79,13 +79,15 @@ export default function BnplInstallmentBadges({
 
         {/* Mintpay 3x */}
         <div className="rounded-xl bg-[#111115] border border-white/10 p-4 flex items-center justify-between gap-4">
-          <BrandLogo
-            src="/images/payments/mintpay.png"
-            alt="Mintpay"
-            fallbackText="MINTPAY"
-            fallbackClassName="text-emerald-400"
-            imgClassName="h-7 sm:h-8 w-auto max-w-[105px] object-contain shrink-0 brightness-110 drop-shadow-[0_1px_8px_rgba(255,255,255,0.16)]"
-          />
+          <span className="inline-flex items-center bg-white px-1.5 py-0.5 rounded shrink-0">
+            <BrandLogo
+              src="/images/payments/mintpay.png"
+              alt="Mintpay"
+              fallbackText="MINTPAY"
+              fallbackClassName="text-emerald-600"
+              imgClassName="h-6 sm:h-7 w-auto max-w-[100px] object-contain shrink-0"
+            />
+          </span>
           <div className="text-right min-w-0">
             <p className="text-xs font-bold text-white whitespace-nowrap">
               3 × {formatLKR(mintpayInstallment, false)}
@@ -115,13 +117,15 @@ export default function BnplInstallmentBadges({
           fallbackClassName="text-[#A78BFA]"
           imgClassName="h-4 w-auto max-w-[56px] object-contain brightness-110 drop-shadow-[0_1px_6px_rgba(255,255,255,0.14)]"
         />
-        <BrandLogo
-          src="/images/payments/mintpay.png"
-          alt="Mintpay"
-          fallbackText="MINTPAY"
-          fallbackClassName="text-emerald-400"
-          imgClassName="h-4 w-auto max-w-[56px] object-contain brightness-110 drop-shadow-[0_1px_6px_rgba(255,255,255,0.14)]"
-        />
+        <span className="inline-flex items-center bg-white px-1.5 py-0.5 rounded shrink-0">
+          <BrandLogo
+            src="/images/payments/mintpay.png"
+            alt="Mintpay"
+            fallbackText="MINTPAY"
+            fallbackClassName="text-emerald-600"
+            imgClassName="h-3.5 w-auto max-w-[54px] object-contain"
+          />
+        </span>
       </div>
     </div>
   );

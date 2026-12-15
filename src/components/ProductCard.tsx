@@ -324,10 +324,10 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           type="button"
           onClick={handleAddToCart}
           aria-label="Quick add to cart"
-          className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 cursor-pointer ${
+          className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition cursor-pointer ${
             isAdded
               ? "bg-emerald-500 text-black scale-105"
-              : "bg-[#EAB308] text-black hover:scale-110 hover:bg-[#FACC15]"
+              : "bg-amber-400 text-black hover:scale-105"
           }`}
         >
           {isAdded ? (
