@@ -189,17 +189,29 @@ function ProfileContent() {
                 {user.avatarInitials}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-white font-heading uppercase tracking-wide truncate">
-                    {user.name}
-                  </h3>
-                  <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#18181D] border border-white/10 text-[10px] font-bold uppercase tracking-wider text-[#E2C275] font-mono">
-                    {user.fitnessGoal}
-                  </span>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-white font-heading uppercase tracking-wide truncate">
+                      {user.name}
+                    </h3>
+                    <p className="text-xs text-zinc-400 truncate mt-0.5">
+                      {user.email}
+                    </p>
+                  </div>
+                  <div className="shrink-0 flex flex-col items-end gap-1.5">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#18181D] border border-white/10 text-[10px] font-bold uppercase tracking-wider text-[#E2C275] font-mono">
+                      {user.fitnessGoal}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider text-red-400 hover:text-red-300 bg-red-950/20 hover:bg-red-950/40 border border-red-500/25 transition-all cursor-pointer"
+                    >
+                      <LogOut className="w-3 h-3" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
                 </div>
-                <p className="text-xs text-zinc-400 truncate mt-0.5">
-                  {user.email}
-                </p>
               </div>
             </div>
 
