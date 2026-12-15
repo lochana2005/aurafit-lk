@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -101,22 +101,40 @@ export default function TopPicksSection() {
         </div>
 
         {/* Interactive Category Filter Pill Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
-          {filterTabs.map((tab) => {
-            const isActive = selectedCategory === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setSelectedCategory(tab)}
-                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 select-none cursor-pointer ${
-                  isActive ? "btn-lironfit-gold" : "btn-lironfit-dark text-[#A1A1AA]"
-                }`}
-              >
-                {tab}
-              </button>
-            );
-          })}
+        <div className="relative max-w-full lg:max-w-[58%]">
+          <div className="flex items-center gap-2 overflow-x-auto scroll-smooth pb-2 lg:pb-0 pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {filterTabs.map((tab) => {
+              const isActive = selectedCategory === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={(e) => {
+                    setSelectedCategory(tab);
+                    e.currentTarget.scrollIntoView({
+                      behavior: "smooth",
+                      inline: "center",
+                      block: "nearest",
+                    });
+                  }}
+                  className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 select-none cursor-pointer transition-all ${
+                    isActive ? "btn-lironfit-gold" : "btn-lironfit-dark text-[#A1A1AA]"
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
+          {/* Subtle Right-Edge Fade + Arrow Indicator */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 flex items-center pl-6 pb-2 lg:pb-0 bg-gradient-to-l from-[#09090B] via-[#09090B]/85 to-transparent"
+          >
+            <span className="w-6 h-6 rounded-full bg-[#141418] border border-white/10 flex items-center justify-center text-[#E2C275] text-xs font-bold shadow-md">
+              ›
+            </span>
+          </div>
         </div>
       </motion.div>
 
