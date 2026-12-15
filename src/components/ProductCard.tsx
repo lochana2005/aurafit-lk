@@ -3,13 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ShieldCheck, Heart, Eye, ShoppingCart, Star } from "lucide-react";
+import { Check, ShieldCheck, Heart, Plus, ShoppingCart, Star } from "lucide-react";
 import { Product } from "@/data/mockProducts";
 import { formatLKR, getKokoTotal, getKokoInstallment } from "@/lib/pricing";
 import { useCart } from "@/context/CartContext";
 import { useWatchlist } from "@/context/WatchlistContext";
 import StudioImage from "./StudioImage";
-import BnplInstallmentBadges from "./product/BnplInstallmentBadges";
 
 interface ProductCardProps {
   product: Product;
@@ -49,6 +48,13 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
         maximumFractionDigits: 2,
       })}`
     : null;
+
+  const discountPercent =
+    product.originalPrice && product.originalPrice > product.price
+      ? Math.round(
+          ((product.originalPrice - product.price) / product.originalPrice) * 100
+        )
+      : 0;
 
   // Prevent awkward line-breaks like "(5" / "lbs)" by binding number + unit with non-breaking space
   const displayName = product.name.replace(
@@ -165,7 +171,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             <span className="text-zinc-200 font-sans">
               {formatLKR(getKokoTotal(product.price), false)}
             </span>
-            <span className="text-zinc-500">Â·</span>
+            <span className="text-zinc-500">·</span>
             <span className="text-zinc-300 font-sans">
               3 × {formatLKR(getKokoInstallment(product.price), false)}
             </span>
@@ -278,19 +284,10 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             </div>
           )}
 
-          {/* Top-Right: Compact VERIFIED Authenticity Shield Pill */}
-          <div
-            title="100% Importer Verified"
-            className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 bg-[#09090B]/85 border border-[#E2C275]/40 text-[#E2C275] text-[10px] font-bold px-2 py-0.5 rounded-full"
-          >
-            <ShieldCheck className="w-3 h-3 text-[#E2C275]" />
-            <span>VERIFIED</span>
-          </div>
-
           {/* Centered Hover Action Pill */}
           <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-opacity duration-200">
             <span className="bg-[#0B0B0E]/95 border border-[#E2C275]/60 text-[#E2C275] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full shadow-lg">
-              VIEW SUPPLEMENT â†’
+              VIEW SUPPLEMENT →
             </span>
           </div>
 
@@ -302,95 +299,77 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           </div>
         </Link>
 
-        {/* Bottom-Right: Sibling Hover Action Icons (Outside <Link> to avoid nested interactive elements) */}
-        <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <button
-            type="button"
-            data-no-glint
-            onClick={handleWishlist}
-            aria-label="Add to wishlist"
-            className={`p-2 rounded-lg border transition-all cursor-pointer ${
-              isWishlisted
-                ? "bg-[#E2C275]/20 border-[#E2C275]/50 text-[#E2C275]"
-                : "bg-[#09090B]/90 border-white/15 text-zinc-300 hover:border-[#E2C275] hover:text-[#E2C275] hover:bg-[#E2C275]/15"
+        {/* Top-Right: Wishlist Heart Button */}
+        <button
+          type="button"
+          data-no-glint
+          onClick={handleWishlist}
+          aria-label="Add to wishlist"
+          className={`absolute top-3 right-3 z-20 w-8 h-8 rounded-full flex items-center justify-center border backdrop-blur-md transition-all cursor-pointer ${
+            isWishlisted
+              ? "bg-[#E2C275]/20 border-[#E2C275]/60 text-[#E2C275]"
+              : "bg-[#09090B]/80 border-white/15 text-zinc-300 hover:border-[#E2C275] hover:text-[#E2C275]"
+          }`}
+        >
+          <Heart
+            className={`w-3.5 h-3.5 ${
+              isWishlisted ? "fill-[#E2C275] text-[#E2C275]" : ""
             }`}
-          >
-            <Heart
-              className={`w-3.5 h-3.5 ${
-                isWishlisted ? "fill-[#E2C275] text-[#E2C275]" : ""
-              }`}
-            />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              router.push(`/shop/${product.slug}`);
-            }}
-            aria-label="Quick view"
-            className="p-2 rounded-lg bg-[#09090B]/90 border border-white/15 text-zinc-300 hover:border-[#E2C275] hover:text-[#E2C275] hover:bg-[#E2C275]/15 transition-all cursor-pointer"
-          >
-            <Eye className="w-3.5 h-3.5" />
-          </button>
-        </div>
+          />
+        </button>
+
+        {/* Bottom-Right: Floating Circular Quick Add Button */}
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          aria-label="Quick add to cart"
+          className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border shadow-lg transition-all duration-200 cursor-pointer ${
+            isAdded
+              ? "bg-emerald-500 border-emerald-400 text-black scale-105"
+              : "bg-gradient-to-br from-[#F3DC9B] via-[#E2C275] to-[#B8943E] border-[#F3DC9B]/60 text-[#09090B] hover:scale-110"
+          }`}
+        >
+          {isAdded ? (
+            <Check className="w-4 h-4 stroke-[3]" />
+          ) : (
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+          )}
+        </button>
       </div>
 
-      {/* 2. Structured Typography Block Below Image */}
-      <div className="flex-1 flex flex-col p-4 sm:p-5">
-        {/* Product Title & Brand/Category */}
-        <Link
-          href={`/shop/${product.slug}`}
-          className="block cursor-pointer mb-3"
-        >
-          <h3 className="text-[15px] font-bold leading-[1.35] text-white line-clamp-2 group-hover:text-[#E2C275] transition-colors font-sans">
+      {/* 2. Minimalist Typography Block Below Image */}
+      <div className="flex-1 flex flex-col p-3.5 sm:p-4 gap-2">
+        {/* Clean 2-Line Product Title */}
+        <Link href={`/shop/${product.slug}`} className="block cursor-pointer">
+          <h3 className="text-sm sm:text-[15px] font-bold leading-[1.35] text-white line-clamp-2 group-hover:text-[#E2C275] transition-colors font-sans">
             {displayName}
           </h3>
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#E2C275]/90 mt-1 whitespace-nowrap overflow-hidden text-ellipsis font-sans">
-            <span className="shrink-0">{product.brand}</span>
-            <span className="text-zinc-600 shrink-0">•</span>
-            <span className="text-zinc-400 truncate">{product.category}</span>
-          </div>
         </Link>
 
-        {/* 3. Bottom-Pinned Dual Pricing & CTA */}
-        <div className="mt-auto pt-3.5 border-t border-white/[0.06]">
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg sm:text-xl font-extrabold text-white tracking-tight font-sans">
-              {formattedPrice}
+        {/* Price + Original Price + % OFF Badge */}
+        <div className="mt-auto pt-1 flex flex-wrap items-baseline gap-1.5">
+          <span className="text-base sm:text-lg font-extrabold text-white tracking-tight font-sans">
+            {formattedPrice}
+          </span>
+          {formattedOriginalPrice && (
+            <span className="text-xs text-zinc-500 line-through font-sans">
+              {formattedOriginalPrice}
             </span>
-            {formattedOriginalPrice && (
-              <span className="text-xs text-zinc-500 line-through font-sans">
-                {formattedOriginalPrice}
-              </span>
-            )}
-          </div>
+          )}
+          {discountPercent > 0 && (
+            <span className="px-1.5 py-0.5 rounded bg-[#E2C275]/15 border border-[#E2C275]/35 text-[10px] font-extrabold text-[#E2C275] uppercase tracking-wider">
+              {discountPercent}% OFF
+            </span>
+          )}
+        </div>
 
-          {/* KOKO + Mintpay 3-Installment Strip */}
-          <BnplInstallmentBadges variant="card" price={product.price} />
-
-          {/* Full-Width Add to Cart Button */}
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className={`mt-3 w-full py-2.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 ${
-              isAdded
-                ? "bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.4)]"
-                : "btn-lironfit-dark hover:bg-[#E2C275] hover:text-[#09090B] hover:border-[#E2C275]"
-            }`}
-          >
-            {isAdded ? (
-              <>
-                <Check className="w-4 h-4 stroke-[3]" />
-                <span>Added to Cart</span>
-              </>
-            ) : (
-              <>
-                <ShoppingCart className="w-4 h-4" />
-                <span>Add to Cart</span>
-              </>
-            )}
-          </button>
+        {/* Compact Single-Star Rating */}
+        <div className="flex items-center gap-1 text-xs text-zinc-400 font-sans">
+          <Star className="w-3.5 h-3.5 fill-[#E2C275] text-[#E2C275]" />
+          <span className="font-semibold text-zinc-200">
+            {product.rating.toFixed(1)}
+          </span>
+          <span>({product.reviewsCount})</span>
         </div>
       </div>
     </div>
