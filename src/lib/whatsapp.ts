@@ -46,21 +46,34 @@ export function buildOrderPlacedWhatsApp(params: {
   trackingUrl?: string;
 }): string {
   const siteUrl = getSiteUrl();
+  const divider = "\u2500".repeat(20);
   const trackLink =
     params.trackingUrl ||
     `${siteUrl}/track-order?order=${encodeURIComponent(params.orderNumber)}`;
 
+  const itemLines = params.itemsSummary
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((item) => `\u2022 ${item.replace(/\s*[x×]\s*/gi, " \u00D7 ")}`);
+
   return [
-    `*LIRONFIT.LK — ORDER CONFIRMED*`,
+    `*LIRONFIT LK \u2014 ORDER CONFIRMED*`,
+    divider,
     ``,
-    `Hello ${params.customerName},`,
-    `Thank you for your order *${params.orderNumber}*!`,
+    `Hello *${params.customerName}*,`,
+    `Your order is confirmed and queued for QR batch verification & Islandwide Express Delivery.`,
     ``,
-    `*Items:* ${params.itemsSummary}`,
-    `*Total:* Rs. ${params.totalLkr.toLocaleString()} (${params.paymentMethod})`,
+    `*ORDER SUMMARY*`,
+    `\u2022 *Order ID:* ${params.orderNumber}`,
+    `\u2022 *Payment:* ${params.paymentMethod}`,
+    `\u2022 *Total:* Rs. ${params.totalLkr.toLocaleString()}`,
     ``,
-    `Your stack is queued for QR batch verification & Islandwide Express Delivery.`,
-    `*Live Tracking:* ${trackLink}`,
+    `*ITEMS*`,
+    ...(itemLines.length > 0 ? itemLines : [`\u2022 ${params.itemsSummary}`]),
+    ``,
+    `*LIVE TRACKING*`,
+    trackLink,
   ].join("\n");
 }
 
@@ -77,7 +90,8 @@ export function buildOrderDispatchedWhatsApp(params: {
     `${siteUrl}/track-order?order=${encodeURIComponent(params.orderNumber)}`;
 
   return [
-    `*LIRONFIT.LK — ORDER DISPATCHED*`,
+    `*LIRONFIT LK \u2014 ORDER DISPATCHED*`,
+    `\u2500`.repeat(20),
     ``,
     `Hello ${params.customerName},`,
     `Your order *${params.orderNumber}* is on the way via Islandwide Express Delivery!`,
@@ -96,7 +110,8 @@ export function buildOrderCancelledWhatsApp(params: {
 }): string {
   const siteUrl = getSiteUrl();
   return [
-    `*LIRONFIT.LK — ORDER CANCELLED*`,
+    `*LIRONFIT LK \u2014 ORDER CANCELLED*`,
+    `\u2500`.repeat(20),
     ``,
     `Hello ${params.customerName},`,
     `Your order *${params.orderNumber}* has been cancelled.`,
@@ -121,7 +136,8 @@ export function buildAdminNewOrderWhatsApp(params: {
   const siteUrl = getSiteUrl();
   const adminUrl = params.adminOrdersUrl || `${siteUrl}/admin/orders`;
   return [
-    `*LIRONFIT.LK — NEW ORDER ALERT*`,
+    `*LIRONFIT LK \u2014 NEW ORDER ALERT*`,
+    `\u2500`.repeat(20),
     ``,
     `*Order:* ${params.orderNumber}`,
     `*Customer:* ${params.customerName} (${params.customerPhone})`,
@@ -137,16 +153,19 @@ export function appendSupportFooter(
   message: string,
   supportNumber?: string | null
 ): string {
-  const trimmedSupport = String(supportNumber || "").trim();
-  const displaySupport = trimmedSupport || "+94 77 000 0000";
+  const divider = '\u2500'.repeat(20);
+  const normalizedSupportPhone =
+    formatSriLankaWhatsApp(supportNumber) || '94762555196';
 
   return [
     message.trimEnd(),
-    "",
-    "â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€",
-    "âš ï¸ *Automated Alert — Do Not Reply:* Please do not send replies to this automated number.",
-    `ðŸ’¬ *Need help or have a question?* Message our support team directly on WhatsApp: ${displaySupport}`,
-  ].join("\n");
+    '',
+    divider,
+    '\u26A0\uFE0F _Automated Alert \u2014 Do Not Reply_',
+    'Please do not send replies to this automated number.',
+    '\uD83D\uDCAC *Need help?* Chat with support:',
+    'https://wa.me/' + normalizedSupportPhone,
+  ].join('\n');
 }
 
 export async function sendWhatsAppNotification(
