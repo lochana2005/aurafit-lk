@@ -68,6 +68,8 @@ export async function POST(req: NextRequest) {
     const {
       customerName,
       customerPhone,
+      whatsappNumber,
+      whatsappConfirmed,
       customerEmail,
       deliveryAddress,
       city,
@@ -87,6 +89,20 @@ export async function POST(req: NextRequest) {
     if (!customerName?.trim() || !customerPhone?.trim() || !deliveryAddress?.trim()) {
       return NextResponse.json(
         { error: "Customer name, phone, and delivery address are required" },
+        { status: 400 }
+      );
+    }
+
+    const rawWhatsapp = String(whatsappNumber || "").trim();
+    const waDigits = rawWhatsapp.replace(/\D/g, "");
+    const isValidSriLankanWa =
+      (waDigits.startsWith("94") && waDigits.length === 11 && waDigits[2] === "7") ||
+      (waDigits.startsWith("0") && waDigits.length === 10 && waDigits[1] === "7") ||
+      (waDigits.length === 9 && waDigits.startsWith("7"));
+
+    if (!rawWhatsapp || !isValidSriLankanWa || whatsappConfirmed !== true) {
+      return NextResponse.json(
+        { error: "A valid confirmed WhatsApp number is required for order alerts." },
         { status: 400 }
       );
     }
@@ -244,6 +260,59 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    if (session && session.role !== "PARTNER") {
+      try {
+        const existingUser = await prisma.user.findUnique({
+          where: { id: session.id },
+          select: { phone: true, whatsapp: true },
+        });
+        if (existingUser) {
+          const nextPhone = customerPhone.trim();
+          const nextWhatsapp = rawWhatsapp;
+          if (existingUser.phone !== nextPhone || existingUser.whatsapp !== nextWhatsapp) {
+            await prisma.user.update({
+              where: { id: session.id },
+              data: {
+                phone: nextPhone,
+                whatsapp: nextWhatsapp,
+              },
+            });
+          }
+        }
+
+        const existingAddresses = await prisma.address.findMany({
+          where: { userId: session.id },
+          select: { id: true, street: true, city: true, postalCode: true },
+        });
+        const norm = (v?: string | null) => (v || "").trim().toLowerCase();
+        const hasEquivalent = existingAddresses.some(
+          (addr) =>
+            norm(addr.street) === norm(deliveryAddress) &&
+            norm(addr.city) === norm(city || "Colombo") &&
+            norm(addr.postalCode) === norm(postalCode)
+        );
+        if (!hasEquivalent) {
+          const addressId = await generateNextId(prisma, ID_PREFIXES.ADDRESS);
+          await prisma.address.create({
+            data: {
+              id: addressId,
+              userId: session.id,
+              label: existingAddresses.length === 0 ? "Home" : "Delivery Address",
+              recipientName: customerName.trim(),
+              street: deliveryAddress.trim(),
+              city: (city || "Colombo").trim(),
+              district: (district || "Colombo").trim(),
+              postalCode: (postalCode || "").trim(),
+              phone: customerPhone.trim(),
+              isDefault: existingAddresses.length === 0,
+            },
+          });
+        }
+      } catch (persistErr) {
+        console.warn("[POST /api/orders] Contact/Address auto-save skipped:", persistErr);
+      }
+    }
+
     if (order.customerEmail) {
       void sendOrderConfirmationEmail({
         to: order.customerEmail,
@@ -265,7 +334,7 @@ export async function POST(req: NextRequest) {
       .join(", ");
 
     const waResult = await sendWhatsAppNotification(
-      order.customerPhone,
+      rawWhatsapp,
       buildOrderPlacedWhatsApp({
         customerName: order.customerName,
         orderNumber: order.orderNumber,

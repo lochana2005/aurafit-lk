@@ -1,4 +1,7 @@
+import dns from "node:dns";
 import { prisma } from "@/lib/prisma";
+
+dns.setDefaultResultOrder("ipv4first");
 
 export const DEFAULT_WHATSAPP_ID = "WHATSAPP-DEFAULT";
 
@@ -339,8 +342,13 @@ export async function sendWhatsAppNotification(
     );
     return { sent: true, deepLink };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "WhatsApp API request failed";
-    console.warn("[WhatsApp] Error:", msg);
+    const e = err as Error & { cause?: { code?: string; message?: string } };
+    const msg = e instanceof Error ? e.message : "WhatsApp API request failed";
+    console.warn("[WhatsApp] Error:", {
+      message: msg,
+      causeCode: e?.cause?.code,
+      causeMessage: e?.cause?.message,
+    });
     return { sent: false, deepLink, error: msg };
   }
 }

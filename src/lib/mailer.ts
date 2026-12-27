@@ -227,6 +227,9 @@ export async function getConfiguredMailer() {
     host: setting.host.trim(),
     port: setting.port,
     secure: setting.secure,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
       user: setting.username.trim(),
       pass: setting.password,
@@ -265,14 +268,28 @@ export async function sendEmail({ to, subject, html, text, attachments }: SendMa
     });
   }
 
-  return transporter.sendMail({
-    from,
-    to,
-    subject,
-    html,
-    text,
-    attachments: mergedAttachments.length > 0 ? mergedAttachments : undefined,
-  });
+  try {
+    const info = await transporter.sendMail({
+      from,
+      to,
+      subject,
+      html,
+      text,
+      attachments: mergedAttachments.length > 0 ? mergedAttachments : undefined,
+    });
+
+    console.log(
+      `[Mail] Sent -> to: ${info.accepted.join(", ")} | rejected: ${info.rejected.join(", ")} | messageId: ${info.messageId}`
+    );
+
+    return info;
+  } catch (err) {
+    const e = err as Error & { code?: string; response?: string };
+    console.error(
+      `[Mail] Failed -> code: ${e?.code} | response: ${e?.response} | message: ${e?.message}`
+    );
+    throw err;
+  }
 }
 
 /**

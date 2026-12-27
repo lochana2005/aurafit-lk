@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { ShieldCheck, Sparkles, FileText, CheckCircle2, X } from "lucide-react";
 import { Product } from "@/data/mockProducts";
 import StudioImage from "@/components/StudioImage";
@@ -11,9 +12,9 @@ interface ProductGalleryProps {
 
 export default function ProductGallery({ product }: ProductGalleryProps) {
   const [activeSlot, setActiveSlot] = useState(0);
-  const [isZoomed, setIsZoomed] = useState(false);
-  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const zoomWrapperRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!isLightboxOpen) return;
@@ -24,17 +25,37 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isLightboxOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-    setZoomOrigin({ x, y });
-    setIsZoomed(true);
+
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const el = zoomWrapperRef.current;
+      if (!el) return;
+      el.style.transitionDuration = "0ms";
+      el.style.transformOrigin = `${x}% ${y}%`;
+      el.style.transform = "scale(1.65)";
+    });
   };
 
   const handleMouseLeave = () => {
-    setIsZoomed(false);
-    setZoomOrigin({ x: 50, y: 50 });
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    const el = zoomWrapperRef.current;
+    if (!el) return;
+    el.style.transitionDuration = "150ms";
+    el.style.transform = "scale(1)";
+    el.style.transformOrigin = "50% 50%";
   };
 
   const GALLERY_SLOTS = [
@@ -98,11 +119,8 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
 
         {/* Main Image View */}
         <div
-          style={{
-            transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
-            transform: isZoomed ? "scale(1.65)" : "scale(1)",
-          }}
-          className="relative w-full h-full transition-transform duration-150 ease-out"
+          ref={zoomWrapperRef}
+          className="relative w-full h-full will-change-transform transition-transform duration-150 ease-out"
         >
           <StudioImage
             src={currentSlot.image}
@@ -173,39 +191,42 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
         <span className="font-mono text-zinc-400">Seal Intact Guarantee</span>
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
-      {isLightboxOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${product.name} enlarged view`}
-          onClick={() => setIsLightboxOpen(false)}
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
-        >
-          <button
-            type="button"
-            onClick={() => setIsLightboxOpen(false)}
-            aria-label="Close image preview"
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
+      {/* Fullscreen Lightbox Modal via React Portal */}
+      {typeof document !== "undefined" &&
+        isLightboxOpen &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl aspect-square max-h-[85vh] rounded-2xl bg-[#111115] border border-white/10 p-6 sm:p-10 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${product.name} enlarged view`}
+            onClick={() => setIsLightboxOpen(false)}
+            className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
           >
-            <StudioImage
-              src={currentSlot.image}
-              alt={`${product.name} - ${currentSlot.label}`}
-              fill
-              sizes="(max-width: 1024px) 95vw, 768px"
-              objectFit="contain"
-              fallbackLabel={currentSlot.fallbackLabel}
-            />
-          </div>
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(false)}
+              aria-label="Close image preview"
+              className="fixed top-6 right-6 z-[10000] w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl aspect-square max-h-[85vh] rounded-2xl bg-[#111115] border border-white/10 p-6 sm:p-10 shadow-2xl"
+            >
+              <StudioImage
+                src={currentSlot.image}
+                alt={`${product.name} - ${currentSlot.label}`}
+                fill
+                sizes="(max-width: 1024px) 95vw, 768px"
+                objectFit="contain"
+                fallbackLabel={currentSlot.fallbackLabel}
+              />
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
