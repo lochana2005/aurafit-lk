@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       );
     }
 
-    await sendEmail({
+    const info = await sendEmail({
       to: testEmail,
       subject: "LironFit.lk — SMTP Relay Verification Test",
       html: buildTestEmailTemplate(testEmail),
@@ -33,13 +33,20 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       message: `Test email dispatched to ${testEmail}.`,
+      messageId: info.messageId,
+      accepted: info.accepted,
+      rejected: info.rejected,
     });
   } catch (error) {
     console.error("[POST /api/admin/smtp/test] Error:", error);
+    const err = error as Error & { code?: string };
     const message =
-      error instanceof Error
-        ? error.message
+      err instanceof Error
+        ? err.message
         : "SMTP test delivery failed. Check your credentials and port.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: message, code: err?.code },
+      { status: 500 }
+    );
   }
 }

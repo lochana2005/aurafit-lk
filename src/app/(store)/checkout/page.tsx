@@ -75,7 +75,7 @@ export default function CheckoutPage() {
   });
 
   const [formErrors, setFormErrors] = useState<
-    Partial<Record<keyof CheckoutFormData, string>>
+    Partial<Record<keyof CheckoutFormData | "whatsapp" | "whatsappConfirmed", string>>
   >({});
 
   // Payment Method State
@@ -89,6 +89,10 @@ export default function CheckoutPage() {
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [confirmedOrder, setConfirmedOrder] =
     useState<OrderConfirmationData | null>(null);
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [sameAsMobile, setSameAsMobile] = useState(false);
+  const [whatsappConfirmed, setWhatsappConfirmed] = useState(false);
+  const [whatsappPrefilled, setWhatsappPrefilled] = useState(false);
 
   // Auto-fill contact info & saved delivery address for logged-in users
   useEffect(() => {
@@ -100,6 +104,13 @@ export default function CheckoutPage() {
       email: prev.email || user.email || "",
       phone: prev.phone || formatLocalPhone(user.phone || user.whatsapp),
     }));
+
+    const prefillWa = formatLocalPhone(user.whatsapp || user.phone);
+    if (prefillWa) {
+      setWhatsappNumber((prev) => prev || prefillWa);
+      setWhatsappPrefilled(true);
+      setWhatsappConfirmed(false);
+    }
 
     let active = true;
     async function loadAddresses() {
@@ -239,7 +250,7 @@ export default function CheckoutPage() {
     showToast({
       type: "error",
       title: "Invalid Promo Code",
-      subtitle: res.error || "Try code AURA10 or COACH10.",
+      subtitle: res.error || "Enter a valid promo code.",
     });
     return false;
   };
@@ -285,7 +296,7 @@ export default function CheckoutPage() {
   // Form Validation
   const validateForm = () => {
     const resolved = getResolvedDetails();
-    const errors: Partial<Record<keyof CheckoutFormData, string>> = {};
+    const errors: Partial<Record<keyof CheckoutFormData | "whatsapp" | "whatsappConfirmed", string>> = {};
 
     if (!resolved.fullName || resolved.fullName.length < 2) {
       errors.fullName = "Please enter your full name";
@@ -298,6 +309,19 @@ export default function CheckoutPage() {
     const cleanPhone = resolved.phone.replace(/\D/g, "");
     if (!cleanPhone || cleanPhone.length < 9) {
       errors.phone = "Please enter a valid 9-digit mobile number";
+    }
+
+    const activeWa = sameAsMobile ? resolved.phone : whatsappNumber;
+    const cleanWa = activeWa.replace(/\D/g, "");
+    const isValidWa =
+      (cleanWa.length === 9 && cleanWa.startsWith("7")) ||
+      (cleanWa.length === 10 && cleanWa.startsWith("07")) ||
+      (cleanWa.length === 11 && cleanWa.startsWith("947"));
+
+    if (!isValidWa) {
+      errors.whatsapp = "Please enter a valid 9-digit Sri Lankan WhatsApp number (e.g. 77 123 4567)";
+    } else if (!whatsappConfirmed) {
+      errors.whatsappConfirmed = "Please confirm your active WhatsApp number for order alerts";
     }
 
     if (!resolved.address) {
@@ -350,6 +374,8 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           customerName: resolved.fullName,
           customerPhone: resolved.phone,
+          whatsappNumber: sameAsMobile ? resolved.phone : whatsappNumber,
+          whatsappConfirmed: true,
           customerEmail: resolved.email,
           deliveryAddress: resolved.apartment
             ? `${resolved.address}, ${resolved.apartment}`
@@ -745,6 +771,88 @@ export default function CheckoutPage() {
                       )}
                     </div>
                   )}
+
+                  {/* Mandatory WhatsApp Number + Confirmation Checkbox */}
+                  <div className="bg-[#111115] rounded-2xl border border-white/10 p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-white uppercase tracking-wider font-heading">
+                          WhatsApp Order Alerts <span className="text-[#E2C275]">*</span>
+                        </h3>
+                        <p className="text-xs text-zinc-400 mt-0.5">
+                          Order confirmation &amp; delivery alerts will be sent via Email &amp; WhatsApp
+                        </p>
+                      </div>
+                      <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={sameAsMobile}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSameAsMobile(checked);
+                            setWhatsappConfirmed(false);
+                            if (checked) {
+                              setWhatsappNumber(formData.phone);
+                            }
+                          }}
+                          className="w-4 h-4 rounded border-white/20 bg-[#09090B] accent-[#E2C275]"
+                        />
+                        <span>Same as Mobile Number</span>
+                      </label>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
+                          WhatsApp Number <span className="text-[#E2C275]">*</span>
+                        </label>
+                        {whatsappPrefilled && (
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#E2C275] bg-[#E2C275]/10 border border-[#E2C275]/25 px-2 py-0.5 rounded-full">
+                            Saved from profile
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center rounded-xl bg-[#09090B] border border-white/12 focus-within:border-[#E2C275] overflow-hidden transition-colors">
+                        <span className="px-3.5 py-3 text-sm font-mono font-bold text-[#E2C275] bg-white/[0.03] border-r border-white/10 select-none">
+                          +94
+                        </span>
+                        <input
+                          type="tel"
+                          value={sameAsMobile ? formData.phone : whatsappNumber}
+                          disabled={sameAsMobile}
+                          onChange={(e) => {
+                            setWhatsappNumber(e.target.value);
+                            setWhatsappConfirmed(false);
+                            setWhatsappPrefilled(false);
+                          }}
+                          placeholder="77 123 4567"
+                          className="w-full px-3.5 py-3 bg-transparent text-sm text-white placeholder:text-zinc-600 focus:outline-none disabled:opacity-60"
+                        />
+                      </div>
+                      {formErrors.whatsapp && (
+                        <p className="text-xs text-red-400 mt-1.5">{formErrors.whatsapp}</p>
+                      )}
+                    </div>
+
+                    <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#E2C275]/[0.06] border border-[#E2C275]/35 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={whatsappConfirmed}
+                        onChange={(e) => setWhatsappConfirmed(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 rounded border-[#E2C275]/50 bg-[#09090B] accent-[#E2C275] shrink-0"
+                      />
+                      <span className="text-xs text-zinc-200 leading-relaxed">
+                        I confirm{" "}
+                        <strong className="text-[#E2C275] font-mono">
+                          +94 {(sameAsMobile ? formData.phone : whatsappNumber) || "7X XXX XXXX"}
+                        </strong>{" "}
+                        is my active WhatsApp number for order confirmation &amp; delivery alerts.
+                      </span>
+                    </label>
+                    {formErrors.whatsappConfirmed && (
+                      <p className="text-xs text-red-400">{formErrors.whatsappConfirmed}</p>
+                    )}
+                  </div>
 
                 {/* Step 3: Payment Method */}
                 <PaymentSelector
