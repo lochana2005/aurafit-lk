@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { ShieldCheck, Sparkles, FileText, CheckCircle2, X } from "lucide-react";
+import { ShieldCheck, Sparkles, FileText, CheckCircle2, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Product } from "@/data/mockProducts";
 import StudioImage from "@/components/StudioImage";
 
@@ -18,11 +18,23 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
 
   useEffect(() => {
     if (!isLightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsLightboxOpen(false);
+      if (e.key === "Escape") {
+        setIsLightboxOpen(false);
+      } else if (e.key === "ArrowLeft") {
+        setActiveSlot((prev) => (prev - 1 + 4) % 4);
+      } else if (e.key === "ArrowRight") {
+        setActiveSlot((prev) => (prev + 1) % 4);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isLightboxOpen]);
 
   useEffect(() => {
@@ -200,29 +212,119 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
             aria-modal="true"
             aria-label={`${product.name} enlarged view`}
             onClick={() => setIsLightboxOpen(false)}
-            className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-[9999] h-[100dvh] w-screen bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6"
           >
-            <button
-              type="button"
-              onClick={() => setIsLightboxOpen(false)}
-              aria-label="Close image preview"
-              className="fixed top-6 right-6 z-[10000] w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            {/* Top Row: Counter + Close Button */}
+            <div className="w-full max-w-6xl mx-auto flex items-center justify-between shrink-0">
+              {GALLERY_SLOTS.length > 1 ? (
+                <span
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-xs font-semibold tracking-wider text-zinc-300 bg-[#141418]/90 border border-white/10 px-3 py-1.5 rounded-full"
+                >
+                  {activeSlot + 1} / {GALLERY_SLOTS.length}
+                </span>
+              ) : (
+                <span />
+              )}
 
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsLightboxOpen(false);
+                }}
+                aria-label="Close image preview"
+                className="w-10 h-10 rounded-full bg-[#141418] hover:bg-[#E2C275] border border-white/15 text-white hover:text-black flex items-center justify-center transition-all cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Middle Stage: Left Arrow + Main Image + Right Arrow */}
+            <div className="flex-1 min-h-0 w-full max-w-6xl mx-auto flex items-center justify-center gap-3 sm:gap-6 relative my-3">
+              {GALLERY_SLOTS.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveSlot(
+                      (prev) => (prev - 1 + GALLERY_SLOTS.length) % GALLERY_SLOTS.length
+                    );
+                  }}
+                  aria-label="Previous image"
+                  className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:static sm:translate-y-0 sm:w-11 sm:h-11 rounded-full shrink-0 bg-[#141418]/90 hover:bg-[#E2C275] border border-white/15 text-white hover:text-black flex items-center justify-center transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative h-full max-h-[68vh] w-full max-w-[740px] aspect-square flex items-center justify-center rounded-2xl bg-[#111114] border border-white/10 overflow-hidden p-4 sm:p-8 shadow-2xl"
+              >
+                <StudioImage
+                  src={currentSlot.image}
+                  alt={`${product.name} - ${currentSlot.label}`}
+                  fill
+                  sizes="(max-width: 1024px) 95vw, 740px"
+                  objectFit="contain"
+                  fallbackLabel={currentSlot.fallbackLabel}
+                />
+              </div>
+
+              {GALLERY_SLOTS.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveSlot((prev) => (prev + 1) % GALLERY_SLOTS.length);
+                  }}
+                  aria-label="Next image"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:static sm:translate-y-0 sm:w-11 sm:h-11 rounded-full shrink-0 bg-[#141418]/90 hover:bg-[#E2C275] border border-white/15 text-white hover:text-black flex items-center justify-center transition-all cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+
+            {/* Bottom Row: Clickable Thumbnail Strip */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl aspect-square max-h-[85vh] rounded-2xl bg-[#111115] border border-white/10 p-6 sm:p-10 shadow-2xl"
+              className="shrink-0 flex items-center justify-center gap-2.5 sm:gap-3 overflow-x-auto max-w-full py-1 px-2 mx-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              <StudioImage
-                src={currentSlot.image}
-                alt={`${product.name} - ${currentSlot.label}`}
-                fill
-                sizes="(max-width: 1024px) 95vw, 768px"
-                objectFit="contain"
-                fallbackLabel={currentSlot.fallbackLabel}
-              />
+              {GALLERY_SLOTS.map((slot, idx) => {
+                const isActive = activeSlot === idx;
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveSlot(idx);
+                      e.currentTarget.scrollIntoView({
+                        behavior: "smooth",
+                        inline: "center",
+                        block: "nearest",
+                      });
+                    }}
+                    aria-label={`View ${slot.label}`}
+                    className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border-2 shrink-0 bg-[#111114] transition-all cursor-pointer ${
+                      isActive
+                        ? "border-[#E2C275] opacity-100 scale-105 shadow-[0_0_12px_rgba(226,194,117,0.3)]"
+                        : "border-white/10 opacity-55 hover:opacity-95"
+                    }`}
+                  >
+                    <StudioImage
+                      src={slot.image}
+                      alt={slot.label}
+                      fill
+                      sizes="64px"
+                      objectFit="contain"
+                      fallbackLabel={slot.label}
+                    />
+                  </button>
+                );
+              })}
             </div>
           </div>,
           document.body
