@@ -225,7 +225,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
   return (
     <div
       onClick={() => router.push(`/shop/${product.slug}`)}
-      className="group relative flex flex-col bg-[#141418] rounded-2xl border border-white/10 hover:border-[#E2C275]/75 hover:-translate-y-1 overflow-hidden transition-transform duration-200 ease-out transform-gpu cursor-pointer [content-visibility:auto] [contain-intrinsic-size:1px_420px]"
+      className="group relative flex flex-col h-full bg-[#141418] rounded-2xl border border-white/10 hover:border-[#E2C275]/75 hover:-translate-y-1 overflow-hidden transition-transform duration-200 ease-out transform-gpu cursor-pointer [content-visibility:auto] [contain-intrinsic-size:1px_420px]"
     >
       {/* 1. Top Image Stage (Aligned Across Every Row) */}
       <div className="relative aspect-square w-full bg-[#141414] rounded-t-xl overflow-hidden">
@@ -374,6 +374,45 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
             {product.rating.toFixed(1)}
           </span>
           <span>({product.reviewsCount})</span>
+        </div>
+
+        {/* Full-Width Add to Cart Button */}
+        <div className="mt-auto pt-3">
+          {product.inStock === false ? (
+            <button
+              type="button"
+              disabled
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              className="w-full h-10 rounded-xl bg-white/5 border border-white/10 text-zinc-500 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 whitespace-nowrap cursor-not-allowed"
+            >
+              <span>OUT OF STOCK</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className={`w-full h-10 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                isAdded
+                  ? "bg-emerald-500 border border-emerald-400 text-black shadow-[0_0_15px_rgba(16,185,129,0.35)]"
+                  : "bg-[#E2C275]/10 hover:bg-gradient-to-r hover:from-[#F3DC9B] hover:via-[#E2C275] hover:to-[#B8943E] border border-[#E2C275]/40 hover:border-transparent text-[#E2C275] hover:text-black"
+              }`}
+            >
+              {isAdded ? (
+                <>
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  <span>ADDED</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="w-3.5 h-3.5" />
+                  <span>ADD TO CART</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>
