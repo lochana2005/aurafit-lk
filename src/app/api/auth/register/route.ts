@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   createSessionToken,
@@ -66,11 +66,18 @@ export async function POST(req: NextRequest) {
       name: user.name,
     });
 
-    void sendWelcomeEmail({
+    const welcomePayload = {
       to: user.email,
       name: user.name,
       memberId: user.id,
       whatsapp: user.whatsapp,
+    };
+    after(async () => {
+      try {
+        await sendWelcomeEmail(welcomePayload);
+      } catch (err) {
+        console.error("[POST /api/auth/register] Welcome email failed:", err);
+      }
     });
 
     const res = NextResponse.json(

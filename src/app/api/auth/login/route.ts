@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   createSessionToken,
@@ -91,10 +91,15 @@ export async function POST(req: NextRequest) {
     });
 
     if (mode !== "admin") {
-      void sendLoginAlertEmail({
-        to: user.email,
-        name: user.name,
-        userAgent: req.headers.get("user-agent") || undefined,
+      const userAgent = req.headers.get("user-agent") || undefined;
+      const to = user.email;
+      const name = user.name;
+      after(async () => {
+        try {
+          await sendLoginAlertEmail({ to, name, userAgent });
+        } catch (err) {
+          console.error("[POST /api/auth/login] Login alert email failed:", err);
+        }
       });
     }
 

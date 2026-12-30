@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { generateNextId, ID_PREFIXES } from "@/lib/idGenerator";
@@ -165,15 +165,6 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    if (isNewUser || isFirstGoogleLink) {
-      await sendWelcomeEmail({
-        to: user.email,
-        name: user.name || "Athlete",
-        memberId: user.id,
-        whatsapp: user.whatsapp,
-      }).catch((err) => console.error("Google welcome email failed:", err));
-    }
-
     const token = createSessionToken({
       id: user.id,
       email: user.email,
@@ -189,11 +180,38 @@ export async function GET(req: NextRequest) {
       maxAge: 60 * 60 * 24 * 7,
     });
 
-    await sendLoginAlertEmail({
-      to: user.email,
-      name: user.name || "Athlete",
-      userAgent: req.headers.get("user-agent") || "Unknown Device",
-    }).catch((err) => console.error("Google login alert email failed:", err));
+    const userAgent = req.headers.get("user-agent") || "Unknown Device";
+    const userEmail = user.email;
+    const userName = user.name || "Athlete";
+    const userId = user.id;
+    const userWhatsapp = user.whatsapp;
+    const shouldSendWelcome = isNewUser || isFirstGoogleLink;
+
+    after(async () => {
+      const tasks: Promise<unknown>[] = [
+        sendLoginAlertEmail({
+          to: userEmail,
+          name: userName,
+          userAgent,
+        }),
+      ];
+      if (shouldSendWelcome) {
+        tasks.push(
+          sendWelcomeEmail({
+            to: userEmail,
+            name: userName,
+            memberId: userId,
+            whatsapp: userWhatsapp,
+          })
+        );
+      }
+      const results = await Promise.allSettled(tasks);
+      results.forEach((r, idx) => {
+        if (r.status === "rejected") {
+          console.error(`[Google OAuth] Background email #${idx} failed:`, r.reason);
+        }
+      });
+    });
 
     return res;
   } catch (err) {
